@@ -3,6 +3,7 @@
 Ejecutar:  uvicorn api.main:app --reload
 """
 import json
+import os
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -10,6 +11,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from expotb import config
@@ -39,6 +41,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="ExpoTB API", version="0.2.0", lifespan=lifespan,
               description="Estimación de la incidencia de tuberculosis a partir de factores del exposoma.")
+web_origin = os.getenv("EXPOTB_WEB_ORIGIN") or "http://localhost:3000"
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[web_origin] if web_origin != "*" else [],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 
 class Indicators(BaseModel):
