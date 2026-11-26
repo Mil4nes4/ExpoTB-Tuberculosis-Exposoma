@@ -1,0 +1,186 @@
+import createClient from "openapi-fetch";
+import { z } from "zod";
+import type { components, paths } from "./api.generated";
+
+export type Indicators = components["schemas"]["Indicators"];
+export const apiUrl =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const num = z.number();
+const numeric = z.record(z.string(), num);
+const income = z.enum(["LIC", "LMC", "UMC", "HIC"]);
+export const datasetSchema = z.array(
+  z.looseObject({
+    iso3: z.string(),
+    country: z.string(),
+    year: z.number().int(),
+    incidence: num.nullable(),
+    income: income.nullable(),
+    pm25: num.nullable(),
+    clean_fuel: num.nullable(),
+    urban_pop: num.nullable(),
+    gdp_pc: num.nullable(),
+    hiv: num.nullable(),
+    undernourishment: num.nullable(),
+  }),
+);
+export type DatasetRow = z.infer<typeof datasetSchema>[number];
+const scores = z.object({
+  r2: num,
+  mae: num,
+  rmse: num,
+  r2_log: num.optional(),
+  rmsle: num.optional(),
+});
+const cv = z.record(z.string(), z.object({ media: num, std: num }));
+// Holdout temporal repetido: métricas por origen, media y desviación entre orígenes.
+const repeated = z.object({
+  origenes: z.record(z.string(), scores),
+  media: scores,
+  std: z.record(z.string(), num),
+});
+const stratified = z.object({
+  por_incidencia: z.record(z.string(), numeric),
+  por_ingreso: z.record(z.string(), numeric),
+});
+export const metricsSchema = z.object({
+  n_registros: num,
+  n_paises: num,
+  modelos: z.record(
+    z.string(),
+    z.object({
+      prueba: scores,
+      temporal: scores,
+      cv: cv.optional(),
+      por_pais: z.object({
+        prueba: scores,
+        cv: cv.optional(),
+        estratificado: stratified.optional(),
+      }),
+    }),
+  ),
+  intervalo: z
+    .object({ nivel: num, cobertura_por_pais: num.nullish() })
+    .optional(),
+  linea_base: z
+    .record(
+      z.string(),
+      z.object({
+        aleatorio: scores,
+        por_pais: scores,
+        temporal: scores,
+        temporal_repetido: repeated.optional(),
+      }),
+    )
+    .optional(),
+  optimizacion: z
+    .object({
+      activa: z.boolean(),
+      n_iteraciones: num.optional(),
+      hiperparametros: z
+        .record(
+          z.string(),
+          z.record(z.string(), z.record(z.string(), z.unknown())),
+        )
+        .optional(),
+    })
+    .optional(),
+});
+export type Metrics = z.infer<typeof metricsSchema>;
+const interval = z
+  .object({
+    ensamble: num,
+    inferior: num,
+    superior: num,
+    nivel: num.min(0).max(1),
+    cobertura_por_pais: num.nullish(),
+  })
+  .refine((value) => value.inferior <= value.superior);
+const shap = z.object({ features: numeric, dimensions: numeric });
+const local = shap.extend({ base_value_log: num });
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+function validated<S extends z.ZodType>(
+  result: { data?: unknown; error?: unknown; response: Response },
+  schema: S,
+): z.output<S> {
+  if (!result.response.ok) {
+    const detail = z.object({ detail: z.string() }).safeParse(result.error);
+    throw new ApiError(
+      result.response.status,
+      detail.success
+        ? detail.data.detail
+        : "La API de ExpoTB no pudo completar la consulta.",
+    );
+  }
+  const parsed = schema.safeParse(result.data);
+  if (!parsed.success)
+    throw new Error("La respuesta de la API no tiene el formato esperado.");
+  return parsed.data;
+}
+export function expoClient(baseUrl = apiUrl) {
+  const client = createClient<paths>({
+    baseUrl: baseUrl.replace(/\/$/, ""),
+    // Se resuelve fetch al llamar (no al crear el cliente) para poder simularlo en pruebas.
+    fetch: (request) => globalThis.fetch(request),
+  });
+  return {
+    health: async () =>
+      validated(
+        await client.GET("/health"),
+        z.object({
+          status: z.literal("ok"),
+          modelos_cargados: z.array(z.string()),
+        }),
+      ),
+    models: async () =>
+      validated(
+        await client.GET("/models"),
+        z.array(
+          z.object({ id: z.string(), nombre: z.string(), tipo: z.string() }),
+        ),
+      ),
+    metrics: async () => validated(await client.GET("/metrics"), metricsSchema),
+    dataset: async () => validated(await client.GET("/dataset"), datasetSchema),
+    predict: async (body: Indicators) =>
+      validated(await client.POST("/predict", { body }), numeric),
+    interval: async (body: Indicators) => {
+      const result = await client.POST("/predict/intervalo", { body });
+      return result.response.status === 404
+        ? null
+        : validated(result, interval);
+    },
+    explain: async (body: Indicators) =>
+      validated(await client.POST("/explain", { body }), local),
+    global: async () => validated(await client.GET("/explain/global"), shap),
+  };
+}
+export const api = expoClient();
+export const metricsQuery = { queryKey: ["metrics"], queryFn: api.metrics };
+export const datasetQuery = {
+  queryKey: ["dataset"],
+  queryFn: api.dataset,
+  staleTime: 300_000,
+};
+export const modelsQuery = { queryKey: ["models"], queryFn: api.models };
+export const modelLabels: Record<string, string> = {
+  ridge: "Ridge",
+  arbol_decision: "Árbol de Decisión",
+  random_forest: "Random Forest",
+  xgboost: "XGBoost",
+  gradient_boosting: "Gradient Boosting",
+  svr: "SVR",
+  ensamble: "Ensamble (RF + XGB + SVR)",
+};
+export const modelType = (id: string) =>
+  id === "ensamble"
+    ? "Ensamble"
+    : ["ridge", "arbol_decision"].includes(id)
+      ? "Caja blanca"
+      : "Caja negra";

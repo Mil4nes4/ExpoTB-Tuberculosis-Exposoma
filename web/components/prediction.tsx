@@ -1,0 +1,525 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
+import type { EChartsOption, GaugeSeriesOption } from "echarts";
+import {
+  api,
+  datasetQuery,
+  modelLabels,
+  modelsQuery,
+  modelType,
+} from "@/lib/api";
+import { bars } from "@/lib/charts";
+import { countries, years } from "@/lib/history";
+import {
+  decodeValues,
+  dimensions,
+  featureKeys,
+  features,
+  number,
+  percentage,
+  preload,
+  useScenario,
+  type Values,
+} from "@/lib/scenario";
+import { Chart } from "./chart";
+import { Guide, Kpis, Note, Status } from "./common";
+import { MaterialIcon } from "./material-icon";
+import { SidebarControls } from "./sidebar-controls";
+import { DataTable } from "./data-table";
+import { Range, Select } from "./ui/controls";
+
+const columns = ["Modelo", "Tipo", "Incidencia estimada"];
+const colors: Record<string, string> = {
+  "Caja blanca": "#0ea5e9",
+  "Caja negra": "#0f766e",
+  Ensamble: "#2563eb",
+};
+const queryParsers = {
+  pais: parseAsString.withDefault(""),
+  anio: parseAsInteger,
+  escenario: parseAsString,
+};
+function useDebounced(values: Values) {
+  const [stable, setStable] = useState(values);
+  useEffect(() => {
+    const id = window.setTimeout(() => setStable(values), 240);
+    return () => window.clearTimeout(id);
+  }, [values]);
+  return stable;
+}
+
+export function Prediction() {
+  const [{ pais, anio, escenario }, setUrl] = useQueryStates(queryParsers);
+  const dataset = useQuery(datasetQuery);
+  const models = useQuery(modelsQuery);
+  const { country, year, values, reference, update } = useScenario();
+  const [shared, setShared] = useState("");
+  const registry = useMemo(() => countries(dataset.data ?? []), [dataset.data]);
+  const countryRows = useMemo(
+    () => dataset.data?.filter((row) => row.iso3 === pais) ?? [],
+    [dataset.data, pais],
+  );
+  const availableYears = useMemo(() => years(countryRows), [countryRows]);
+  const selectedYear =
+    anio != null && availableYears.includes(anio)
+      ? anio
+      : (availableYears.at(-1) ?? null);
+  const base = countryRows.find((row) => row.year === selectedYear);
+  const baseValues = useMemo(() => preload(base), [base]);
+  const linked = useMemo(() => decodeValues(escenario), [escenario]);
+  const selected = pais ? (base?.iso3 ?? "") : "";
+  const waiting = Boolean(pais && dataset.isPending && !linked);
+  const selectedYearForState = base?.year ?? (linked ? anio : null);
+  const selectedForState = linked && !base ? pais : selected;
+  useEffect(() => {
+    if (waiting) return;
+    const current = useScenario.getState();
+    const sameCountryYear =
+      current.country === selectedForState &&
+      current.year === selectedYearForState;
+    update({
+      country: selectedForState,
+      year: selectedYearForState,
+      values: linked ?? baseValues,
+      defined: true,
+      reference: sameCountryYear ? current.reference : undefined,
+    });
+  }, [
+    selectedForState,
+    selectedYearForState,
+    waiting,
+    linked,
+    baseValues,
+    update,
+  ]);
+  const activeValues =
+    linked ??
+    (country === selectedForState && year === selectedYearForState
+      ? values
+      : baseValues);
+  const stable = useDebounced(activeValues);
+  const matching = featureKeys.every(
+    (key) => stable[key] === activeValues[key],
+  );
+  const prediction = useQuery({
+    queryKey: ["predict", stable],
+    queryFn: () => api.predict(stable),
+    enabled: !waiting,
+  });
+  const interval = useQuery({
+    queryKey: ["interval", stable],
+    queryFn: () => api.interval(stable),
+    enabled: !waiting,
+  });
+  const iv = interval.data;
+  const estimate = prediction.data?.ensamble;
+  const real = base?.incidence;
+  const label = base
+    ? `${base.country} (${base.year})`
+    : "escenario personalizado";
+  const top = Math.max(
+    300,
+    (estimate ?? 0) * 1.4,
+    (real ?? 0) * 1.2,
+    (iv?.superior ?? 0) * 1.1,
+  );
+  const range = iv
+    ? `${number(iv.inferior, 0)} a ${number(iv.superior, 0)}`
+    : "No disponible";
+  const gauge: EChartsOption = {
+    series: [
+      {
+        type: "gauge",
+        min: 0,
+        max: top,
+        startAngle: 180,
+        endAngle: 0,
+        splitNumber: 6,
+        center: ["50%", "88%"],
+        radius: "150%",
+        axisLine: {
+          lineStyle: {
+            width: 44,
+            color: iv
+              ? [
+                  [iv.inferior / top, "#e6f2f1"],
+                  [iv.superior / top, "#99d5cf"],
+                  [1, "#e6f2f1"],
+                ]
+              : [[1, "#e6f2f1"]],
+          },
+        },
+        axisLabel: {
+          distance: 10,
+          fontSize: 11,
+          formatter: (value) => number(value, 0),
+        },
+        axisTick: { show: false },
+        splitLine: {
+          length: 5,
+          distance: -8,
+          lineStyle: { color: "#8ca3a3", width: 1 },
+        },
+        progress: { show: true, width: 7, itemStyle: { color: "#0f766e" } },
+        pointer: { show: false },
+        detail: { show: false },
+        data: [{ value: estimate ?? 0 }],
+      },
+      ...(real == null
+        ? []
+        : [
+            {
+              type: "gauge" as const,
+              min: 0,
+              max: top,
+              startAngle: 180,
+              endAngle: 0,
+              center: ["50%", "88%"],
+              radius: "150%",
+              axisLine: {
+                lineStyle: {
+                  width: 40,
+                  color: [
+                    [Math.max(0, (real - 1.25) / top), "transparent"],
+                    [Math.min(1, (real + 1.25) / top), "#2563eb"],
+                    [1, "transparent"],
+                  ],
+                },
+              },
+              axisLabel: { show: false },
+              axisTick: { show: false },
+              splitLine: { show: false },
+              pointer: { show: false },
+              detail: { show: false },
+              data: [{ value: real }],
+            } satisfies GaugeSeriesOption,
+          ]),
+    ],
+  };
+  const rows = Object.entries(prediction.data ?? {})
+    .map(([id, value]) => {
+      const model = models.data?.find((item) => item.id === id);
+      return {
+        Modelo: model?.nombre ?? modelLabels[id] ?? id,
+        Tipo: model?.tipo ?? modelType(id),
+        "Incidencia estimada": value,
+      };
+    })
+    .sort((a, b) => a["Incidencia estimada"] - b["Incidencia estimada"]);
+  const comparison =
+    reference && country === selectedForState && year === selectedYearForState
+      ? reference
+      : undefined;
+  function edit(next: Values) {
+    update({
+      country: selectedForState,
+      year: selectedYearForState,
+      values: next,
+      defined: true,
+    });
+    void setUrl({ escenario: JSON.stringify(next) });
+    setShared("");
+  }
+  return (
+    <>
+      <SidebarControls>
+        <h2>Precargar un país</h2>
+        <div className="preload-fields">
+          <Select
+            label="País"
+            value={pais}
+            options={[["", "(ninguno)"], ...registry]}
+            change={(value) =>
+              void setUrl({ pais: value, anio: null, escenario: null })
+            }
+          />
+          {base && (
+            <Select
+              label="Año"
+              value={String(base.year)}
+              options={availableYears.map((item) => [
+                String(item),
+                String(item),
+              ])}
+              change={(value) =>
+                void setUrl({ anio: Number(value), escenario: null })
+              }
+            />
+          )}
+        </div>
+        {base && (
+          <p className="muted">
+            Los controles parten de los valores reales de ese país y año.
+          </p>
+        )}
+        <Status
+          pending={dataset.isPending}
+          error={dataset.error}
+          retry={() => void dataset.refetch()}
+        />
+      </SidebarControls>
+      <div className="split prediction-grid panel-section">
+        <section>
+          <h2>Indicadores del escenario</h2>
+          {dimensions.map(({ name, keys, color }) => (
+            <fieldset key={name} className="scenario-dimension">
+              <legend
+                style={{
+                  color: {
+                    Externa: "#006e94",
+                    Hogar: "#925700",
+                    Social: "#7441ce",
+                    Biológica: "#c82c2c",
+                  }[name],
+                }}
+                data-reference-color={color}
+              >
+                {name}
+              </legend>
+              <div className="scenario-dimension-controls">
+                {keys.map((key) => (
+                  <Range
+                    key={key}
+                    id={key}
+                    {...features[key]}
+                    value={activeValues[key]}
+                    change={(value) => edit({ ...activeValues, [key]: value })}
+                  />
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </section>
+        <section>
+          <h2>Incidencia estimada</h2>
+          <Status
+            pending={
+              waiting || !matching || prediction.isPending || interval.isPending
+            }
+            error={prediction.error ?? interval.error}
+            retry={() => {
+              void prediction.refetch();
+              void interval.refetch();
+            }}
+          />
+          {estimate !== undefined && matching && (
+            <>
+              <div className="gauge-wrap">
+                <Chart
+                  option={gauge}
+                  label={`Medidor del ensamble. Incidencia estimada ${number(estimate)}. Rango plausible ${range}.`}
+                  height={240}
+                />
+                <div className="gauge-number" aria-hidden>
+                  <small>casos por 100 000 hab. (ensamble)</small>
+                  <strong>{estimate.toFixed(1)}</strong>
+                </div>
+              </div>
+              {iv && (
+                <>
+                  <p>
+                    <strong>Rango plausible ({percentage(iv.nivel)}):</strong>{" "}
+                    {range} casos por 100 000 hab.
+                  </p>
+                  <p className="muted">
+                    La franja clara del medidor marca ese rango. Se calibró con
+                    los errores del modelo en países que no vio durante el
+                    entrenamiento
+                    {iv.cobertura_por_pais != null &&
+                      ` (en la prueba, el ${percentage(iv.cobertura_por_pais)} de los países reales cayó dentro)`}
+                    . Es una guía de la incertidumbre, no una garantía.
+                  </p>
+                </>
+              )}
+              {real != null && (
+                <>
+                  <div className="metric-card">
+                    <div>
+                      Incidencia real ({base?.country}, {base?.year})
+                    </div>
+                    <div className="xvalue">{real.toFixed(1)}</div>
+                    <span className="metric-delta">
+                      <MaterialIcon
+                        name={
+                          estimate < real ? "arrow_downward" : "arrow_upward"
+                        }
+                      />
+                      {estimate >= real ? "+" : ""}
+                      {(estimate - real).toFixed(1)} (estimación menos real)
+                    </span>
+                  </div>
+                  <p className="muted">
+                    La línea azul del medidor marca la incidencia real. Este
+                    país-año pudo formar parte del entrenamiento del modelo, así
+                    que la cercanía al valor real es optimista: para un país
+                    nuevo guíate por el rango plausible.
+                  </p>
+                </>
+              )}
+              <div className="actions prediction-reference-actions">
+                <button
+                  className="button"
+                  onClick={() =>
+                    update({
+                      country: selectedForState,
+                      year: selectedYearForState,
+                      values: activeValues,
+                      reference: {
+                        values: activeValues,
+                        estimate,
+                        interval: iv ?? undefined,
+                        label,
+                      },
+                    })
+                  }
+                >
+                  <MaterialIcon name="push_pin" />
+                  Fijar como referencia
+                </button>
+                {comparison && (
+                  <button
+                    className="button"
+                    onClick={() => update({ reference: undefined })}
+                  >
+                    <MaterialIcon name="close" />
+                    Quitar referencia
+                  </button>
+                )}
+                {!comparison &&
+                  featureKeys.some(
+                    (key) => activeValues[key] !== baseValues[key],
+                  ) && (
+                    <button className="button" onClick={() => edit(baseValues)}>
+                      <MaterialIcon name="restart_alt" />
+                      Restablecer
+                    </button>
+                  )}
+              </div>
+              <Link
+                className="page-link"
+                href={{
+                  pathname: "/explicabilidad",
+                  query: {
+                    pestana: "escenario",
+                    escenario: JSON.stringify(activeValues),
+                    ...(pais && { pais }),
+                    ...(selectedYearForState != null && {
+                      anio: selectedYearForState,
+                    }),
+                  },
+                }}
+              >
+                <MaterialIcon name="psychology" />
+                Ver por qué el modelo estima esto (SHAP)
+              </Link>
+            </>
+          )}
+        </section>
+      </div>
+      {comparison && estimate !== undefined && matching && (
+        <section>
+          <h2>Referencia frente a escenario actual</h2>
+          <Kpis
+            items={[
+              [
+                comparison.label,
+                number(comparison.estimate),
+                comparison.interval
+                  ? `Rango plausible: ${number(comparison.interval.inferior, 0)} a ${number(comparison.interval.superior, 0)}`
+                  : undefined,
+              ],
+              [
+                "Escenario actual",
+                number(estimate),
+                `${number(estimate - comparison.estimate)} frente a la referencia`,
+              ],
+            ]}
+          />
+          <DataTable
+            columns={["Indicador", "Referencia", "Escenario actual", "Cambio"]}
+            rows={featureKeys.map((key) => ({
+              Indicador: features[key].label,
+              Referencia: comparison.values[key],
+              "Escenario actual": activeValues[key],
+              Cambio: activeValues[key] - comparison.values[key],
+            }))}
+          />
+          <p className="note">
+            El cambio en la estimación es una asociación aprendida de los datos,
+            no el efecto causal de una intervención.
+          </p>
+        </section>
+      )}
+      {rows.length > 0 && matching && (
+        <section>
+          <h2>Estimación por modelo</h2>
+          <div>
+            <Chart
+              label="Estimación de incidencia por modelo"
+              option={bars(
+                rows.map((row) => ({
+                  name: row.Modelo,
+                  value: row["Incidencia estimada"],
+                  color: colors[row.Tipo],
+                })),
+                {
+                  range: iv ? [iv.inferior, iv.superior] : undefined,
+                  real,
+                  unit: "Casos por 100 000 hab.",
+                  groups: colors,
+                },
+              )}
+            />
+          </div>
+          {iv && (
+            <p className="muted">
+              La franja clara marca el rango plausible del ensamble (
+              {percentage(iv.nivel)}).
+            </p>
+          )}
+          <Note>
+            Los modelos pueden discrepar bastante entre sí: un árbol de decisión
+            es muy sensible a pequeños cambios en los indicadores, mientras que
+            el ensamble promedia a varios modelos y es más estable.
+          </Note>
+          <Guide title="Ver tabla" icon="table">
+            <DataTable
+              columns={columns}
+              rows={rows}
+              filename="expotb_estimaciones.csv"
+            />
+          </Guide>
+          <div className="actions">
+            <button
+              className="button"
+              onClick={async () => {
+                const url = new URL(window.location.href);
+                url.searchParams.set("escenario", JSON.stringify(activeValues));
+                if (selectedYearForState != null)
+                  url.searchParams.set("anio", String(selectedYearForState));
+                try {
+                  await navigator.clipboard.writeText(url.href);
+                  setShared("Enlace copiado.");
+                } catch {
+                  setShared(url.href);
+                }
+              }}
+            >
+              <MaterialIcon name="share" />
+              Compartir escenario
+            </button>
+          </div>
+          {shared && (
+            <p className="break-all" role="status">
+              {shared}
+            </p>
+          )}
+        </section>
+      )}
+    </>
+  );
+}

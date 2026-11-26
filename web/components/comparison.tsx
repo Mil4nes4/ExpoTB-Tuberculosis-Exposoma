@@ -1,0 +1,532 @@
+"use client";
+
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { metricsQuery, modelLabels, modelType, type Metrics } from "@/lib/api";
+import { bars, grouped } from "@/lib/charts";
+import { number } from "@/lib/scenario";
+import { Chart } from "./chart";
+import { Guide, Kpis, Note, Status } from "./common";
+import { DataTable } from "./data-table";
+import { Select, TabGroup } from "./ui/controls";
+
+const protocols = ["aleatorio", "por_pais", "temporal"] as const;
+type Protocol = (typeof protocols)[number];
+const tabs = {
+  general: "Visión general",
+  aleatorio: "Aleatorio",
+  por_pais: "Por país",
+  temporal: "Temporal",
+  errores: "Líneas base y errores",
+};
+const tabIds = ["general", ...protocols, "errores"] as const;
+const details = {
+  aleatorio: [
+    "Referencia y comparación con otros estudios",
+    "Los registros se sortean al azar entre entrenamiento (80 %) y prueba (20 %). Se aplica validación cruzada de cinco particiones al conjunto de entrenamiento. Un mismo país puede aparecer en ambos lados, por eso tiende a ser optimista.",
+  ],
+  por_pais: [
+    "¿Qué tan bien generaliza a países que no vio?",
+    "La partición separa países completos: ningún país está a la vez en entrenamiento y prueba, y la validación cruzada usa GroupKFold por código ISO3.",
+  ],
+  temporal: [
+    "¿Qué tan bien anticipa años futuros?",
+    "Se entrena con 2000–2015 y se evalúa con 2016–2019. Es una sola partición de cuatro años.",
+  ],
+};
+const metricNames = ["R²", "MAE", "RMSE", "R² (log)", "RMSLE"] as const;
+type Metric = (typeof metricNames)[number];
+const cvColumns = [
+  "R² validación cruzada",
+  "Desviación estándar de R² (VC)",
+  "MAE validación cruzada",
+  "RMSE validación cruzada",
+];
+const modelColors: Record<string, string> = {
+  "Caja blanca": "#0ea5e9",
+  "Caja negra": "#0f766e",
+  Ensamble: "#2563eb",
+};
+const modelName = (id: string) => modelLabels[id] ?? id;
+
+function protocolRows(metrics: Metrics, protocol: Protocol) {
+  return Object.entries(metrics.modelos)
+    .map(([id, value]) => {
+      const test =
+        protocol === "aleatorio"
+          ? value.prueba
+          : protocol === "temporal"
+            ? value.temporal
+            : value.por_pais.prueba;
+      const cv =
+        protocol === "aleatorio"
+          ? value.cv
+          : protocol === "por_pais"
+            ? value.por_pais.cv
+            : undefined;
+      return {
+        Modelo: modelName(id),
+        Tipo: modelType(id),
+        "R²": test.r2,
+        MAE: test.mae,
+        RMSE: test.rmse,
+        "R² (log)": test.r2_log,
+        RMSLE: test.rmsle,
+        "R² validación cruzada": cv?.r2?.media,
+        "Desviación estándar de R² (VC)": cv?.r2?.std,
+        "MAE validación cruzada": cv?.mae?.media,
+        "RMSE validación cruzada": cv?.rmse?.media,
+      };
+    })
+    .sort((a, b) => b["R²"] - a["R²"]);
+}
+
+export function Comparison() {
+  const metrics = useQuery(metricsQuery);
+  const [tab, setTab] = useQueryState(
+    "pestana",
+    parseAsStringLiteral(tabIds).withDefault("general"),
+  );
+  const [metric, setMetric] = useState<Metric>("R²");
+  if (!metrics.data)
+    return (
+      <Status
+        pending={metrics.isPending}
+        error={metrics.error}
+        retry={() => void metrics.refetch()}
+      />
+    );
+  const data = metrics.data;
+  const tables = {
+    aleatorio: protocolRows(data, "aleatorio"),
+    por_pais: protocolRows(data, "por_pais"),
+    temporal: protocolRows(data, "temporal"),
+  };
+  const available = metricNames.filter((name) =>
+    tables.aleatorio.some((row) => row[name] != null),
+  );
+  const active = available.includes(metric) ? metric : "R²";
+  const metricSelect = (
+    <fieldset className="metric-options">
+      <legend>Métrica</legend>
+      <div className="radio-row">
+        {available.map((item) => (
+          <label key={item}>
+            <input
+              type="radio"
+              name="metrica"
+              checked={active === item}
+              onChange={() => setMetric(item)}
+            />
+            {item}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+  const general = tables.aleatorio.map((row) => ({
+    Modelo: row.Modelo,
+    Aleatorio: row[active],
+    "Por país": tables.por_pais.find((item) => item.Modelo === row.Modelo)?.[
+      active
+    ],
+    Temporal: tables.temporal.find((item) => item.Modelo === row.Modelo)?.[
+      active
+    ],
+    "Validación cruzada":
+      active === "R²"
+        ? row["R² validación cruzada"]
+        : active === "MAE"
+          ? row["MAE validación cruzada"]
+          : active === "RMSE"
+            ? row["RMSE validación cruzada"]
+            : undefined,
+  }));
+  const evaluationKeys = (
+    ["Aleatorio", "Por país", "Temporal", "Validación cruzada"] as const
+  ).filter((key) => general.some((row) => row[key] != null));
+  const opt = data.optimizacion;
+  return (
+    <>
+      <p className="muted">
+        {number(data.n_registros, 0)} registros país-año de{" "}
+        {number(data.n_paises, 0)} países.{" "}
+        {opt?.activa
+          ? `Hiperparámetros optimizados con búsqueda aleatoria (${opt.n_iteraciones ?? "—"} combinaciones por modelo) dentro de la validación cruzada de cada protocolo, solo con datos de entrenamiento.`
+          : "Hiperparámetros por defecto."}{" "}
+        random_state = 42.
+      </p>
+      <Kpis
+        items={protocols.map((key) => [
+          `Mejor R² · ${tabs[key]}`,
+          tables[key][0]?.["R²"].toFixed(3),
+          tables[key][0]?.Modelo,
+        ])}
+      />
+      <TabGroup
+        tabs={tabs}
+        value={tab}
+        change={(value) => {
+          const next = tabIds.find((key) => key === value);
+          if (next) void setTab(next);
+        }}
+      >
+        {tab === "general" && (
+          <>
+            <section>
+              <h2>Visión general</h2>
+              {metricSelect}
+              <Chart
+                label={`Comparación de ${active} por modelo y protocolo`}
+                option={grouped(
+                  general.map((row) => row.Modelo),
+                  evaluationKeys.map((name) => ({
+                    name,
+                    data: general.map((row) => row[name] ?? null),
+                  })),
+                  { unit: active, categories: "Modelo" },
+                )}
+                height={430}
+              />
+            </section>
+            <DataTable
+              compact
+              columns={["Modelo", ...evaluationKeys]}
+              rows={[...general].sort((a, b) =>
+                a.Modelo.localeCompare(b.Modelo, "es"),
+              )}
+              filename="expotb_comparacion.csv"
+              label="Descargar comparación (CSV)"
+            />
+            <Note warn>
+              <strong>El R² aleatorio es optimista.</strong> El modelo reconoce
+              países que ya vio durante el entrenamiento. Al separar países
+              completos, el desempeño baja de forma marcada. Esa cifra es la más
+              realista para estimar la incidencia en un país nuevo.
+            </Note>
+          </>
+        )}
+        {tab !== "general" && tab !== "errores" && (
+          <>
+            <section>
+              <p>
+                <strong>{details[tab][0]}</strong>
+              </p>
+              <Note>{details[tab][1]}</Note>
+              {metricSelect}
+              <div className="wide-plot">
+                <Chart
+                  height={380}
+                  label={`${active} · ${tabs[tab]}`}
+                  option={bars(
+                    tables[tab]
+                      .flatMap((row) =>
+                        row[active] == null
+                          ? []
+                          : [
+                              {
+                                name: row.Modelo,
+                                value: row[active],
+                                color: modelColors[row.Tipo],
+                              },
+                            ],
+                      )
+                      .sort((a, b) =>
+                        active.startsWith("R²")
+                          ? a.value - b.value
+                          : b.value - a.value,
+                      ),
+                    { groups: modelColors, unit: active },
+                  )}
+                />
+              </div>
+            </section>
+            <DataTable
+              compact
+              columns={[
+                "Modelo",
+                "Tipo",
+                ...available,
+                ...(tab === "temporal" ? [] : cvColumns),
+              ]}
+              rows={tables[tab]}
+              filename={`expotb_validacion_${tab}.csv`}
+            />
+          </>
+        )}
+        {tab === "errores" && <Diagnostics metrics={data} tables={tables} />}
+      </TabGroup>
+    </>
+  );
+}
+
+function Diagnostics({
+  metrics,
+  tables,
+}: {
+  metrics: Metrics;
+  tables: Record<Protocol, ReturnType<typeof protocolRows>>;
+}) {
+  const ids = Object.keys(metrics.modelos);
+  const [model, setModel] = useState(
+    ids.includes("ensamble") ? "ensamble" : (ids[0] ?? ""),
+  );
+  const strat = metrics.modelos[model]?.por_pais.estratificado;
+  const references = [
+    ["mediana_global", "Mediana global"],
+    ["mediana_por_ingreso", "Mediana por grupo de ingreso"],
+  ] as const;
+  const baselines = protocols.flatMap((key) => {
+    const best = [...tables[key]]
+      .filter((row) => row["R² (log)"] != null)
+      .sort((a, b) => (b["R² (log)"] ?? 0) - (a["R² (log)"] ?? 0))[0];
+    const entries = references.flatMap(([id, name]) => {
+      const value = metrics.linea_base?.[id]?.[key];
+      return value
+        ? [
+            {
+              Protocolo: tabs[key],
+              Referencia: name as string,
+              Modelo: "—",
+              "R²": value.r2,
+              "R² (log)": value.r2_log,
+              MAE: value.mae,
+              RMSLE: value.rmsle,
+            },
+          ]
+        : [];
+    });
+    if (best && entries.length)
+      entries.push({
+        Protocolo: tabs[key],
+        Referencia: "Mejor modelo ExpoTB",
+        Modelo: best.Modelo,
+        "R²": best["R²"],
+        "R² (log)": best["R² (log)"],
+        MAE: best.MAE,
+        RMSLE: best.RMSLE,
+      });
+    return entries;
+  });
+  const baselineNames = [...new Set(baselines.map((row) => row.Referencia))];
+  const incidence = Object.entries(strat?.por_incidencia ?? {}).map(
+    ([key, value]) => ({
+      "Incidencia real": key,
+      Registros: value.n,
+      MAE: value.mae,
+      Sesgo: value.sesgo,
+    }),
+  );
+  const byIncome = ["LIC", "LMC", "UMC", "HIC"].flatMap((key) => {
+    const value = strat?.por_ingreso[key];
+    return value
+      ? [
+          {
+            "Grupo de ingreso": key,
+            Registros: value.n,
+            MAE: value.mae,
+            RMSLE: value.rmsle,
+          },
+        ]
+      : [];
+  });
+  const heatRows = [
+    ...incidence.map((row) => ({
+      label: row["Incidencia real"],
+      value: row.MAE,
+    })),
+    ...byIncome.map((row) => ({
+      label: row["Grupo de ingreso"],
+      value: row.MAE,
+    })),
+  ];
+  const params = Object.entries(
+    metrics.optimizacion?.hiperparametros ?? {},
+  ).flatMap(([protocol, models]) =>
+    Object.entries(models).map(([id, values]) => ({
+      Protocolo: protocols.find((key) => key === protocol)
+        ? tabs[protocol as Protocol]
+        : protocol,
+      Modelo: modelName(id),
+      Hiperparámetros: Object.entries(values)
+        .map(([key, value]) => `${key}=${String(value)}`)
+        .join(", "),
+    })),
+  );
+  return (
+    <>
+      <section>
+        <h3>¿Cuánto aporta el exposoma frente a no usarlo?</h3>
+        <Note>
+          Las líneas base predicen sin mirar los seis indicadores: la{" "}
+          <strong>mediana global</strong> responde siempre lo mismo y la{" "}
+          <strong>mediana por grupo de ingreso</strong> solo conoce si el país
+          es de ingreso bajo, medio o alto. Un modelo útil debe superarlas con
+          claridad, sobre todo en el protocolo por país.
+        </Note>
+        {baselines.length ? (
+          <>
+            <div className="wide-plot">
+              <Chart
+                height={360}
+                label="Comparación de las líneas base y los modelos en R² logarítmico"
+                option={grouped(
+                  protocols.map((key) => tabs[key]),
+                  baselineNames.map((name) => ({
+                    name,
+                    data: protocols.map(
+                      (key) =>
+                        baselines.find(
+                          (row) =>
+                            row.Referencia === name &&
+                            row.Protocolo === tabs[key],
+                        )?.["R² (log)"] ?? null,
+                    ),
+                  })),
+                  { unit: "R² (log)", categories: "Protocolo" },
+                )}
+              />
+            </div>
+            <DataTable
+              compact
+              columns={[
+                "Protocolo",
+                "Referencia",
+                "Modelo",
+                "R²",
+                "R² (log)",
+                "MAE",
+                "RMSLE",
+              ]}
+              rows={baselines}
+              filename="expotb_lineas_base.csv"
+              label="Descargar líneas base (CSV)"
+            />
+          </>
+        ) : (
+          <p>Vuelve a entrenar para calcular las líneas base.</p>
+        )}
+      </section>
+      <section className="panel-section">
+        <h3>¿Dónde se equivoca más el modelo?</h3>
+        <Note>
+          Se evalúa en países que el modelo no vio. El <strong>sesgo</strong> es
+          la estimación menos el valor real: un valor negativo indica que el
+          modelo subestima.
+        </Note>
+        <Select
+          label="Modelo"
+          value={model}
+          options={ids.map((id) => [id, modelName(id)])}
+          change={setModel}
+        />
+        {strat ? (
+          <>
+            <div className="split">
+              <div>
+                <h3 className="chart-heading">
+                  Error absoluto medio por nivel de incidencia (por 100 000
+                  hab.)
+                </h3>
+                <Chart
+                  label="MAE por incidencia real"
+                  option={grouped(
+                    incidence.map((row) => row["Incidencia real"]),
+                    [
+                      {
+                        name: "MAE",
+                        data: incidence.map((row) => row.MAE ?? null),
+                      },
+                    ],
+                  )}
+                />
+              </div>
+              <div>
+                <h3 className="chart-heading">
+                  Error relativo (RMSLE) por grupo de ingreso
+                </h3>
+                <Chart
+                  label="RMSLE por grupo de ingreso"
+                  option={grouped(
+                    byIncome.map((row) => row["Grupo de ingreso"]),
+                    [
+                      {
+                        name: "RMSLE",
+                        data: byIncome.map((row) => row.RMSLE ?? null),
+                      },
+                    ],
+                  )}
+                />
+              </div>
+            </div>
+            <DataTable
+              compact
+              columns={["Incidencia real", "Registros", "MAE", "Sesgo"]}
+              rows={incidence}
+            />
+            <DataTable
+              compact
+              columns={["Grupo de ingreso", "Registros", "MAE", "RMSLE"]}
+              rows={byIncome}
+            />
+            <Note>
+              LIC: ingreso bajo · LMC: ingreso medio bajo · UMC: ingreso medio
+              alto · HIC: ingreso alto.
+            </Note>
+            <Guide title="Mapa de calor de errores" icon="grid_on">
+              <h3>Error absoluto medio por estrato</h3>
+              <Chart
+                height={180}
+                label="Mapa de calor de MAE por nivel de incidencia e ingreso. Valores disponibles en las tablas."
+                option={{
+                  grid: { top: 5, bottom: 75, left: 8, right: 8 },
+                  xAxis: {
+                    type: "category",
+                    data: heatRows.map((row) => row.label),
+                    axisLabel: { interval: 0, rotate: 24 },
+                  },
+                  yAxis: { type: "category", data: ["MAE"], show: false },
+                  visualMap: {
+                    min: 0,
+                    max: Math.max(1, ...heatRows.map((row) => row.value ?? 0)),
+                    orient: "horizontal",
+                    left: "center",
+                    bottom: 0,
+                    inRange: { color: ["#d5e5e3", "#0f766e"] },
+                  },
+                  tooltip: { renderMode: "richText" },
+                  series: [
+                    {
+                      type: "heatmap",
+                      data: heatRows.flatMap((row, index) =>
+                        row.value == null ? [] : [[index, 0, row.value]],
+                      ),
+                    },
+                  ],
+                }}
+              />
+            </Guide>
+          </>
+        ) : (
+          <p>Vuelve a entrenar para obtener los errores por grupo.</p>
+        )}
+      </section>
+      {params.length > 0 && (
+        <details className="guide">
+          <summary>Hiperparámetros elegidos por protocolo</summary>
+          <DataTable
+            compact
+            columns={["Protocolo", "Modelo", "Hiperparámetros"]}
+            rows={params}
+          />
+          <p className="muted">
+            El ensamble reutiliza los hiperparámetros de Random Forest, XGBoost
+            y SVR. Los modelos que sirve la API se entrenan con el 80 %
+            aleatorio y los hiperparámetros del protocolo por país.
+          </p>
+        </details>
+      )}
+    </>
+  );
+}
