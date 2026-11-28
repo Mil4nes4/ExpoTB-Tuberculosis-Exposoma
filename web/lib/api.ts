@@ -21,6 +21,10 @@ export const datasetSchema = z.array(
     gdp_pc: num.nullable(),
     hiv: num.nullable(),
     undernourishment: num.nullable(),
+    alcohol: num.nullable().optional(),
+    sanitation: num.nullable().optional(),
+    health_exp: num.nullable().optional(),
+    bcg: num.nullable().optional(),
   }),
 );
 export type DatasetRow = z.infer<typeof datasetSchema>[number];

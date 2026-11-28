@@ -163,7 +163,10 @@ export interface components {
         };
         /**
          * Indicators
-         * @description Seis indicadores del exposoma de un país. Un valor nulo se imputa con la mediana.
+         * @description Diez indicadores del exposoma de un país (seis base y cuatro adicionales).
+         *
+         *     Un valor nulo se imputa con la mediana del grupo de ingreso (o la global). Los cuatro adicionales son
+         *     opcionales para mantener la compatibilidad con clientes que envían solo los seis base.
          */
         Indicators: {
             /**
@@ -202,6 +205,30 @@ export interface components {
              * @example 8
              */
             undernourishment?: number | null;
+            /**
+             * Alcohol
+             * @description Consumo de alcohol (L de alcohol puro por persona)
+             * @example 5
+             */
+            alcohol?: number | null;
+            /**
+             * Sanitation
+             * @description Población con saneamiento básico (%)
+             * @example 85
+             */
+            sanitation?: number | null;
+            /**
+             * Health Exp
+             * @description Gasto corriente en salud (% del PIB)
+             * @example 5.5
+             */
+            health_exp?: number | null;
+            /**
+             * Bcg
+             * @description Cobertura de vacuna BCG en menores de un año (%)
+             * @example 95
+             */
+            bcg?: number | null;
             /**
              * Income
              * @description Grupo de ingreso del Banco Mundial (opcional). Se usa para imputar indicadores faltantes; si no se indica, se imputa con la mediana global.

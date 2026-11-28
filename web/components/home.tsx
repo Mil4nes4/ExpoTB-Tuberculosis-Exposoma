@@ -34,7 +34,7 @@ export function Home() {
           </p>
           <p className="xlead">
             Se estima la incidencia anual de tuberculosis por país (casos nuevos
-            por 100 000 habitantes) a partir de seis indicadores del exposoma y
+            por 100 000 habitantes) a partir de diez indicadores del exposoma y
             se explica su contribución a la estimación.
           </p>
         </div>
@@ -57,7 +57,7 @@ export function Home() {
               "2000–2019",
             ],
             ["Países", data.n_paises, "con datos completos suficientes"],
-            ["Indicadores", 6, "en cuatro dimensiones"],
+            ["Indicadores", 10, "en cuatro dimensiones"],
             [
               "Modelos",
               Object.keys(data.modelos).length,
@@ -164,7 +164,7 @@ export function Home() {
         </ol>
         <p>
           <strong>Exposoma.</strong> Conjunto de exposiciones a lo largo de la
-          vida. Aquí se aproxima con seis indicadores.
+          vida. Aquí se aproxima con diez indicadores.
         </p>
         <p>
           <strong>Incidencia.</strong> Casos nuevos estimados durante un año por

@@ -6,20 +6,20 @@ export const dimensions = [
   {
     name: "Hogar",
     color: "#F59E0B",
-    keys: ["clean_fuel"],
-    description: "Combustibles limpios para cocinar",
+    keys: ["clean_fuel", "sanitation"],
+    description: "Combustibles limpios para cocinar y saneamiento básico",
   },
   {
     name: "Social",
     color: "#8B5CF6",
-    keys: ["urban_pop", "gdp_pc"],
-    description: "Población urbana y PIB per cápita",
+    keys: ["urban_pop", "gdp_pc", "health_exp"],
+    description: "Población urbana, PIB per cápita y gasto en salud",
   },
   {
     name: "Biológica",
     color: "#EF4444",
-    keys: ["hiv", "undernourishment"],
-    description: "Prevalencia de VIH y de desnutrición",
+    keys: ["hiv", "undernourishment", "alcohol", "bcg"],
+    description: "VIH, desnutrición, consumo de alcohol y cobertura de BCG",
   },
 ] as const;
 export const features = {
@@ -44,6 +44,25 @@ export const features = {
     max: 70,
     initial: 8,
   },
+  alcohol: {
+    label: "Consumo de alcohol (L por persona)",
+    min: 0,
+    max: 20,
+    initial: 5,
+  },
+  sanitation: {
+    label: "Saneamiento básico (%)",
+    min: 0,
+    max: 100,
+    initial: 85,
+  },
+  health_exp: {
+    label: "Gasto en salud (% del PIB)",
+    min: 0,
+    max: 25,
+    initial: 5.5,
+  },
+  bcg: { label: "Cobertura de BCG (%)", min: 0, max: 100, initial: 95 },
 } as const;
 export type Feature = keyof typeof features;
 export const featureKeys = Object.keys(features) as Feature[];
@@ -54,6 +73,10 @@ export const valuesSchema = z.object({
   gdp_pc: z.number().min(100).max(120000),
   hiv: z.number().min(0).max(30),
   undernourishment: z.number().min(0).max(70),
+  alcohol: z.number().min(0).max(20),
+  sanitation: z.number().min(0).max(100),
+  health_exp: z.number().min(0).max(25),
+  bcg: z.number().min(0).max(100),
 });
 export type Values = z.infer<typeof valuesSchema>;
 type Reference = {

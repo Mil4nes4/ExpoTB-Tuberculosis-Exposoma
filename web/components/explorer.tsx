@@ -80,6 +80,10 @@ const units = {
   gdp_pc: "US$ corrientes",
   hiv: "%",
   undernourishment: "%",
+  alcohol: "L por persona",
+  sanitation: "%",
+  health_exp: "% del PIB",
+  bcg: "%",
 };
 const variableHelp = {
   incidence:
@@ -94,6 +98,13 @@ const variableHelp = {
   hiv: "Porcentaje de personas de 15 a 49 años que viven con VIH.",
   undernourishment:
     "Porcentaje de habitantes cuya ingesta habitual de alimentos es insuficiente.",
+  alcohol:
+    "Litros de alcohol puro consumidos al año por persona de 15 años o más.",
+  sanitation:
+    "Porcentaje de habitantes que usa servicios de saneamiento básicos.",
+  health_exp:
+    "Gasto corriente en salud como porcentaje del producto interno bruto.",
+  bcg: "Porcentaje de niños de un año vacunados con BCG, la vacuna contra la tuberculosis.",
 };
 const centers: Record<string, [number, number, number]> = {
   América: [-91, 7, 1.85],

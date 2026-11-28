@@ -359,7 +359,7 @@ function Diagnostics({
       <section>
         <h3>¿Cuánto aporta el exposoma frente a no usarlo?</h3>
         <Note>
-          Las líneas base predicen sin mirar los seis indicadores: la{" "}
+          Las líneas base predicen sin mirar los diez indicadores: la{" "}
           <strong>mediana global</strong> responde siempre lo mismo y la{" "}
           <strong>mediana por grupo de ingreso</strong> solo conoce si el país
           es de ingreso bajo, medio o alto. Un modelo útil debe superarlas con

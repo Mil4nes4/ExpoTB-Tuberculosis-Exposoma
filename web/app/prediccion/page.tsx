@@ -13,7 +13,7 @@ export default function Page() {
       />
       <Guide>
         <ol>
-          <li>Precargar un país y un año o ajustar los seis indicadores.</li>
+          <li>Precargar un país y un año o ajustar los diez indicadores.</li>
           <li>
             Fijar una referencia antes de cambiar los valores para comparar
             escenarios.
