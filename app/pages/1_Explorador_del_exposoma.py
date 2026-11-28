@@ -18,6 +18,7 @@ VARIABLES = {config.TARGET: "Incidencia de TB", **config.FEATURE_LABELS}
 UNITS = {
     config.TARGET: "casos por 100 000 hab.", "pm25": "µg/m³", "clean_fuel": "%",
     "urban_pop": "%", "gdp_pc": "US$ corrientes", "hiv": "%", "undernourishment": "%",
+    "alcohol": "L por persona", "sanitation": "%", "health_exp": "% del PIB", "bcg": "%",
 }
 VARIABLE_HELP = {
     config.TARGET: "Casos nuevos estimados de tuberculosis durante el año, por cada 100 000 habitantes.",
@@ -27,6 +28,10 @@ VARIABLE_HELP = {
     "gdp_pc": "Producto interno bruto por habitante, expresado en dólares corrientes.",
     "hiv": "Porcentaje de personas de 15 a 49 años que viven con VIH.",
     "undernourishment": "Porcentaje de habitantes cuya ingesta habitual de alimentos es insuficiente.",
+    "alcohol": "Litros de alcohol puro consumidos al año por persona de 15 años o más.",
+    "sanitation": "Porcentaje de habitantes que usa servicios de saneamiento básicos.",
+    "health_exp": "Gasto corriente en salud como porcentaje del producto interno bruto.",
+    "bcg": "Porcentaje de niños de un año vacunados con BCG, la vacuna contra la tuberculosis.",
 }
 INCOME = {"LIC": "Bajo", "LMC": "Mediano bajo", "UMC": "Mediano alto", "HIC": "Alto"}
 LEVEL_COLORS = ("#A9D2F0", "#6FB1E6", "#3F8FD6", "#2368B8", "#154587", "#0B2A63")

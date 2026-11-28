@@ -3,6 +3,7 @@
 Ejecutar:  uvicorn api.main:app --reload
 """
 import json
+import os
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -10,6 +11,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from expotb import config
@@ -37,18 +39,32 @@ async def lifespan(app: FastAPI):
     STATE.clear()
 
 
-app = FastAPI(title="ExpoTB API", version="0.2.0", lifespan=lifespan,
+app = FastAPI(title="ExpoTB API", version="0.3.0", lifespan=lifespan,
               description="Estimación de la incidencia de tuberculosis a partir de factores del exposoma.")
+web_origin = os.getenv("EXPOTB_WEB_ORIGIN") or "http://localhost:3000"
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[web_origin] if web_origin != "*" else [],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 
 class Indicators(BaseModel):
-    """Seis indicadores del exposoma de un país. Un valor nulo se imputa con la mediana."""
+    """Diez indicadores del exposoma de un país (seis base y cuatro adicionales).
+
+    Un valor nulo se imputa con la mediana del grupo de ingreso (o la global). Los cuatro adicionales son
+    opcionales para mantener la compatibilidad con clientes que envían solo los seis base."""
     pm25: float | None = Field(None, description="PM2.5 (µg/m³)", examples=[25.0])
     clean_fuel: float | None = Field(None, description="Acceso a combustibles limpios (%)", examples=[70.0])
     urban_pop: float | None = Field(None, description="Población urbana (%)", examples=[55.0])
     gdp_pc: float | None = Field(None, description="PIB per cápita (US$)", examples=[6000.0])
     hiv: float | None = Field(None, description="Prevalencia de VIH (%)", examples=[0.5])
     undernourishment: float | None = Field(None, description="Desnutrición (%)", examples=[8.0])
+    alcohol: float | None = Field(None, description="Consumo de alcohol (L de alcohol puro por persona)", examples=[5.0])
+    sanitation: float | None = Field(None, description="Población con saneamiento básico (%)", examples=[85.0])
+    health_exp: float | None = Field(None, description="Gasto corriente en salud (% del PIB)", examples=[5.5])
+    bcg: float | None = Field(None, description="Cobertura de vacuna BCG en menores de un año (%)", examples=[95.0])
     income: Literal["LIC", "LMC", "UMC", "HIC"] | None = Field(
         None, description="Grupo de ingreso del Banco Mundial (opcional). Se usa para imputar indicadores "
                           "faltantes; si no se indica, se imputa con la mediana global.", examples=["UMC"])

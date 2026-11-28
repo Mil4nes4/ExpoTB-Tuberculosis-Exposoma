@@ -18,9 +18,9 @@ RS = config.RANDOM_STATE
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
-    """Quita registros sin incidencia o con más de 2 indicadores faltantes."""
+    """Quita registros sin incidencia o con más de 2 indicadores base faltantes (los extra se imputan)."""
     df = df.dropna(subset=[config.TARGET])
-    return df[df[config.FEATURES].isna().sum(axis=1) <= 2].reset_index(drop=True)
+    return df[df[config.BASE_FEATURES].isna().sum(axis=1) <= 2].reset_index(drop=True)
 
 
 class IncomeGroupImputer(BaseEstimator, TransformerMixin):

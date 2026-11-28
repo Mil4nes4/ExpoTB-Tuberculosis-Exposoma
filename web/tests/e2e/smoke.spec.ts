@@ -1,0 +1,184 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const pages = [
+  {
+    path: "/",
+    heading: "ExpoTB",
+    ready: "¿Qué tan confiable es la estimación?",
+  },
+  {
+    path: "/explorador?pais=PER&anio=2019",
+    heading: "Explorador del exposoma",
+    ready: "Ficha del país",
+  },
+  {
+    path: "/prediccion?pais=PER&anio=2019",
+    heading: "Predicción y escenarios",
+    ready: "Estimación por modelo",
+  },
+  {
+    path: "/comparacion",
+    heading: "Comparación de modelos",
+    ready: "Visión general",
+  },
+  {
+    path: "/explicabilidad",
+    heading: "Explicabilidad (SHAP)",
+    ready: "Por indicador",
+  },
+];
+for (const { path, heading, ready } of pages) {
+  test(`${heading} responde con datos accesibles`, async ({
+    page,
+    request,
+  }) => {
+    const health = await request.get("http://127.0.0.1:8000/health");
+    expect(health.ok()).toBeTruthy();
+    expect((await health.json()).modelos_cargados).toContain("ensamble");
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: heading, exact: true, level: 1 }),
+    ).toBeVisible();
+    if (await page.getByRole("button", { name: "Menú" }).isVisible()) {
+      await page.getByRole("button", { name: "Menú" }).click();
+      await expect(
+        page.getByText("API conectada", { exact: true }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Menú" }).click();
+    } else
+      await expect(
+        page.getByText("API conectada", { exact: true }),
+      ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: ready, exact: true }),
+    ).toBeVisible({ timeout: 30_000 });
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      result.violations.filter((item) =>
+        ["serious", "critical"].includes(item.impact ?? ""),
+      ),
+    ).toEqual([]);
+    const viewport = await page.evaluate(() => ({
+      body: document.documentElement.scrollWidth,
+      view: innerWidth,
+    }));
+    expect(viewport.body).toBeLessThanOrEqual(viewport.view + 1);
+  });
+}
+
+test("precarga, modifica, compara, descarga y explica un escenario", async ({
+  page,
+}) => {
+  await page.goto("/prediccion?pais=PER&anio=2019");
+  await expect(page.getByText(/Rango plausible \(80\s?%\)/)).toBeVisible({
+    timeout: 30_000,
+  });
+  await page.getByRole("button", { name: "Fijar como referencia" }).click();
+  const slider = page.getByRole("slider", { name: "PM2.5 (µg/m³)" });
+  await slider.focus();
+  await slider.press("End");
+  await expect(page).toHaveURL(/escenario=/);
+  await expect(
+    page.getByRole("heading", { name: "Referencia frente a escenario actual" }),
+  ).toBeVisible();
+  await page.getByText("Ver tabla", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Descargar tabla (CSV)" }).click();
+  expect((await download).suggestedFilename()).toBe("expotb_estimaciones.csv");
+  await page
+    .getByRole("link", { name: "Ver por qué el modelo estima esto (SHAP)" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Contribución por dimensión" }),
+  ).toBeVisible();
+});
+
+test("explorador conserva país, año y pestaña en el enlace", async ({
+  page,
+}) => {
+  await page.goto("/explorador?pais=PER&anio=2019");
+  await page.getByRole("tab", { name: "Evolución" }).click();
+  await expect(page).toHaveURL(/pestana=evolucion/);
+  await page.reload();
+  await expect(
+    page.getByRole("combobox", { name: "País", exact: true }),
+  ).toHaveValue("PER");
+  await page.getByRole("tab", { name: "Datos" }).click();
+  const file = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Descargar datos (CSV)" }).click();
+  expect((await file).suggestedFilename()).toBe("expotb_dataset.csv");
+});
+
+test("recorre cada pestaña contra la API real y verifica axe", async ({
+  page,
+}) => {
+  const routes = [
+    ["/explorador", ["Mapa y ranking", "Evolución", "Datos"]],
+    [
+      "/comparacion",
+      [
+        "Visión general",
+        "Aleatorio",
+        "Por país",
+        "Temporal",
+        "Líneas base y errores",
+      ],
+    ],
+  ] as const;
+  const check = async (label: string) => {
+    const tab = page.getByRole("tab", { name: label, exact: true });
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    const panel = page.getByRole("tabpanel");
+    await expect(panel.locator(".skeleton")).toHaveCount(0);
+    await expect(
+      page.getByRole("alert").filter({ hasText: /API|formato|error/i }),
+    ).toHaveCount(0);
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      result.violations.filter((item) =>
+        ["serious", "critical"].includes(item.impact ?? ""),
+      ),
+    ).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
+  };
+  for (const [route, tabs] of routes) {
+    await page.goto(route);
+    for (const label of tabs) await check(label);
+  }
+  await page.goto("/prediccion?pais=PER&anio=2019");
+  await page
+    .getByRole("link", { name: "Ver por qué el modelo estima esto (SHAP)" })
+    .click();
+  await check("Importancia global");
+  await check("Escenario actual");
+  await expect(
+    page.getByRole("heading", { name: "Contribución por dimensión" }),
+  ).toBeVisible();
+});
+
+test("menú, pestañas y controles responden al teclado", async ({ page }) => {
+  await page.goto("/comparacion");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Saltar al contenido" }),
+  ).toBeFocused();
+  const first = page.getByRole("tab", { name: "Visión general", exact: true });
+  await first.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByRole("tab", { name: "Aleatorio", exact: true }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole("tab", { name: "Aleatorio", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+});
