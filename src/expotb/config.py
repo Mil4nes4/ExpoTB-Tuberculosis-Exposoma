@@ -25,7 +25,7 @@ WB_INDICATORS = {
     "hiv": "SH.DYN.AIDS.ZS",              # prevalencia de VIH (% de 15-49 años)
     "undernourishment": "SN.ITK.DEFC.ZS", # prevalencia de desnutrición (%)
 }
-FEATURES = list(WB_INDICATORS)             # conjunto "base" (los 6 indicadores originales)
+BASE_FEATURES = list(WB_INDICATORS)        # los 6 indicadores originales (conjunto "base")
 SKEWED_FEATURES = ["pm25", "gdp_pc", "hiv", "undernourishment"]  # asimetría > 1,5: se les aplica log1p
 
 # Variables adicionales para el conjunto "ampliado" (se comparan en expotb.compare)
@@ -38,7 +38,8 @@ OWID_EXTRA = {                            # series de Our World in Data (CSV)
     "bcg": "https://ourworldindata.org/grapher/bcg-immunization-coverage-for-tb-among-1-year-olds.csv",
 }
 EXTRA_FEATURES = list(WB_INDICATORS_EXTRA) + list(OWID_EXTRA)
-FEATURE_SETS = {"base": FEATURES, "ampliado": FEATURES + EXTRA_FEATURES}
+FEATURES = BASE_FEATURES + EXTRA_FEATURES   # conjunto que usan el modelo servido, la API y la interfaz (10 indicadores)
+FEATURE_SETS = {"base": BASE_FEATURES, "ampliado": FEATURES}
 
 FEATURE_LABELS = {
     "pm25": "PM2.5 (µg/m³)",
@@ -53,20 +54,21 @@ FEATURE_LABELS = {
     "bcg": "Cobertura BCG (%)",
 }
 
-DIMENSIONS = {
+DIMENSIONS_BASE = {                        # dimensiones del conjunto base (6 indicadores)
     "Externa": ["pm25"],
     "Hogar": ["clean_fuel"],
     "Social": ["urban_pop", "gdp_pc"],
     "Biológica": ["hiv", "undernourishment"],
 }
 
-# Dimensiones del conjunto ampliado (solo para el análisis comparativo)
+# Dimensiones del conjunto de 10 indicadores
 DIMENSIONS_AMPLIADO = {
     "Externa": ["pm25"],
     "Hogar": ["clean_fuel", "sanitation"],
     "Social": ["urban_pop", "gdp_pc", "health_exp"],
     "Biológica": ["hiv", "undernourishment", "alcohol", "bcg"],
 }
+DIMENSIONS = DIMENSIONS_AMPLIADO              # dimensiones que usan el SHAP, la API y la interfaz
 COMPARISON_PATH = MODELS_DIR / "comparacion.json"
 
 # Rangos para los controles de la interfaz (mín, máx, valor por defecto)
@@ -77,6 +79,10 @@ FEATURE_RANGES = {
     "gdp_pc": (100.0, 120000.0, 6000.0),
     "hiv": (0.0, 30.0, 0.5),
     "undernourishment": (0.0, 70.0, 8.0),
+    "alcohol": (0.0, 20.0, 5.0),
+    "sanitation": (0.0, 100.0, 85.0),
+    "health_exp": (0.0, 25.0, 5.5),
+    "bcg": (0.0, 100.0, 95.0),
 }
 
 MODEL_LABELS = {

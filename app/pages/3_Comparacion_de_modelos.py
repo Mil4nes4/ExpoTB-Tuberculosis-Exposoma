@@ -119,7 +119,7 @@ for tab, (proto, (label, question, desc)) in zip(tab_p, PROTOCOLS.items()):
 
 with tab_extra:
     st.markdown("### ¿Cuánto aporta el exposoma frente a no usarlo?")
-    note("Las líneas base predicen sin mirar los seis indicadores: la <b>mediana global</b> responde siempre lo mismo "
+    note("Las líneas base predicen sin mirar los diez indicadores: la <b>mediana global</b> responde siempre lo mismo "
          "y la <b>mediana por grupo de ingreso</b> solo conoce si el país es de ingreso bajo, medio o alto. "
          "Un modelo útil debe superarlas con claridad, sobre todo en el protocolo por país.")
     base = m.get("linea_base")

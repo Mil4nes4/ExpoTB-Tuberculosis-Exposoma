@@ -10,7 +10,7 @@ hero_banner(
     title="Expo<em>TB</em>",
     headline="Aprendizaje automático para estimar la incidencia de tuberculosis",
     lead="Se estima la incidencia anual de tuberculosis por país (casos nuevos por 100 000 habitantes) "
-         "a partir de seis indicadores del exposoma y se explica su contribución a la estimación.",
+         "a partir de diez indicadores del exposoma y se explica su contribución a la estimación.",
     steps=[("travel_explore", "Explorar"), ("query_stats", "Estimar"), ("psychology", "Interpretar")],
 )
 
@@ -52,9 +52,9 @@ if r2_seen is not None:
 st.markdown("## Las cuatro dimensiones del exposoma")
 dims = {
     "Externa": "PM2.5",
-    "Hogar": "Combustibles limpios para cocinar",
-    "Social": "Población urbana y PIB per cápita",
-    "Biológica": "Prevalencia de VIH y de desnutrición",
+    "Hogar": "Combustibles limpios para cocinar y saneamiento básico",
+    "Social": "Población urbana, PIB per cápita y gasto en salud",
+    "Biológica": "VIH, desnutrición, consumo de alcohol y cobertura de BCG",
 }
 card_grid(dim_card(name, indicators) for name, indicators in dims.items())
 
@@ -79,7 +79,7 @@ quick_guide(
     ("Consultar el mapa y comparar países en el Explorador.",
      "Ajustar los indicadores en Predicción y escenarios.",
      "Revisar el desempeño de los modelos y consultar la contribución de cada factor."),
-    (("Exposoma", "Conjunto de exposiciones a lo largo de la vida. Aquí se aproxima con seis indicadores."),
+    (("Exposoma", "Conjunto de exposiciones a lo largo de la vida. Aquí se aproxima con diez indicadores."),
      ("Incidencia", "Casos nuevos estimados durante un año por cada 100 000 habitantes.")),
     title="Guía rápida de ExpoTB",
 )

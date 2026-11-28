@@ -14,7 +14,7 @@ page_header("Predicción y escenarios",
 require_api()
 module_route(2)
 quick_guide(
-    ("Precargar un país y un año o ajustar los seis indicadores.",
+    ("Precargar un país y un año o ajustar los diez indicadores.",
      "Fijar una referencia antes de cambiar los valores para comparar escenarios.",
      "Consultar la estimación por modelo y descargar la tabla."),
     (("Incidencia estimada", "Casos nuevos estimados durante un año por cada 100 000 habitantes."),

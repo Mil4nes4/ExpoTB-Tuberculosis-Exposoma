@@ -8,6 +8,7 @@ from expotb import config
 pytestmark = pytest.mark.skipif(not config.METRICS_PATH.exists(), reason="modelos no entrenados")
 
 SAMPLE = {"pm25": 30, "clean_fuel": 60, "urban_pop": 50, "gdp_pc": 4000, "hiv": 1.0, "undernourishment": 10}
+EXTRA = {"alcohol": 5.0, "sanitation": 80.0, "health_exp": 5.0, "bcg": 90.0}
 
 
 def test_health():
@@ -25,6 +26,22 @@ def test_predict_devuelve_todos_los_modelos():
 def test_predict_acepta_faltantes():
     with TestClient(app) as client:
         assert client.post("/predict", json={**SAMPLE, "hiv": None}).status_code == 200
+
+
+def test_predict_con_diez_indicadores():
+    """Los cuatro indicadores adicionales son opcionales: con ellos o sin ellos la API responde."""
+    with TestClient(app) as client:
+        sin = client.post("/predict", json=SAMPLE)
+        con = client.post("/predict", json={**SAMPLE, **EXTRA})
+        assert sin.status_code == con.status_code == 200
+        assert set(sin.json()) == set(con.json())
+
+
+def test_explain_devuelve_los_diez_indicadores():
+    with TestClient(app) as client:
+        out = client.post("/explain", json={**SAMPLE, **EXTRA}).json()
+        assert set(out["features"]) == set(config.FEATURES)
+        assert len(config.FEATURES) == 10
 
 
 def test_explain_por_dimension():
