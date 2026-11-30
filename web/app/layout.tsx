@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Shell } from "@/components/shell";
 import "./globals.css";
 import "./tema.css";
+import "./ilustraciones.css";
 
 const body = localFont({
   src: [

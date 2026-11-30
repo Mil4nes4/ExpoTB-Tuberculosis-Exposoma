@@ -29,6 +29,7 @@ import { number } from "@/lib/scenario";
 import { photos } from "@/lib/photos";
 import { photoLoader } from "@/lib/image-loader";
 import { Chart } from "./chart";
+import { KeyArt } from "./key-art";
 import { Status } from "./common";
 import { NavArt } from "./nav-art";
 import { PhotoCredit } from "./photo-credit";
@@ -443,6 +444,23 @@ export function KeyIdeas() {
     scatter("pm25"),
   ];
   const text = texts[tab] ?? texts[0]!;
+  const fmtR = (value: number | null) =>
+    value == null ? "—" : value.toFixed(2).replace(".", ",");
+  const figures: (readonly (readonly [string, string])[])[] = [
+    [
+      [
+        fmt(ideas.top[0]?.incidence ?? null),
+        "casos por 100 000 en " + (ideas.top[0]?.country ?? "el primer país"),
+      ],
+      [fmt(ideas.all), "mediana de los países"],
+    ],
+    [
+      [fmt(ideas.low), "mediana en ingreso bajo"],
+      [fmt(ideas.high), "mediana en ingreso alto"],
+    ],
+    [[fmtR(ideas.fuel), "correlación con combustibles limpios"]],
+    [[fmtR(ideas.pm), "correlación con PM2.5"]],
+  ];
   const key = (index: number) => {
     const next = (tab + index + 4) % 4;
     setTab(next);
@@ -485,6 +503,7 @@ export function KeyIdeas() {
           {text.body.map((line) => (
             <p key={line}>{line}</p>
           ))}
+          <KeyArt tab={tab} figures={figures[tab] ?? []} />
         </div>
         <div className="ki-chartwrap">
           <Chart
