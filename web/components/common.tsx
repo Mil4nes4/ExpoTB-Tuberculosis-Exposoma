@@ -1,7 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { photos, type PhotoKey } from "@/lib/photos";
 import { routes } from "@/lib/visual";
+import { HeadingPhoto } from "./heading-photo";
 import { MaterialIcon } from "./material-icon";
+import { PhotoCredit } from "./photo-credit";
+
+// Foto de cada página de análisis y encuadre para que el sujeto quede a la derecha
+const headingPhotos: Record<string, { photo: PhotoKey; position: string }> = {
+  "Explorador del exposoma": { photo: "cusco", position: "50% 62%" },
+  "Predicción y escenarios": { photo: "barrio", position: "50% 55%" },
+  "Comparación de modelos": { photo: "salud", position: "50% 45%" },
+  "Explicabilidad (SHAP)": { photo: "aire", position: "50% 40%" },
+};
 
 export function Heading({
   title,
@@ -14,16 +25,23 @@ export function Heading({
   const index = routes.findIndex((route) => route.title === title);
   const route = routes[index];
   const next = routes[index + 1];
+  const art = headingPhotos[title];
   return (
     <>
-      <header className="xhead">
+      <header className={art ? "xhead xhead-photo" : "xhead"}>
+        {art && <HeadingPhoto name={art.photo} position={art.position} />}
         <div className="xico">
           <MaterialIcon name={route?.icon ?? "info"} size={24} />
         </div>
-        <div>
+        <div className="xhead-copy">
           <h1>{title}</h1>
           <p>{description}</p>
         </div>
+        {art && (
+          <p className="xhead-credit">
+            <PhotoCredit photo={photos[art.photo]} />
+          </p>
+        )}
       </header>
       <nav className="module-links" aria-label="Ruta del módulo">
         <Link href="/">

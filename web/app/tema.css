@@ -105,6 +105,102 @@ main:has(.home-hero) > .guide {
 .xhead .xico {
   background: var(--expo-accent);
 }
+
+/* Encabezado con fotografía de fondo (páginas de análisis) */
+.xhead.xhead-photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  gap: 1rem;
+  min-height: clamp(10rem, 18vw, 12.5rem);
+  padding: 1.6rem clamp(1.1rem, 3vw, 2rem) 2.4rem;
+  margin-bottom: 0.9rem;
+  border: 1px solid var(--expo-line);
+  border-radius: 1.1rem;
+  background: #fbf8f2;
+  box-shadow: 0 14px 34px -22px rgba(74, 50, 30, 0.5);
+}
+.xhead.xhead-photo::after {
+  display: none;
+}
+.xhead-photo .xhead-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.04);
+}
+.xhead.xhead-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #fbf8f2 0%,
+    #fbf8f2f0 34%,
+    #fbf8f2b0 58%,
+    #fbf8f233 100%
+  );
+}
+.xhead-photo .xico {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 1rem;
+  box-shadow: 0 8px 18px -8px rgba(160, 60, 30, 0.7);
+}
+.xhead-photo .xhead-copy {
+  max-width: min(46rem, 66%);
+}
+.xhead-photo h1 {
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+}
+.xhead-photo .xhead-copy p {
+  color: #3f3a33;
+}
+.xhead .xhead-credit {
+  position: absolute;
+  inset: auto 0.7rem 0.5rem auto;
+  max-width: calc(100% - 1.4rem);
+  margin: 0;
+  padding: 0.12rem 0.5rem;
+  border-radius: 0.5rem;
+  background: rgba(251, 248, 242, 0.82);
+  color: #4a4238;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  text-align: right;
+}
+.xhead .xhead-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .xhead.xhead-photo {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding-bottom: 3.2rem;
+  }
+  .xhead.xhead-photo::before {
+    background: linear-gradient(
+      180deg,
+      #fbf8f2f2 0%,
+      #fbf8f2e0 60%,
+      #fbf8f2a0 100%
+    );
+  }
+  .xhead-photo .xhead-copy {
+    max-width: 100%;
+  }
+  .xhead .xhead-credit {
+    inset-inline: 0.7rem;
+    text-align: left;
+  }
+}
 .preload-panel {
   margin-bottom: 1rem;
   background: var(--expo-panel);
@@ -556,6 +652,9 @@ main.route-reveal::after {
 }
 
 /* ---------- Portada ---------- */
+main > .home-hero {
+  margin-top: 0;
+}
 .home-hero {
   position: relative;
   overflow: hidden;
