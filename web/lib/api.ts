@@ -2,6 +2,7 @@ import createClient from "openapi-fetch";
 import { z } from "zod";
 import type { components, paths } from "./api.generated";
 
+import { spanishNames } from "./country-names";
 export type Indicators = components["schemas"]["Indicators"];
 export const apiUrl =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -169,7 +170,14 @@ export const api = expoClient();
 export const metricsQuery = { queryKey: ["metrics"], queryFn: api.metrics };
 export const datasetQuery = {
   queryKey: ["dataset"],
-  queryFn: api.dataset,
+  // La API entrega los nombres de país en inglés; la interfaz los muestra en español.
+  queryFn: async (): Promise<DatasetRow[]> => {
+    const [rows, names] = await Promise.all([api.dataset(), spanishNames()]);
+    return rows.map(
+      (row) =>
+        ({ ...row, country: names[row.iso3] ?? row.country }) as DatasetRow,
+    );
+  },
   staleTime: 300_000,
 };
 export const modelsQuery = { queryKey: ["models"], queryFn: api.models };

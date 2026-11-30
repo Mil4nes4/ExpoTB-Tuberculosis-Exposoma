@@ -27,10 +27,49 @@ import {
 import { navGroups } from "@/lib/nav";
 import { number } from "@/lib/scenario";
 import { photos } from "@/lib/photos";
+import { photoLoader } from "@/lib/image-loader";
 import { Chart } from "./chart";
 import { Status } from "./common";
 import { NavArt } from "./nav-art";
 import { PhotoCredit } from "./photo-credit";
+
+/* ---------- qué es, para quién y qué no es ---------- */
+export function AboutStrip() {
+  const { data } = useQuery(metricsQuery);
+  const r2 = data?.modelos.ensamble?.por_pais.prueba.r2;
+  return (
+    <section className="about-strip" aria-label="Qué es ExpoTB">
+      <div style={{ "--c": "#b24a2a" } as CSSProperties}>
+        <h2>Qué es</h2>
+        <p>
+          Una herramienta que estima la incidencia anual de tuberculosis de un
+          país (casos nuevos por 100 000 habitantes) a partir de diez
+          indicadores del entorno: aire, hogar, condiciones sociales y salud de
+          la población.
+        </p>
+      </div>
+      <div style={{ "--c": "#2f5f8f" } as CSSProperties}>
+        <h2>Para quién</h2>
+        <p>
+          Para quien planifica o estudia el control de la tuberculosis: equipos
+          de salud pública, docentes y estudiantes que quieren comparar países y
+          probar escenarios.
+        </p>
+      </div>
+      <div style={{ "--c": "#d9732f" } as CSSProperties}>
+        <h2>Qué no es</h2>
+        <p>
+          No es un diagnóstico ni una cifra exacta.{" "}
+          {r2 != null
+            ? `En países que no vio, el modelo explica cerca del ${Math.round(r2 * 100)} % de la variación; `
+            : "Con países nuevos el modelo acierta solo en parte; "}
+          úsalo para orientar y comparar escenarios, siempre con su rango de
+          incertidumbre.
+        </p>
+      </div>
+    </section>
+  );
+}
 
 /* ---------- cifras del estudio, con conteo animado ---------- */
 function CountUp({ end }: { end: number }) {
@@ -497,7 +536,7 @@ export function ImageBand() {
         height={photo.height}
         alt={photo.alt}
         sizes="100vw"
-        unoptimized
+        loader={photoLoader}
       />
       <div className="band-copy">
         <span className="eyebrow">Cada lugar, un entorno distinto</span>

@@ -318,6 +318,15 @@ export function Prediction() {
                   <strong>{estimate.toFixed(1)}</strong>
                 </div>
               </div>
+              <p className="reading">
+                <strong>En palabras simples:</strong> con estos valores del
+                entorno, el modelo estima unos {number(estimate, 0)} casos
+                nuevos de tuberculosis por 100 000 habitantes al año
+                {iv
+                  ? `; lo más probable es que la cifra real esté entre ${range}`
+                  : ""}
+                . Úsalo para comparar escenarios, no como un dato observado.
+              </p>
               {iv && (
                 <>
                   <p>

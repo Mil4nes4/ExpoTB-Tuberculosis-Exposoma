@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useEffect, useRef } from "react";
 import { photos } from "@/lib/photos";
+import { photoLoader } from "@/lib/image-loader";
 import { PhotoCredit } from "./photo-credit";
 
 const words = [
@@ -53,7 +54,8 @@ export function HomeHero() {
           height={photo.height}
           alt=""
           priority
-          unoptimized
+          sizes="100vw"
+          loader={photoLoader}
         />
       </div>
       <svg className="rings" viewBox="-270 -270 540 540" aria-hidden>

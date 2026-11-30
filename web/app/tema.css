@@ -567,7 +567,7 @@ main.route-reveal::after {
 .hero-bg {
   position: absolute;
   inset: 0;
-  animation: iris 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: iris 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .hero-bg::after {
   content: "";
@@ -594,7 +594,7 @@ main.route-reveal::after {
 }
 @keyframes iris {
   from {
-    clip-path: circle(0% at 78% 55%);
+    clip-path: circle(25% at 78% 55%);
     transform: scale(1.16);
   }
   to {
@@ -653,7 +653,7 @@ main.route-reveal::after {
   display: inline-block;
   transform: translateY(108%);
   animation: word-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  animation-delay: calc(0.45s + var(--i) * 0.07s);
+  animation-delay: calc(0.15s + var(--i) * 0.05s);
 }
 @keyframes word-up {
   to {
@@ -1485,4 +1485,55 @@ main.route-reveal::after {
 .foto figcaption a {
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* ---------- Qué es, para quién y qué no es ---------- */
+.about-strip {
+  width: min(100%, 78rem);
+  margin: -2.2rem auto 0;
+  padding: 0 clamp(1rem, 4vw, 2rem);
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+}
+.about-strip > div {
+  background: var(--expo-panel);
+  border: 1px solid var(--expo-line);
+  border-top: 4px solid var(--c);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem 1.2rem;
+  box-shadow: 0 14px 34px #7a3b1d1f;
+}
+.about-strip h2 {
+  font: 600 1.25rem/1.2 var(--expo-serif);
+  padding: 0;
+  margin: 0 0 0.4rem;
+  color: var(--expo-text);
+}
+main#contenido .about-strip h2 {
+  font-size: 1.25rem;
+  padding: 0;
+}
+.about-strip p {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin: 0;
+}
+.about-strip + .stat-strip {
+  margin-top: 2.2rem;
+}
+@media (max-width: 900px) {
+  .about-strip {
+    grid-template-columns: 1fr;
+    margin-top: 1rem;
+  }
+}
+.reading {
+  background: #f9ecd8;
+  border-inline-start: 3px solid var(--expo-accent-bright);
+  border-radius: var(--expo-radius);
+  padding: 0.7rem 0.95rem;
+  font-size: 0.95rem;
 }

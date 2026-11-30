@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { dimensions, features, type Feature } from "@/lib/scenario";
 import { photos, type PhotoKey } from "@/lib/photos";
+import { photoLoader } from "@/lib/image-loader";
 import { ExposomeScene } from "./exposome-scene";
 import { PhotoCredit } from "./photo-credit";
 
@@ -255,7 +256,7 @@ export function ExposomeSection({ pinned = false }: { pinned?: boolean }) {
                   height={photo.height}
                   alt={photo.alt}
                   sizes="(min-width: 900px) 40vw, 90vw"
-                  unoptimized
+                  loader={photoLoader}
                 />
                 <figcaption>
                   <PhotoCredit photo={photo} />
