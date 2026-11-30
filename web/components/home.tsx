@@ -1,79 +1,46 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
-import { dimensions, percentage } from "@/lib/scenario";
+import { percentage } from "@/lib/scenario";
 import { metricsQuery } from "@/lib/api";
-import { routes } from "@/lib/visual";
-import { Guide, Kpis, Note, Status } from "./common";
-import { MaterialIcon } from "./material-icon";
+import { Guide, Kpis, Note } from "./common";
+import { ExposomeSection } from "./exposome-section";
+import { HomeHero } from "./home-hero";
+import {
+  DestinationCards,
+  HomeMap,
+  ImageBand,
+  KeyIdeas,
+  StatStrip,
+} from "./home-parts";
 
-const dimensionIcons = ["air", "home", "groups", "biotech"];
-const descriptions = [
-  "mapa mundial, ranking y evolución por país",
-  "simula indicadores y estima la incidencia",
-  "métricas con tres protocolos de validación",
-  "contribución de cada indicador y dimensión (SHAP)",
-];
 export function Home() {
-  const { data, isPending, error, refetch } = useQuery(metricsQuery);
+  const { data } = useQuery(metricsQuery);
   const ensemble = data?.modelos.ensamble;
   return (
     <>
-      <header className="xbanner">
-        <span className="xline" aria-hidden />
-        <div className="xmain">
-          <span className="xeyebrow">
-            <i aria-hidden />
-            Exposoma y tuberculosis
-          </span>
-          <h1 className="xtitle">
-            Expo<em>TB</em>
-          </h1>
-          <p className="xheadline">
-            Aprendizaje automático para estimar la incidencia de tuberculosis
-          </p>
-          <p className="xlead">
-            Se estima la incidencia anual de tuberculosis por país (casos nuevos
-            por 100 000 habitantes) a partir de diez indicadores del exposoma y
-            se explica su contribución a la estimación.
-          </p>
-        </div>
-        <nav className="xsteps" aria-label="Acciones de ExpoTB">
-          {[routes[1], routes[2], routes[4]].map((route, index) => (
-            <Link className="xstep" key={route.href} href={route.href}>
-              <b aria-hidden>{String(index + 1).padStart(2, "0")}</b>
-              <MaterialIcon name={route.moduleIcon} />
-              {route.short}
-            </Link>
-          ))}
-        </nav>
-      </header>
-      {data ? (
-        <Kpis
-          items={[
-            [
-              "Registros país-año",
-              String(data.n_registros).replace(/\B(?=(\d{3})+(?!\d))/g, " "),
-              "2000–2019",
-            ],
-            ["Países", data.n_paises, "con datos completos suficientes"],
-            ["Indicadores", 10, "en cuatro dimensiones"],
-            [
-              "Modelos",
-              Object.keys(data.modelos).length,
-              "caja blanca, negra y ensamble",
-            ],
-          ]}
-        />
-      ) : (
-        <Status
-          pending={isPending}
-          error={error}
-          retry={() => void refetch()}
-        />
-      )}
+      <HomeHero />
+      <StatStrip />
+      <section className="home-section">
+        <HomeMap />
+      </section>
+      <section className="home-section">
+        <span className="eyebrow">Ideas clave</span>
+        <h2>Cuatro mensajes que dejan los datos</h2>
+        <KeyIdeas />
+      </section>
+      <section className="home-section expo">
+        <span className="eyebrow">¿Qué es el exposoma?</span>
+        <h2>Todo lo que nos rodea también cuenta</h2>
+        <p className="section-lead">
+          Es el conjunto de exposiciones que acumulamos a lo largo de la vida.
+          ExpoTB mira cuatro dimensiones con diez indicadores. Baja para
+          recorrerlas o elige una.
+        </p>
+        <ExposomeSection pinned />
+      </section>
+      <ImageBand />
       {ensemble && (
-        <section>
+        <section className="home-section">
           <h2>¿Qué tan confiable es la estimación?</h2>
           <Kpis
             items={[
@@ -81,19 +48,19 @@ export function Home() {
                 "R² con países ya vistos",
                 ensemble.prueba.r2.toFixed(2),
                 "partición aleatoria: optimista",
-                "#94A3B8",
+                "#7a8a99",
               ],
               [
                 "R² en países nuevos",
                 ensemble.por_pais.prueba.r2.toFixed(2),
                 "países que el modelo no vio: cifra realista",
-                "#2563EB",
+                "#2f5f8f",
               ],
               [
                 "Error medio en países nuevos",
                 ensemble.por_pais.prueba.mae.toFixed(0),
                 "casos por 100 000 hab. (MAE)",
-                "#2563EB",
+                "#2f5f8f",
               ],
               ...(data?.intervalo?.cobertura_por_pais != null
                 ? [
@@ -101,7 +68,7 @@ export function Home() {
                       `Rango plausible al ${percentage(data.intervalo.nivel)}`,
                       percentage(data.intervalo.cobertura_por_pais),
                       "de los países no vistos cayó dentro",
-                      "#0F766E",
+                      "#4f8a63",
                     ] as const,
                   ]
                 : []),
@@ -116,36 +83,9 @@ export function Home() {
           </Note>
         </section>
       )}
-      <section>
-        <h2>Las cuatro dimensiones del exposoma</h2>
-        <div className="xgrid">
-          {dimensions.map(({ name, color, description }, index) => (
-            <article key={name} className="xcard">
-              <div className="xbadge" style={{ background: color }}>
-                <MaterialIcon
-                  name={dimensionIcons[index] ?? "info"}
-                  size={20}
-                />
-              </div>
-              <h3>{name}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section>
-        <h2>Cómo usar la herramienta</h2>
-        <div className="module-grid">
-          {routes.slice(1).map(({ href, title, icon }, index) => (
-            <Link key={href} href={href}>
-              <MaterialIcon name={icon} />
-              <span>
-                <strong>{index === 3 ? "Explicabilidad" : title}</strong>:{" "}
-                {descriptions[index]}
-              </span>
-            </Link>
-          ))}
-        </div>
+      <section className="home-section">
+        <h2>¿Por dónde seguir?</h2>
+        <DestinationCards />
       </section>
       <Note warn>
         Los resultados orientan la priorización de intervenciones, pero no
