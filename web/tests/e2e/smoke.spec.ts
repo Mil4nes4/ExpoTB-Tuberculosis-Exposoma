@@ -220,3 +220,20 @@ test("al pasar de Análisis a Modelos se cierra el panel anterior", async ({
   await expect(nav.getByRole("link", { name: /Explorador/ })).toBeHidden();
   await expect(nav.getByRole("link", { name: /Comparación/ })).toBeVisible();
 });
+
+test("los países se muestran en español y la portada explica qué es", async ({
+  page,
+}) => {
+  await page.goto("/prediccion?pais=PER&anio=2019");
+  const country = page.getByRole("combobox", { name: "País", exact: true });
+  await expect(country.locator("option", { hasText: "Perú" })).toHaveCount(1, {
+    timeout: 30_000,
+  });
+  await expect(country.locator("option", { hasText: "Peru" })).toHaveCount(0);
+  await expect(page.getByText("En palabras simples:")).toBeVisible({
+    timeout: 30_000,
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Qué no es" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Para quién" })).toBeVisible();
+});
