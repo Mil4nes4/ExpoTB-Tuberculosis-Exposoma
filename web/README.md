@@ -69,7 +69,16 @@ Inicia primero FastAPI en el puerto 8000.
 
 Lighthouse requiere Chrome o Chromium disponible en `CHROME_PATH`. Ejecuta el análisis con la API local sirviendo los artefactos reales.
 
-## Comparación visual con Streamlit
+## Diseño de la interfaz
+
+La web tiene un diseño propio, distinto del de Streamlit: base clara con tonos cálidos, encabezado con menú ampliado (que se compacta al bajar y pasa a pantalla completa en móvil), portada con fotografía y una sección del exposoma animada que sigue el scroll. Todos los efectos respetan `prefers-reduced-motion`.
+
+- `components/site-header.tsx` y `components/site-footer.tsx`: encabezado y pie. La estructura del menú está en `lib/nav.ts`.
+- `components/home-hero.tsx`, `home-parts.tsx` y `exposome-section.tsx`: portada, mapa que se enciende país por país, ideas clave con los datos de la API y exposoma. `app/exposoma/` es la página que explica el exposoma.
+- `app/tema.css` contiene el diseño nuevo; `app/streamlit-tokens.css` y `app/globals.css` conservan los tokens y los estilos de las páginas de análisis.
+- Las fotografías están en `public/img/` con licencias Creative Commons de Wikimedia Commons. Autoría, licencia y cambios en `public/img/CREDITOS.md`; cada foto muestra su crédito en la página. Las licencias CC BY-SA obligan a mantener la misma licencia en las versiones modificadas: conviene revisarlas antes de publicar.
+
+## Comparación visual con Streamlit (diseño anterior)
 
 La maqueta compartida se deriva de `app/ui.py`, `app/Inicio.py`, `app/pages/` y el tema de Streamlit. `app/streamlit-tokens.css` contiene los estilos de referencia adaptados a React y `lib/visual.ts` registra la navegación y los símbolos Material. Los componentes web conservan Next.js, Tailwind, Radix y ECharts.
 
@@ -89,7 +98,7 @@ Se capturan doce vistas a 1440 px de ancho, incluidas las tres pestañas de Expl
 - ECharts y Plotly dibujan con distintas geometrías, escalas, márgenes y etiquetas. El mapa web usa polígonos Natural Earth locales, con menos detalle en algunas costas e islas.
 - Las tablas web son HTML, con orden, filtro y paginación. El selector de países y los radios usan controles web nativos, con diferencias en las flechas y el menú desplegado.
 - Los textos cortos de dimensión de Predicción usan tonos ajustados para contraste AA. Las tarjetas del Inicio conservan los cuatro tonos originales.
-- Compartir escenario y el mapa de calor de errores siguen disponibles como controles propios de la web. En móvil, el menú controla el acceso a la barra lateral.
+- Compartir escenario y el mapa de calor de errores siguen disponibles como controles propios de la web. En móvil, el menú abre una pantalla completa con los módulos.
 - El asistente web conserva el lanzador y el diálogo y presenta la respuesta de DeepSeek por streaming.
 
 La comparación final registró entre **4,31 % y 7,84 %** de píxeles distintos. Las vistas con mayor diferencia son Aleatorio (7,84 %), Líneas base y errores (7,55 %) y Temporal (7,46 %). Inicio registró 5,44 % y Predicción con Perú 2019, 5,37 %.

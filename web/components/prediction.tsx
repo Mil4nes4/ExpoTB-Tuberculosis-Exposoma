@@ -28,15 +28,14 @@ import {
 import { Chart } from "./chart";
 import { Guide, Kpis, Note, Status } from "./common";
 import { MaterialIcon } from "./material-icon";
-import { SidebarControls } from "./sidebar-controls";
 import { DataTable } from "./data-table";
 import { Range, Select } from "./ui/controls";
 
 const columns = ["Modelo", "Tipo", "Incidencia estimada"];
 const colors: Record<string, string> = {
-  "Caja blanca": "#0ea5e9",
-  "Caja negra": "#0f766e",
-  Ensamble: "#2563eb",
+  "Caja blanca": "#7a8a99",
+  "Caja negra": "#b24a2a",
+  Ensamble: "#2f5f8f",
 };
 const queryParsers = {
   pais: parseAsString.withDefault(""),
@@ -146,11 +145,11 @@ export function Prediction() {
             width: 44,
             color: iv
               ? [
-                  [iv.inferior / top, "#e6f2f1"],
-                  [iv.superior / top, "#99d5cf"],
-                  [1, "#e6f2f1"],
+                  [iv.inferior / top, "#f3ede1"],
+                  [iv.superior / top, "#f0c9a6"],
+                  [1, "#f3ede1"],
                 ]
-              : [[1, "#e6f2f1"]],
+              : [[1, "#f3ede1"]],
           },
         },
         axisLabel: {
@@ -162,9 +161,9 @@ export function Prediction() {
         splitLine: {
           length: 5,
           distance: -8,
-          lineStyle: { color: "#8ca3a3", width: 1 },
+          lineStyle: { color: "#a79b88", width: 1 },
         },
-        progress: { show: true, width: 7, itemStyle: { color: "#0f766e" } },
+        progress: { show: true, width: 7, itemStyle: { color: "#b24a2a" } },
         pointer: { show: false },
         detail: { show: false },
         data: [{ value: estimate ?? 0 }],
@@ -185,7 +184,7 @@ export function Prediction() {
                   width: 40,
                   color: [
                     [Math.max(0, (real - 1.25) / top), "transparent"],
-                    [Math.min(1, (real + 1.25) / top), "#2563eb"],
+                    [Math.min(1, (real + 1.25) / top), "#2f5f8f"],
                     [1, "transparent"],
                   ],
                 },
@@ -226,7 +225,7 @@ export function Prediction() {
   }
   return (
     <>
-      <SidebarControls>
+      <section className="panel preload-panel">
         <h2>Precargar un país</h2>
         <div className="preload-fields">
           <Select
@@ -261,7 +260,7 @@ export function Prediction() {
           error={dataset.error}
           retry={() => void dataset.refetch()}
         />
-      </SidebarControls>
+      </section>
       <div className="split prediction-grid panel-section">
         <section>
           <h2>Indicadores del escenario</h2>
@@ -270,10 +269,10 @@ export function Prediction() {
               <legend
                 style={{
                   color: {
-                    Externa: "#006e94",
-                    Hogar: "#925700",
-                    Social: "#7441ce",
-                    Biológica: "#c82c2c",
+                    Externa: "#4f5d6b",
+                    Hogar: "#a04a14",
+                    Social: "#85600f",
+                    Biológica: "#2f6a45",
                   }[name],
                 }}
                 data-reference-color={color}
