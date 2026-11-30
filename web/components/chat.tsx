@@ -3,10 +3,16 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 
+const suggestions = [
+  "¿Cómo uso el explorador?",
+  "Estima la incidencia de Perú en 2019",
+  "¿Qué es el exposoma?",
+  "¿Qué tan confiable es la estimación?",
+];
 const transport = new DefaultChatTransport({ api: "/api/chat" });
 export function Chat() {
   const [open, setOpen] = useState(true);
@@ -22,6 +28,16 @@ export function Chat() {
     clearError,
   } = useChat({ transport });
   const busy = status === "submitted" || status === "streaming";
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ block: "end" });
+  }, [messages, busy]);
+  const ask = (text: string) => {
+    if (text && !busy) {
+      setInput("");
+      void sendMessage({ text });
+    }
+  };
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger className="button primary chat-launch">
@@ -64,13 +80,41 @@ export function Chat() {
               aria-label="Conversación"
               aria-busy={busy}
             >
+              {messages.length === 0 && (
+                <div className="chat-welcome">
+                  <svg viewBox="0 0 64 64" aria-hidden>
+                    <circle cx="32" cy="32" r="26" />
+                    <path d="M20 40c4-10 8-14 12-14s8 4 12 14" />
+                    <circle cx="25" cy="25" r="2.5" />
+                    <circle cx="39" cy="25" r="2.5" />
+                  </svg>
+                  <p>
+                    Pregunta por los datos, los modelos o cómo usar cada página.
+                  </p>
+                  <div className="chat-chips">
+                    {suggestions.map((text) => (
+                      <button
+                        key={text}
+                        type="button"
+                        className="chat-chip"
+                        onClick={() => ask(text)}
+                      >
+                        {text}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               {messages.map((message) => {
                 const answer = message.parts
                   .flatMap((part) => (part.type === "text" ? [part.text] : []))
                   .join("\n");
                 return (
                   answer && (
-                    <p className="chat-message" key={message.id}>
+                    <p
+                      className={`chat-message ${message.role === "user" ? "from-user" : "from-bot"}`}
+                      key={message.id}
+                    >
                       <strong>
                         {message.role === "user" ? "Tú" : "ExpoTB"}
                       </strong>
@@ -80,13 +124,23 @@ export function Chat() {
                   )
                 );
               })}
+              <div ref={end} />
             </div>
             {error && (
               <p role="alert" className="note warning">
                 {error.message}
               </p>
             )}
-            {busy && <p role="status">Consultando…</p>}
+            {busy && (
+              <p role="status" className="chat-typing">
+                <span aria-hidden className="dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                Consultando…
+              </p>
+            )}
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -102,6 +156,12 @@ export function Chat() {
                 <textarea
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey) {
+                      event.preventDefault();
+                      ask(input.trim());
+                    }
+                  }}
                   rows={2}
                   maxLength={1200}
                 />

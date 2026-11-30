@@ -26,7 +26,11 @@ import {
   type Values,
 } from "@/lib/scenario";
 import { Chart } from "./chart";
-import { Guide, Kpis, Note, Status } from "./common";
+import "../app/pulido.css";
+import { Guide, Kpis, Note } from "./common";
+import { DimensionBadge, dimensionTone } from "./dimension-icon";
+import { LoadState } from "./state";
+import { IntervalBar } from "./viz";
 import { MaterialIcon } from "./material-icon";
 import { DataTable } from "./data-table";
 import { Range, Select } from "./ui/controls";
@@ -250,12 +254,18 @@ export function Prediction() {
             />
           )}
         </div>
-        {base && (
+        {base ? (
           <p className="muted">
             Los controles parten de los valores reales de ese país y año.
           </p>
+        ) : (
+          <p className="muted">
+            Sin país elegido, los controles parten de valores de ejemplo. Elige
+            un país para partir de sus datos reales.
+          </p>
         )}
-        <Status
+        <LoadState
+          label="Cargando países"
           pending={dataset.isPending}
           error={dataset.error}
           retry={() => void dataset.refetch()}
@@ -267,16 +277,10 @@ export function Prediction() {
           {dimensions.map(({ name, keys, color }) => (
             <fieldset key={name} className="scenario-dimension">
               <legend
-                style={{
-                  color: {
-                    Externa: "#4f5d6b",
-                    Hogar: "#a04a14",
-                    Social: "#85600f",
-                    Biológica: "#2f6a45",
-                  }[name],
-                }}
+                style={{ color: dimensionTone[name] }}
                 data-reference-color={color}
               >
+                <DimensionBadge name={name} size={16} />
                 {name}
               </legend>
               <div className="scenario-dimension-controls">
@@ -295,7 +299,9 @@ export function Prediction() {
         </section>
         <section>
           <h2>Incidencia estimada</h2>
-          <Status
+          <LoadState
+            shape="chart"
+            label="Calculando la estimación"
             pending={
               waiting || !matching || prediction.isPending || interval.isPending
             }
@@ -333,6 +339,12 @@ export function Prediction() {
                     <strong>Rango plausible ({percentage(iv.nivel)}):</strong>{" "}
                     {range} casos por 100 000 hab.
                   </p>
+                  <IntervalBar
+                    low={iv.inferior}
+                    high={iv.superior}
+                    estimate={estimate}
+                    real={real}
+                  />
                   <p className="muted">
                     La franja clara del medidor marca ese rango. Se calibró con
                     los errores del modelo en países que no vio durante el

@@ -97,6 +97,26 @@ export function SiteFooter() {
           </ol>
         </div>
       </div>
+      <nav className="sf-links" aria-label="Módulos de ExpoTB">
+        {(
+          [
+            ["/explorador", "Explorador"],
+            ["/prediccion", "Predicción"],
+            ["/comparacion", "Comparación"],
+            ["/explicabilidad", "Explicabilidad"],
+            ["/exposoma", "Exposoma"],
+          ] as const
+        ).map(([href, text]) => (
+          <Link key={href} href={href}>
+            {text}
+          </Link>
+        ))}
+      </nav>
+      <p className="sf-disclaimer">
+        <MaterialIcon name="health_and_safety" size={18} />
+        Herramienta educativa: no sustituye el criterio clínico ni la
+        vigilancia epidemiológica oficial.
+      </p>
       <p className="sf-credits">
         Fotografías de Wikimedia Commons con licencias Creative Commons; autoría
         y licencia junto a cada imagen y en{" "}

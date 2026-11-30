@@ -7,8 +7,12 @@ import { metricsQuery, modelLabels, modelType, type Metrics } from "@/lib/api";
 import { bars, grouped } from "@/lib/charts";
 import { number } from "@/lib/scenario";
 import { Chart } from "./chart";
-import { Guide, Kpis, Note, Status } from "./common";
+import "../app/pulido.css";
+import { Guide, Note } from "./common";
 import { DataTable } from "./data-table";
+import { MaterialIcon } from "./material-icon";
+import { LoadState } from "./state";
+import { Dumbbell } from "./viz";
 import { Select, TabGroup } from "./ui/controls";
 
 const protocols = ["aleatorio", "por_pais", "temporal"] as const;
@@ -91,7 +95,9 @@ export function Comparison() {
   const [metric, setMetric] = useState<Metric>("R²");
   if (!metrics.data)
     return (
-      <Status
+      <LoadState
+        shape="cards"
+        label="Cargando las métricas de los modelos"
         pending={metrics.isPending}
         error={metrics.error}
         retry={() => void metrics.refetch()}
@@ -157,13 +163,29 @@ export function Comparison() {
           : "Hiperparámetros por defecto."}{" "}
         random_state = 42.
       </p>
-      <Kpis
-        items={protocols.map((key) => [
-          `Mejor R² · ${tabs[key]}`,
-          tables[key][0]?.["R²"].toFixed(3),
-          tables[key][0]?.Modelo,
-        ])}
-      />
+      <dl className="best-grid">
+        {protocols.map((key) => {
+          const best = tables[key][0];
+          return (
+            <div
+              key={key}
+              className="best-card"
+              style={{ borderTopColor: modelColors[best?.Tipo ?? ""] }}
+            >
+              <dt>Mejor R² · {tabs[key]}</dt>
+              <dd className="best-value">{best?.["R²"].toFixed(3)}</dd>
+              <dd className="best-model">
+                <span className="best-badge">
+                  <MaterialIcon name="emoji_events" size={15} />
+                  Mejor modelo
+                </span>
+                {best?.Modelo}
+                <small>{best?.Tipo}</small>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
       <TabGroup
         tabs={tabs}
         value={tab}
@@ -190,6 +212,29 @@ export function Comparison() {
                 height={430}
               />
             </section>
+            <section className="panel-section">
+              <h3>¿Cuánto se pierde al evaluar con países nuevos?</h3>
+              <p className="muted">
+                Cada fila une el R² con registros al azar y el R² con países que
+                el modelo no vio. Cuanto más larga la línea, menos generaliza.
+              </p>
+              <Dumbbell
+                label="R² aleatorio frente a R² por país, por modelo"
+                aLabel="Aleatorio"
+                bLabel="Por país"
+                rows={[...tables.aleatorio]
+                  .sort((a, b) => b["R²"] - a["R²"])
+                  .map((row) => ({
+                    name: row.Modelo,
+                    a: row["R²"],
+                    b:
+                      tables.por_pais.find((item) => item.Modelo === row.Modelo)?.[
+                        "R²"
+                      ] ?? null,
+                    color: modelColors[row.Tipo] ?? "#b24a2a",
+                  }))}
+              />
+            </section>
             <DataTable
               compact
               columns={["Modelo", ...evaluationKeys]}
@@ -214,6 +259,11 @@ export function Comparison() {
                 <strong>{details[tab][0]}</strong>
               </p>
               <Note>{details[tab][1]}</Note>
+              <p className="best-banner">
+                <MaterialIcon name="emoji_events" size={18} />
+                Mejor R² en este protocolo: <strong>{tables[tab][0]?.Modelo}</strong>{" "}
+                ({tables[tab][0]?.["R²"].toFixed(3)})
+              </p>
               {metricSelect}
               <div className="wide-plot">
                 <Chart

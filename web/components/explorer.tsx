@@ -16,10 +16,16 @@ import { features, dimensions, number, type Feature } from "@/lib/scenario";
 import { countries, years } from "@/lib/history";
 import { bars } from "@/lib/charts";
 import { Chart } from "./chart";
-import { Guide, Kpis, Status } from "./common";
+import "../app/pulido.css";
+import { Guide, Kpis } from "./common";
 import { DataTable } from "./data-table";
+import { DimensionBadge } from "./dimension-icon";
 import { MaterialIcon } from "./material-icon";
+import { EmptyState, LoadState } from "./state";
 import { Select, TabGroup } from "./ui/controls";
+import { BulletRows, Sparkline } from "./viz";
+
+const lineColors = ["#e3a93a", "#b24a2a", "#2f5f8f", "#7a8a99"];
 
 const tabs = { mapa: "Mapa y ranking", evolucion: "Evolución", datos: "Datos" };
 const tabIds = ["mapa", "evolucion", "datos"] as const;
@@ -363,7 +369,9 @@ export function Explorer() {
   };
   if (!dataset.data)
     return (
-      <Status
+      <LoadState
+        shape="cards"
+        label="Cargando el panel del exposoma"
         pending={dataset.isPending}
         error={dataset.error}
         retry={() => void dataset.refetch()}
@@ -372,17 +380,28 @@ export function Explorer() {
   return (
     <>
       <div className="panel field-grid explorer-dimension">
-        <Select
-          label="Dimensión"
-          value={dimension?.name ?? "Tuberculosis"}
-          options={variables.map((item) => [item.name, item.name])}
-          change={(name) =>
-            setVariable(
-              variables.find((item) => item.name === name)?.keys[0] ??
-                "incidence",
-            )
-          }
-        />
+        <fieldset className="dim-chips">
+          <legend>Dimensión</legend>
+          <div>
+            {variables.map((item) => (
+              <button
+                key={item.name}
+                type="button"
+                aria-pressed={dimension?.name === item.name}
+                onClick={() => setVariable(item.keys[0])}
+              >
+                {item.name === "Tuberculosis" ? (
+                  <span className="dim-badge tb-badge" aria-hidden>
+                    <MaterialIcon name="coronavirus" size={18} />
+                  </span>
+                ) : (
+                  <DimensionBadge name={item.name} size={18} />
+                )}
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <Select
           label="Variable"
           value={variable}
@@ -469,7 +488,7 @@ export function Explorer() {
                 un fotograma, se actualizan el año, la ficha y el ranking.
               </p>
             )}
-            <Status
+            <LoadState
               error={metadata.error}
               retry={() => void metadata.refetch()}
             />
@@ -546,6 +565,19 @@ export function Explorer() {
                 inferior se limita a la zona seleccionada.
               </p>
             </Guide>
+            {ranked.length > 0 && worldMedians.some((v) => v != null) && (
+              <div className="insight">
+                <Sparkline values={worldMedians} />
+                <p>
+                  <strong>Mediana mundial de {label.split(" (")[0]}</strong>
+                  <span>
+                    {allYears[0]}: {number(worldMedians.find((v) => v != null))}{" "}
+                    → {allYears.at(-1)}: {number(worldMedians.at(-1))}{" "}
+                    {units[variable]}
+                  </span>
+                </p>
+              </div>
+            )}
             {ranked.length > 0 && (
               <Kpis
                 items={[
@@ -677,6 +709,29 @@ export function Explorer() {
                     <p>
                       <strong>Indicadores del exposoma</strong>
                     </p>
+                    <BulletRows
+                      items={Object.entries(features).map(([key, spec]) => {
+                        const feature = key as Feature;
+                        const values = (dataset.data ?? [])
+                          .flatMap((row) =>
+                            row.year === year && row[feature] != null
+                              ? [row[feature]]
+                              : [],
+                          )
+                          .sort((a, b) => a - b);
+                        return {
+                          key: feature,
+                          label: spec.label,
+                          dimension:
+                            dimensions.find((d) =>
+                              (d.keys as readonly string[]).includes(key),
+                            )?.name ?? "",
+                          value: profile.row[feature] ?? null,
+                          median: values.length ? quantile(values, 0.5) : null,
+                        };
+                      })}
+                    />
+                    <Guide title="Ver tabla de indicadores" icon="table">
                     <DataTable
                       compact
                       columns={["Indicador", "País", "Mediana mundial"]}
@@ -698,6 +753,7 @@ export function Explorer() {
                         };
                       })}
                     />
+                    </Guide>
                     <Link
                       href={{
                         pathname: "/prediccion",
@@ -708,11 +764,10 @@ export function Explorer() {
                     </Link>
                   </>
                 ) : (
-                  <p className="map-empty">
-                    <MaterialIcon name="touch_app" />
+                  <EmptyState title="Ningún país seleccionado">
                     Seleccione un país en el mapa o en el buscador para
                     consultar su ficha.
-                  </p>
+                  </EmptyState>
                 )}
               </section>
             </div>
@@ -722,8 +777,12 @@ export function Explorer() {
           <section>
             <p className="country-label">Países</p>
             <div className="country-selection">
-              {trendCountries.map((code) => (
+              {trendCountries.map((code, index) => (
                 <span key={code} className="country-chip">
+                  <i
+                    aria-hidden
+                    style={{ background: lineColors[index % lineColors.length] }}
+                  />
                   {countryNames.find(([id]) => id === code)?.[1] ?? code}
                 </span>
               ))}
@@ -783,6 +842,20 @@ export function Explorer() {
         {pestana === "datos" && (
           <section>
             <h2 className="sr-only">Datos del exposoma</h2>
+            <ul className="data-facts">
+              <li>
+                <strong>{number(dataset.data.length, 0)}</strong> registros
+              </li>
+              <li>
+                <strong>{countryNames.length}</strong> países
+              </li>
+              <li>
+                <strong>
+                  {allYears[0]}–{allYears.at(-1)}
+                </strong>{" "}
+                años
+              </li>
+            </ul>
             <DataTable
               compact
               columns={datasetColumns}
