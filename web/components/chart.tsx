@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { EChartsOption } from "echarts";
+import { LoadState } from "./state";
 
 export type ChartProps = {
   option: EChartsOption;
@@ -14,10 +15,6 @@ export const Chart = dynamic<ChartProps>(
   () => import("./chart-canvas").then((module) => module.ChartCanvas),
   {
     ssr: false,
-    loading: () => (
-      <div className="skeleton" role="status">
-        <span className="sr-only">Cargando gráfico…</span>
-      </div>
-    ),
+    loading: () => <LoadState pending shape="chart" label="Cargando gráfico" />,
   },
 );

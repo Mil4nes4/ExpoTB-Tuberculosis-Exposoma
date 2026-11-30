@@ -21,8 +21,12 @@ import {
   type Values,
 } from "@/lib/scenario";
 import { Chart } from "./chart";
-import { Kpis, Note, Status } from "./common";
+import "../app/pulido.css";
+import { Note } from "./common";
 import { DataTable } from "./data-table";
+import { DimensionBadge, dimensionTone } from "./dimension-icon";
+import { EmptyState, LoadState } from "./state";
+import { ShapLegend } from "./viz";
 import { TabGroup } from "./ui/controls";
 
 const tabs = { global: "Importancia global", escenario: "Escenario actual" };
@@ -81,10 +85,10 @@ export function Explain() {
       ) : values ? (
         <Local values={values} label={label} />
       ) : (
-        <p className="note warning">
+        <EmptyState title="Aún no hay un escenario para explicar">
           Primero define un escenario en la página{" "}
           <Link href="/prediccion">Predicción y escenarios</Link>.
-        </p>
+        </EmptyState>
       )}
     </TabGroup>
   );
@@ -94,7 +98,9 @@ function Global() {
   const query = useQuery({ queryKey: ["shap", "global"], queryFn: api.global });
   if (!query.data)
     return (
-      <Status
+      <LoadState
+        shape="chart"
+        label="Cargando la importancia global"
         pending={query.isPending}
         error={query.error}
         retry={() => void query.refetch()}
@@ -124,6 +130,25 @@ function Global() {
           factor en promedio; la barra no indica si sube o baja la incidencia.
         </Note>
       )}
+      <div className="shap-intro">
+        <ShapLegend />
+        <div>
+          <strong>Cómo leer estos gráficos</strong>
+          <p>
+            Cada barra resume cuánto influye un indicador, en promedio, sobre
+            las estimaciones del modelo. El color indica la dimensión del
+            exposoma.
+          </p>
+          <ul className="dim-legend">
+            {dimensions.map(({ name }) => (
+              <li key={name} style={{ color: dimensionTone[name] }}>
+                <DimensionBadge name={name} size={15} />
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
       <div className="split">
         <section>
           <h2 className="chart-heading">Por indicador</h2>
@@ -193,7 +218,9 @@ function Local({ values, label }: { values: Values; label: string }) {
   });
   if (!shap.data)
     return (
-      <Status
+      <LoadState
+        shape="chart"
+        label="Calculando las contribuciones SHAP"
         pending={shap.isPending}
         error={shap.error}
         retry={() => void shap.refetch()}
@@ -252,7 +279,7 @@ function Local({ values, label }: { values: Values; label: string }) {
           diferir de la del ensamble.
         </p>
       )}
-      <Status
+      <LoadState
         pending={prediction.isPending || range.isPending}
         error={prediction.error ?? range.error}
         retry={() => {
@@ -260,6 +287,32 @@ function Local({ values, label }: { values: Values; label: string }) {
           void range.refetch();
         }}
       />
+      <div className="shap-intro">
+        <ShapLegend local />
+        <div>
+          <strong>Cómo leer este gráfico</strong>
+          <p>
+            Las barras terracota empujan la estimación hacia arriba y las
+            azules hacia abajo, respecto del valor promedio del modelo.
+          </p>
+        </div>
+      </div>
+      {prediction.data?.xgboost != null && (
+        <div className="shap-flow">
+          <div>
+            <small>Valor promedio</small>
+            <strong>{number(Math.expm1(shap.data.base_value_log), 0)}</strong>
+          </div>
+          <span aria-hidden className="xi">
+            arrow_forward
+          </span>
+          <div>
+            <small>Con este escenario (XGBoost)</small>
+            <strong>{number(prediction.data.xgboost, 0)}</strong>
+          </div>
+          <p>casos por 100 000 hab.</p>
+        </div>
+      )}
       <div className="wide-plot">
         <Chart
           label="Contribución SHAP. A la izquierda reduce la estimación, a la derecha la aumenta."
@@ -281,13 +334,27 @@ function Local({ values, label }: { values: Values; label: string }) {
       />
       <section className="panel-section">
         <h2>Contribución por dimensión</h2>
-        <Kpis
-          items={Object.entries(shap.data.dimensions).map(([name, value]) => [
-            name,
-            (value >= 0 ? "+" : "") + value.toFixed(3),
-            `${value > 0 ? "aumenta" : value < 0 ? "reduce" : "sin cambio en"} la incidencia (≈ ${percentage(Math.expm1(value), true)})`,
-          ])}
-        />
+        <dl className="dim-cards">
+          {Object.entries(shap.data.dimensions).map(([name, value]) => (
+            <div
+              key={name}
+              className="dim-card"
+              style={{ borderTopColor: dimensions.find((d) => d.name === name)?.color }}
+            >
+              <dt>
+                <DimensionBadge name={name} size={18} />
+                {name}
+              </dt>
+              <dd className="xvalue" style={{ color: value > 0 ? "#a8412a" : "#2f5f8f" }}>
+                {(value >= 0 ? "+" : "") + value.toFixed(3)}
+              </dd>
+              <dd className="xsub">
+                {value > 0 ? "aumenta" : value < 0 ? "reduce" : "sin cambio en"}{" "}
+                la incidencia (≈ {percentage(Math.expm1(value), true)})
+              </dd>
+            </div>
+          ))}
+        </dl>
         <p className="muted">
           El porcentaje es aproximado: los valores SHAP están en escala log(1 +
           incidencia), así que cada contribución multiplica la estimación en
