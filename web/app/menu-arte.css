@@ -1,0 +1,168 @@
+/* Miniaturas del menú ampliado: marco, proporción y animación sobria */
+.sh-art svg.na,
+.pc-art svg.na {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 200 / 120;
+  border-radius: 5px;
+  background: #fbf3e2;
+  padding: 0;
+}
+.sh-art {
+  padding: 0.4rem;
+  border-radius: 10px;
+  box-shadow: inset 0 -3px 0 #0000002e;
+}
+.sh-panel a {
+  position: relative;
+  gap: 0.7rem;
+  padding-bottom: 0.8rem;
+  border: 1px solid #e3d3b6;
+  transition:
+    background 0.2s,
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.sh-panel a:hover,
+.sh-panel a:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px #5b3a1d26;
+}
+.sh-txt {
+  display: block;
+  padding-right: 2.2rem;
+}
+/* flecha en círculo, solo decorativa */
+.sh-panel a::after {
+  content: "";
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: var(--c)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h8M8 4l4 4-4 4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 62% no-repeat;
+  transition: transform 0.25s;
+}
+.sh-panel a:hover::after,
+.sh-panel a:focus-visible::after {
+  transform: translateX(3px);
+}
+
+/* animaciones al pasar el cursor */
+.na * {
+  transform-box: fill-box;
+}
+.na-pin,
+.na-lupa,
+.na-aguja,
+.na-knob,
+.na-step,
+.na-div,
+.na-corona,
+.na-fila {
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.na-aguja {
+  transform-origin: 72px 80px;
+  transform: rotate(-10deg);
+  transform-box: view-box;
+}
+.na-pin {
+  transform-origin: 50% 100%;
+}
+.na-corona {
+  transform-origin: 50% 100%;
+}
+.na-div-r {
+  transform-origin: left center;
+}
+.na-div-l {
+  transform-origin: right center;
+}
+.na-fila {
+  transform-origin: left center;
+}
+:is(a, .pc):hover .na-pin,
+:is(a, .pc):focus-visible .na-pin {
+  transform: translateY(-4px);
+}
+:is(a, .pc):hover .na-lupa,
+:is(a, .pc):focus-visible .na-lupa {
+  transform: translate(3px, -3px) rotate(-6deg);
+}
+:is(a, .pc):hover .na-aguja,
+:is(a, .pc):focus-visible .na-aguja {
+  transform: rotate(14deg);
+}
+.na-knob {
+  transform: translateX(0);
+}
+:is(a, .pc):hover .na-slider:nth-of-type(odd) .na-knob,
+:is(a, .pc):focus-visible .na-slider:nth-of-type(odd) .na-knob {
+  transform: translateX(-9px);
+}
+:is(a, .pc):hover .na-slider:nth-of-type(even) .na-knob,
+:is(a, .pc):focus-visible .na-slider:nth-of-type(even) .na-knob {
+  transform: translateX(8px);
+}
+:is(a, .pc):hover .na-corona,
+:is(a, .pc):focus-visible .na-corona {
+  transform: translateY(-3px) rotate(-4deg);
+}
+:is(a, .pc):hover .na-fila:nth-of-type(n + 2),
+:is(a, .pc):focus-visible .na-fila:nth-of-type(n + 2) {
+  transform: scaleX(0.9);
+}
+:is(a, .pc):hover .na-step,
+:is(a, .pc):focus-visible .na-step {
+  transform: translateY(-2px);
+}
+:is(a, .pc):hover .na-div-r,
+:is(a, .pc):focus-visible .na-div-r {
+  transform: scaleX(1.18);
+}
+:is(a, .pc):hover .na-div-l,
+:is(a, .pc):focus-visible .na-div-l {
+  transform: scaleX(0.8);
+}
+
+@media (max-width: 1100px) {
+  .sh-art {
+    width: 5.4rem;
+    padding: 0.25rem;
+  }
+  .sh-panel a {
+    padding-bottom: 0.65rem;
+  }
+  .sh-panel a::after {
+    display: none;
+  }
+  .sh-txt {
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .na-pin, .na-lupa, .na-aguja, .na-knob, .na-step, .na-div, .na-corona, .na-fila,
+  .sh-panel a,
+  .sh-panel a::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .sh-panel a:hover,
+  .sh-panel a:focus-visible,
+  .sh-panel a:hover::after {
+    transform: none;
+  }
+  :is(a, .pc):hover :is(.na-pin, .na-lupa, .na-knob, .na-step, .na-div, .na-corona, .na-fila),
+  :is(a, .pc):focus-visible :is(.na-pin, .na-lupa, .na-knob, .na-step, .na-div, .na-corona, .na-fila) {
+    transform: none !important;
+  }
+  .na-aguja {
+    transform: rotate(-10deg) !important;
+  }
+}
