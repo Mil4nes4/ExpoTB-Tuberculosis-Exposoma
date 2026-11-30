@@ -65,7 +65,7 @@ expotb/
 │   ├── compare.py            # comparación de conjuntos de variables (base vs. ampliado)
 │   └── explain.py            # valores SHAP
 ├── data/                     # raw/ y processed/ (no se suben a git)
-├── models/                   # modelos .joblib y métricas (no se suben a git)
+├── models/                   # modelos .joblib (comprimidos), métricas y SHAP global; se versionan
 ├── notebooks/                # análisis exploratorio
 └── tests/
 ```
@@ -88,7 +88,8 @@ python -m expotb.data
 #    o con el CSV de Kaggle/OWID descargado manualmente:
 python -m expotb.data --tb data/raw/tuberculosis.csv
 
-# 2. Entrenar y evaluar los modelos (con búsqueda aleatoria de hiperparámetros; es lento)
+# 2. (Opcional) Entrenar y evaluar los modelos. Los modelos ya vienen en models/ (ver models/LEEME.md);
+#    reentrena solo si cambias los datos o las versiones de las librerías (búsqueda aleatoria de hiperparámetros; es lento)
 python -m expotb.train --n-iter 15
 #    sin optimización (unos 5 minutos):
 python -m expotb.train --sin-ajuste

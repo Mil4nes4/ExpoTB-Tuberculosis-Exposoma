@@ -225,7 +225,8 @@ def main(tune: bool = True, n_iter: int = 20, reusar: bool = False, reajustar: t
         results["modelos"][name] = entry
         # modelo servido por la API: 80 % aleatorio con los hiperparámetros del protocolo por país
         fitted[name] = clone(build_models(params=params["por_pais"])[name]).fit(X.iloc[tr_a], y.iloc[tr_a])
-        joblib.dump(fitted[name], config.MODELS_DIR / f"{name}.joblib")
+        # compresión sin pérdida: los .joblib pasan de unos 34 MB a 9 MB y caben en el repositorio
+        joblib.dump(fitted[name], config.MODELS_DIR / f"{name}.joblib", compress=("xz", 3))
 
     # líneas base (no usan el exposoma)
     baselines = {"mediana_global": GlobalMedianBaseline(), "mediana_por_ingreso": IncomeMedianBaseline()}
