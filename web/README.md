@@ -41,6 +41,8 @@ Con Docker disponible y los artefactos entrenados en sus directorios habituales,
 docker compose --env-file web/.env.example up --build
 ```
 
+Estado de la validación (30/11/2026): la imagen de contenedores todavía no se construyó con un motor de Docker (el equipo de desarrollo tiene Docker Desktop instalado pero sin arrancar). Se reprodujeron los pasos de cada Dockerfile en carpetas limpias: la API arranca y responde `/health` y `/metrics` con `pip install -r requirements.txt` y solo los archivos que copia la imagen (`requirements.txt`, `pyproject.toml`, `README.md`, `src/`, `api/`) más los modelos y `data/processed` montados; la web instala con `pnpm install --frozen-lockfile` y compila con `NEXT_OUTPUT=standalone`. Lo que sigue sin probarse es el empaquetado `standalone` (necesita enlaces simbólicos, que Windows bloquea), la compilación en Node 22 (se probó con Node 24), las imágenes base y el arranque conjunto con `docker compose`. Además, `requirements.txt` incluye Streamlit, Plotly y pytest, que la API no necesita; un archivo de dependencias solo para la API reduciría el tamaño de la imagen.
+
 Compose monta el dataset y los modelos en modo de solo lectura. Los dos puertos se publican en loopback. Si usas otro origen web, ajusta `EXPOTB_WEB_ORIGIN`. Si el navegador accede a FastAPI por otra URL, cambia `NEXT_PUBLIC_API_URL` y recompila.
 
 ## Arquitectura

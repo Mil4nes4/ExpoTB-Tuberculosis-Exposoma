@@ -1169,6 +1169,7 @@ main.route-reveal::after {
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
+  object-position: 50% 58%;
 }
 .foto figcaption {
   font-size: 0.7rem;
