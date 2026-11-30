@@ -607,7 +607,7 @@
 }
 .shap-legend {
   flex: none;
-  width: min(15rem, 40%);
+  width: min(26rem, 54%);
   margin: 0;
 }
 .shap-legend svg {
@@ -707,22 +707,10 @@
   text-align: center;
   color: var(--expo-muted);
 }
-.chat-welcome svg {
-  width: 3.6rem;
-}
-.chat-welcome svg circle:first-child {
-  fill: #f8e6d6;
-  stroke: #a8412a;
-  stroke-width: 2;
-}
-.chat-welcome svg path {
-  fill: none;
-  stroke: #a8412a;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.chat-welcome svg circle:not(:first-child) {
-  fill: #a8412a;
+.chat-dialog .chat-welcome svg {
+  width: min(13rem, 70%);
+  height: auto;
+  max-height: 7rem;
 }
 .chat-chips {
   display: flex;
@@ -845,5 +833,26 @@
   .chat-launch,
   .br-fill {
     transition: none;
+  }
+}
+
+/* Segunda ronda: gráficos anchos ocupan todo el contenedor */
+.wide-plot {
+  max-width: none;
+}
+
+/* Explorador: el ranking se estira para igualar la altura de la ficha */
+@media (min-width: 701px) {
+  .explorer-bottom {
+    align-items: stretch;
+  }
+  .explorer-bottom > .panel:first-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .explorer-bottom > .panel:first-child .chart {
+    flex: 1 1 370px;
+    height: auto !important;
+    min-height: 370px;
   }
 }

@@ -82,11 +82,39 @@ export function Chat() {
             >
               {messages.length === 0 && (
                 <div className="chat-welcome">
-                  <svg viewBox="0 0 64 64" aria-hidden>
-                    <circle cx="32" cy="32" r="26" />
-                    <path d="M20 40c4-10 8-14 12-14s8 4 12 14" />
-                    <circle cx="25" cy="25" r="2.5" />
-                    <circle cx="39" cy="25" r="2.5" />
+                  <svg viewBox="0 0 240 130" aria-hidden focusable="false">
+                    <rect width="240" height="130" rx="14" fill="#fbe6c4" />
+                    <path d="M0 70 L24 48 L38 56 L62 30 L76 42 L84 38 L112 66 L132 52 L150 40 L162 48 L182 24 L196 38 L206 34 L240 60 V130 H0Z" fill="#a2b5c8" />
+                    <path d="M62 30 L76 42 L84 38 L112 66 L90 70 L78 54 L68 44Z M182 24 L196 38 L206 34 L240 60 L214 64 L198 48 L188 40Z" fill="#7f98b3" />
+                    <path d="M62 30 L54 42 L58 40 L62 47 L66 41 L70 45Z M182 24 L174 36 L178 34 L182 41 L186 35 L190 39Z" fill="#fffaf0" />
+                    <circle cx="206" cy="22" r="12" fill="#f0a94a" />
+                    <circle cx="206" cy="22" r="9" fill="#fdd283" />
+                    <path d="M0 98 C50 80 100 92 150 100 C190 106 220 92 240 94 V130 H0Z" fill="#6aa07b" />
+                    <path d="M0 114 C60 104 130 112 240 108 V130 H0Z" fill="#45805a" />
+                    <g stroke="#4a2f22" strokeWidth="1" strokeLinejoin="round">
+                      <rect x="24" y="86" width="26" height="16" fill="#e8cfa5" />
+                      <path d="M20 87 L37 74 L54 87z" fill="#b9532b" />
+                      <rect x="34" y="92" width="7" height="10" fill="#8b5a43" />
+                    </g>
+                    <path d="M44 72 c-3 -6 5 -9 2 -15" stroke="#8a8580" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".5" />
+                    <g stroke="#a8412a" strokeWidth="2" strokeLinejoin="round">
+                      <path d="M74 14 h110 a10 10 0 0 1 10 10 v40 a10 10 0 0 1 -10 10 h-70 l-18 16 v-16 h-22 a10 10 0 0 1 -10 -10 v-40 a10 10 0 0 1 10 -10z" fill="#fffaf0" />
+                    </g>
+                    <g transform="translate(94 22)">
+                      <path d="M10 0 v16 M10 16 c-4 4 -7 5 -10 6 M10 16 c4 4 7 5 10 6" stroke="#a8412a" strokeWidth="2" strokeLinecap="round" fill="none" />
+                      <path d="M7 4 c-7 1 -11 9 -12 17 c-1 5 2 6 7 5 c3 -1 5 -4 5 -7z" fill="#ec9f84" stroke="#a8412a" strokeWidth="1.4" strokeLinejoin="round" />
+                      <path d="M13 4 c7 1 11 9 12 17 c1 5 -2 6 -7 5 c-3 -1 -5 -4 -5 -7z" fill="#ec9f84" stroke="#a8412a" strokeWidth="1.4" strokeLinejoin="round" />
+                    </g>
+                    <g fill="#d9bfa0">
+                      <rect x="134" y="28" width="46" height="5" rx="2.5" />
+                      <rect x="134" y="39" width="36" height="5" rx="2.5" />
+                      <rect x="134" y="50" width="42" height="5" rx="2.5" />
+                    </g>
+                    <g fill="#a8412a">
+                      <circle cx="104" cy="64" r="2" />
+                      <circle cx="112" cy="64" r="2" opacity=".6" />
+                      <circle cx="120" cy="64" r="2" opacity=".3" />
+                    </g>
                   </svg>
                   <p>
                     Pregunta por los datos, los modelos o cómo usar cada página.

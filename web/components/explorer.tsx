@@ -313,8 +313,12 @@ export function Explorer() {
     legend: { top: 24, left: 76 },
     color: ["#e3a93a", "#b24a2a", "#2f5f8f", "#7a8a99"],
     tooltip: { trigger: "axis", renderMode: "richText" },
-    xAxis: { type: "category", data: allYears },
-    yAxis: { type: "value" },
+    xAxis: {
+      type: "category",
+      data: allYears,
+      axisLabel: { hideOverlap: true },
+    },
+    yAxis: { type: "value", splitNumber: 3 },
     series: [
       ...trendCountries.map((code) => {
         const history = new Map(
@@ -704,7 +708,7 @@ export function Explorer() {
                     <Chart
                       option={trend}
                       label={`Evolución histórica de ${profile.row.country}`}
-                      height={190}
+                      height={230}
                     />
                     <p>
                       <strong>Indicadores del exposoma</strong>

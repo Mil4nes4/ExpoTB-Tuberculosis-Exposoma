@@ -110,3 +110,22 @@
     animation: none;
   }
 }
+
+/* Las dimensiones no activas casi desaparecen para no mezclar escenas */
+.scene[data-active="0"] .dim:not(.dim0),
+.scene[data-active="1"] .dim:not(.dim1),
+.scene[data-active="2"] .dim:not(.dim2),
+.scene[data-active="3"] .dim:not(.dim3) {
+  opacity: 0.1;
+  filter: none;
+}
+.scene .dim {
+  transition: opacity 0.9s ease;
+}
+/* Con la sección fija, el recuadro respeta la proporción de la escena */
+@media (min-width: 900px) {
+  .expo-scroll[data-pinned="true"] .expo-stage {
+    width: min(100%, calc((100vh - 190px) * 1.2308));
+    margin-inline: auto;
+  }
+}
