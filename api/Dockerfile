@@ -6,6 +6,10 @@ COPY requirements.txt pyproject.toml README.md ./
 COPY src ./src
 RUN pip install --no-cache-dir -r requirements.txt
 COPY api ./api
+# Los modelos y el dataset van dentro de la imagen para poder desplegarla sin volúmenes (Render, Hugging Face).
+# Con docker compose los volúmenes los reemplazan por los de la carpeta local.
+COPY models ./models
+COPY data/processed ./data/processed
 RUN useradd --create-home expo
 USER expo
 EXPOSE 8000

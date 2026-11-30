@@ -7,6 +7,5 @@ web
 .venv
 **/__pycache__
 .pytest_cache
-data
-models
+data/raw
 notebooks
