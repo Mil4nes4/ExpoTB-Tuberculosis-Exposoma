@@ -2,22 +2,22 @@ import { z } from "zod";
 import { create } from "zustand";
 
 export const dimensions = [
-  { name: "Externa", color: "#0EA5E9", keys: ["pm25"], description: "PM2.5" },
+  { name: "Externa", color: "#7A8A99", keys: ["pm25"], description: "PM2.5" },
   {
     name: "Hogar",
-    color: "#F59E0B",
+    color: "#D9732F",
     keys: ["clean_fuel", "sanitation"],
     description: "Combustibles limpios para cocinar y saneamiento básico",
   },
   {
     name: "Social",
-    color: "#8B5CF6",
+    color: "#D9A441",
     keys: ["urban_pop", "gdp_pc", "health_exp"],
     description: "Población urbana, PIB per cápita y gasto en salud",
   },
   {
     name: "Biológica",
-    color: "#EF4444",
+    color: "#4F8A63",
     keys: ["hiv", "undernourishment", "alcohol", "bcg"],
     description: "VIH, desnutrición, consumo de alcohol y cobertura de BCG",
   },

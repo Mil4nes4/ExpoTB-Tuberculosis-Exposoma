@@ -267,7 +267,7 @@ function Local({ values, label }: { values: Values; label: string }) {
             [...rows].reverse().map((row) => ({
               name: row.Factor,
               value: row.SHAP,
-              color: row.SHAP > 0 ? "#dc2626" : "#0ea5e9",
+              color: row.SHAP > 0 ? "#b24a2a" : "#2f5f8f",
             })),
           )}
         />

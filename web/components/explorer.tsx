@@ -56,21 +56,21 @@ const incomeLabels = {
   HIC: "Alto",
 };
 const levelColors = [
-  "#a9d2f0",
-  "#6fb1e6",
-  "#3f8fd6",
-  "#2368b8",
-  "#154587",
-  "#0b2a63",
+  "#f5e8cf",
+  "#efc27d",
+  "#e08a4a",
+  "#b9532b",
+  "#8a3a1c",
+  "#5c2410",
 ];
 const changeColors = [
-  "#0e7490",
-  "#67b7cf",
-  "#c9e6ef",
-  "#f5f7fa",
-  "#c9c6f2",
-  "#7f78d8",
-  "#3b2fa0",
+  "#2f5f8f",
+  "#7aa3c9",
+  "#d4e2ee",
+  "#f5f1e8",
+  "#f0c9a6",
+  "#d9814a",
+  "#a8412a",
 ];
 const units = {
   incidence: "casos por 100 000 hab.",
@@ -251,9 +251,9 @@ export function Explorer() {
       type: "piecewise",
       show: false,
       pieces,
-      outOfRange: { color: "#d3dadf" },
+      outOfRange: { color: "#e3e1d6" },
     },
-    backgroundColor: "#f0f5f7",
+    backgroundColor: "#f6ecd9",
     series: [
       {
         type: "map",
@@ -263,20 +263,20 @@ export function Explorer() {
         zoom: position?.[2] ?? 1,
         center: position ? [position[0], position[1]] : undefined,
         itemStyle: {
-          borderColor: "#fff",
+          borderColor: "#fffdf8",
           borderWidth: 0.6,
-          areaColor: "#d3dadf",
+          areaColor: "#e3e1d6",
         },
         emphasis: {
           label: { show: false },
-          itemStyle: { borderWidth: 2, borderColor: "#0b1f3a" },
+          itemStyle: { borderWidth: 2, borderColor: "#2b2520" },
         },
         data: ranked.map((item) => ({
           name: item.row.iso3,
           value: item.value ?? undefined,
           itemStyle:
             item.row.iso3 === pais
-              ? { borderWidth: 2.5, borderColor: "#0b1f3a" }
+              ? { borderWidth: 2.5, borderColor: "#2b2520" }
               : undefined,
         })),
       },
@@ -305,7 +305,7 @@ export function Explorer() {
   const trend: EChartsOption = {
     grid: { left: 12, right: 18, top: 55, bottom: 30, containLabel: true },
     legend: { top: 24, left: 76 },
-    color: ["#80c7ff", "#0068c9", "#ff2b2b", "#94a3b8"],
+    color: ["#e3a93a", "#b24a2a", "#2f5f8f", "#7a8a99"],
     tooltip: { trigger: "axis", renderMode: "richText" },
     xAxis: { type: "category", data: allYears },
     yAxis: { type: "value" },
@@ -337,7 +337,7 @@ export function Explorer() {
               name: "Mediana mundial",
               data: worldMedians,
               showSymbol: false,
-              lineStyle: { type: "dashed" as const, color: "#64748b" },
+              lineStyle: { type: "dashed" as const, color: "#7a8a99" },
             },
           ]
         : []),
@@ -507,7 +507,7 @@ export function Explorer() {
                   </li>
                 ))}
                 <li>
-                  <span aria-hidden style={{ background: "#d3dadf" }} />
+                  <span aria-hidden style={{ background: "#e3e1d6" }} />
                   Sin datos
                 </li>
               </ul>

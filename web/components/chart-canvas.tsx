@@ -101,15 +101,15 @@ export function ChartCanvas({
     chart.current?.setOption(
       {
         color: [
-          "#0f766e",
-          "#2563eb",
-          "#0ea5e9",
-          "#8b5cf6",
-          "#ef4444",
-          "#14b8a6",
-          "#f59e0b",
+          "#a8412a",
+          "#2f5f8f",
+          "#d9a441",
+          "#4f8a63",
+          "#d9732f",
+          "#7a8a99",
+          "#e3a93a",
         ],
-        textStyle: { fontFamily: sans, color: "#0f2a2a" },
+        textStyle: { fontFamily: sans, color: "#2b2520" },
         ...option,
         animation: !reduced,
       },

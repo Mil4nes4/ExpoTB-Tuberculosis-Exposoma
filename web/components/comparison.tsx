@@ -44,9 +44,9 @@ const cvColumns = [
   "RMSE validación cruzada",
 ];
 const modelColors: Record<string, string> = {
-  "Caja blanca": "#0ea5e9",
-  "Caja negra": "#0f766e",
-  Ensamble: "#2563eb",
+  "Caja blanca": "#7a8a99",
+  "Caja negra": "#b24a2a",
+  Ensamble: "#2f5f8f",
 };
 const modelName = (id: string) => modelLabels[id] ?? id;
 
@@ -493,7 +493,7 @@ function Diagnostics({
                     orient: "horizontal",
                     left: "center",
                     bottom: 0,
-                    inRange: { color: ["#d5e5e3", "#0f766e"] },
+                    inRange: { color: ["#f5e8cf", "#a8412a"] },
                   },
                   tooltip: { renderMode: "richText" },
                   series: [

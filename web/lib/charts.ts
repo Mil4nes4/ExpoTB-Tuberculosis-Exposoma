@@ -1,7 +1,7 @@
 import type { BarSeriesOption, EChartsOption } from "echarts";
 
-const gridLine = { lineStyle: { color: "#dfe8ee" } };
-const label = { color: "#62728b", fontSize: 12 };
+const gridLine = { lineStyle: { color: "#e6dcc9" } };
+const label = { color: "#5f564c", fontSize: 12 };
 const mutedAxis = { axisLine: { show: false }, axisTick: { show: false } };
 
 export function bars(
@@ -35,14 +35,14 @@ export function bars(
   if (first && markers?.range)
     first.markArea = {
       silent: true,
-      itemStyle: { color: "#99d5cf55" },
+      itemStyle: { color: "#e3a93a40" },
       data: [[{ xAxis: markers.range[0] }, { xAxis: markers.range[1] }]],
     };
   if (first && markers?.real != null)
     first.markLine = {
       silent: true,
       symbol: "none",
-      lineStyle: { color: "#2563eb", type: "dashed" },
+      lineStyle: { color: "#2f5f8f", type: "dashed" },
       label: { formatter: "real", position: "insideEndTop" },
       data: [{ xAxis: markers.real }],
     };
@@ -94,15 +94,15 @@ export function bars(
 }
 
 const comparisonColors: Record<string, string> = {
-  MAE: "#0f766e",
-  RMSLE: "#2563eb",
-  Aleatorio: "#0f766e",
-  "Por país": "#2563eb",
-  Temporal: "#0ea5e9",
-  "Validación cruzada": "#64748b",
-  "Mediana global": "#94a3b8",
-  "Mediana por grupo de ingreso": "#64748b",
-  "Mejor modelo ExpoTB": "#0f766e",
+  MAE: "#a8412a",
+  RMSLE: "#2f5f8f",
+  Aleatorio: "#a8412a",
+  "Por país": "#2f5f8f",
+  Temporal: "#d9a441",
+  "Validación cruzada": "#7a8a99",
+  "Mediana global": "#a79b88",
+  "Mediana por grupo de ingreso": "#7a8a99",
+  "Mejor modelo ExpoTB": "#a8412a",
 };
 export function grouped(
   categories: string[],
