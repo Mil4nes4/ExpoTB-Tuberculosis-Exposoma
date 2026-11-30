@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 const pages = [
   {
     path: "/",
-    heading: "ExpoTB",
+    heading: "Aire, hogar y ciudad: el entorno detrás de la tuberculosis.",
     ready: "¿Qué tan confiable es la estimación?",
   },
   {
@@ -27,6 +27,11 @@ const pages = [
     heading: "Explicabilidad (SHAP)",
     ready: "Por indicador",
   },
+  {
+    path: "/exposoma",
+    heading: "El entorno que nos acompaña",
+    ready: "Aire exterior",
+  },
 ];
 for (const { path, heading, ready } of pages) {
   test(`${heading} responde con datos accesibles`, async ({
@@ -40,16 +45,9 @@ for (const { path, heading, ready } of pages) {
     await expect(
       page.getByRole("heading", { name: heading, exact: true, level: 1 }),
     ).toBeVisible();
-    if (await page.getByRole("button", { name: "Menú" }).isVisible()) {
-      await page.getByRole("button", { name: "Menú" }).click();
-      await expect(
-        page.getByText("API conectada", { exact: true }),
-      ).toBeVisible();
-      await page.getByRole("button", { name: "Menú" }).click();
-    } else
-      await expect(
-        page.getByText("API conectada", { exact: true }),
-      ).toBeVisible();
+    await expect(
+      page.getByText("API conectada", { exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: ready, exact: true }),
     ).toBeVisible({ timeout: 30_000 });
@@ -181,4 +179,28 @@ test("menú, pestañas y controles responden al teclado", async ({ page }) => {
   await expect(
     page.getByRole("tab", { name: "Aleatorio", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
+});
+
+test("el menú del encabezado lleva a cada módulo", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Menú", exact: true });
+  const mobile = await menu.isVisible();
+  if (mobile) await menu.click();
+  else await page.getByRole("button", { name: "Modelos" }).hover();
+  const target = mobile
+    ? page.getByRole("navigation", { name: "Menú principal" })
+    : page.getByRole("navigation", { name: "Principal" });
+  await target.getByRole("link", { name: /Comparación/ }).click();
+  await expect(page).toHaveURL(/\/comparacion$/);
+  await expect(
+    page.getByRole("heading", { name: "Comparación de modelos", level: 1 }),
+  ).toBeVisible();
+  if (mobile) {
+    await menu.click();
+    await expect(
+      page.getByRole("button", { name: "Cerrar menú" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeVisible();
+  }
 });
