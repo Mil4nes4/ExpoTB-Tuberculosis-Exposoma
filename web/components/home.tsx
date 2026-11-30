@@ -4,8 +4,10 @@ import { percentage } from "@/lib/scenario";
 import { metricsQuery } from "@/lib/api";
 import { Guide, Kpis, Note } from "./common";
 import { ExposomeSection } from "./exposome-section";
+import { InView } from "./in-view";
 import { HomeHero } from "./home-hero";
 import {
+  AboutStrip,
   DestinationCards,
   HomeMap,
   ImageBand,
@@ -19,14 +21,19 @@ export function Home() {
   return (
     <>
       <HomeHero />
+      <AboutStrip />
       <StatStrip />
       <section className="home-section">
-        <HomeMap />
+        <InView minHeight={470}>
+          <HomeMap />
+        </InView>
       </section>
       <section className="home-section">
         <span className="eyebrow">Ideas clave</span>
         <h2>Cuatro mensajes que dejan los datos</h2>
-        <KeyIdeas />
+        <InView minHeight={640}>
+          <KeyIdeas />
+        </InView>
       </section>
       <section className="home-section expo">
         <span className="eyebrow">¿Qué es el exposoma?</span>
