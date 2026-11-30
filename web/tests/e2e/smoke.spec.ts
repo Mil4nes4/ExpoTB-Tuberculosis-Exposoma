@@ -204,3 +204,19 @@ test("el menú del encabezado lleva a cada módulo", async ({ page }) => {
     await expect(menu).toBeVisible();
   }
 });
+
+test("al pasar de Análisis a Modelos se cierra el panel anterior", async ({
+  page,
+}) => {
+  await page.goto("/");
+  test.skip(
+    await page.getByRole("button", { name: "Menú", exact: true }).isVisible(),
+    "El menú ampliado es solo de escritorio",
+  );
+  const nav = page.getByRole("navigation", { name: "Principal" });
+  await nav.getByRole("button", { name: "Análisis" }).click();
+  await expect(nav.getByRole("link", { name: /Explorador/ })).toBeVisible();
+  await nav.getByRole("button", { name: "Modelos" }).hover();
+  await expect(nav.getByRole("link", { name: /Explorador/ })).toBeHidden();
+  await expect(nav.getByRole("link", { name: /Comparación/ })).toBeVisible();
+});

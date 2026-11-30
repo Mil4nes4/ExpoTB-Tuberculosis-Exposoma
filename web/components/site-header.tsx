@@ -156,6 +156,18 @@ export function SiteHeader() {
     setOpen(null);
     setSheet(false);
   };
+  // Al pasar el puntero a otro elemento del menú se cierra lo que quedó abierto
+  // por un clic o por el foco del teclado.
+  const release = (keep?: HTMLElement | null, group?: string) => {
+    const focused = document.activeElement;
+    if (
+      focused instanceof HTMLElement &&
+      nav.current?.contains(focused) &&
+      !keep?.contains(focused)
+    )
+      focused.blur();
+    setOpen((current) => (current === group ? current : null));
+  };
   const link = (href: string, label: string) => (
     <Link
       key={href}
@@ -164,7 +176,10 @@ export function SiteHeader() {
       data-nav
       data-active={isActive(href)}
       aria-current={isActive(href) ? "page" : undefined}
-      onPointerEnter={(event) => place(event.currentTarget)}
+      onPointerEnter={(event) => {
+        release();
+        place(event.currentTarget);
+      }}
       onFocus={(event) => place(event.currentTarget)}
       onClick={close}
     >
@@ -206,6 +221,9 @@ export function SiteHeader() {
                   className="sh-group"
                   key={group.label}
                   data-open={open === group.label}
+                  onPointerEnter={(event) =>
+                    release(event.currentTarget, group.label)
+                  }
                 >
                   <button
                     type="button"
