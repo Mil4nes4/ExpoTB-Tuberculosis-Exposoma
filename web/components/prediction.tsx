@@ -33,6 +33,7 @@ import { IntervalBar } from "./viz";
 import { MaterialIcon } from "./material-icon";
 import { DataTable } from "./data-table";
 import { Range, Select } from "./ui/controls";
+import { Term } from "./term";
 
 const columns = ["Modelo", "Tipo", "Incidencia estimada"];
 const colors: Record<string, string> = {
@@ -45,6 +46,39 @@ const queryParsers = {
   anio: parseAsInteger,
   escenario: parseAsString,
 };
+// Metas rápidas: cambios concretos y fáciles de explicar sobre el escenario.
+const presets: {
+  label: string;
+  detail: string;
+  dimension: string;
+  values: Partial<Values>;
+}[] = [
+  {
+    label: "Aire según la guía OMS",
+    detail: "PM2.5 en 5 µg/m³, el valor guía anual de la OMS (2021)",
+    dimension: "Externa",
+    values: { pm25: 5 },
+  },
+  {
+    label: "Cocina limpia para todos",
+    detail: "100 % de la población cocina con combustibles limpios",
+    dimension: "Hogar",
+    values: { clean_fuel: 100 },
+  },
+  {
+    label: "Saneamiento universal",
+    detail: "100 % de la población con saneamiento básico",
+    dimension: "Hogar",
+    values: { sanitation: 100 },
+  },
+  {
+    label: "BCG casi universal",
+    detail: "Cobertura de la vacuna BCG en 99 %",
+    dimension: "Biológica",
+    values: { bcg: 99 },
+  },
+];
+
 function useDebounced(values: Values) {
   const [stable, setStable] = useState(values);
   useEffect(() => {
@@ -226,6 +260,20 @@ export function Prediction() {
     void setUrl({ escenario: JSON.stringify(next) });
     setShared("");
   }
+  function applyPreset(change: Partial<Values>) {
+    // Sin referencia, se fija primero el escenario actual para ver la
+    // diferencia que produce la meta.
+    if (!comparison && estimate !== undefined && matching)
+      update({
+        reference: {
+          values: activeValues,
+          estimate,
+          interval: iv ?? undefined,
+          label,
+        },
+      });
+    edit({ ...activeValues, ...change });
+  }
   return (
     <>
       <section className="panel preload-panel">
@@ -273,6 +321,37 @@ export function Prediction() {
       <div className="split prediction-grid panel-section">
         <section>
           <h2>Indicadores del escenario</h2>
+          <div className="presets" role="group" aria-label="Metas rápidas">
+            <p className="presets-title">
+              Metas rápidas
+              <span>
+                Aplican un cambio y lo comparan con el escenario actual.
+              </span>
+            </p>
+            <div className="presets-list">
+              {presets.map((preset) => {
+                const active = Object.entries(preset.values).every(
+                  ([key, value]) => activeValues[key as keyof Values] === value,
+                );
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className="preset"
+                    aria-pressed={active}
+                    title={preset.detail}
+                    onClick={() => applyPreset(preset.values)}
+                  >
+                    <DimensionBadge name={preset.dimension} size={16} />
+                    <span>
+                      <strong>{preset.label}</strong>
+                      <small>{preset.detail}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           {dimensions.map(({ name, keys, color }) => (
             <fieldset key={name} className="scenario-dimension">
               <legend
@@ -335,7 +414,10 @@ export function Prediction() {
               {iv && (
                 <>
                   <p>
-                    <strong>Rango plausible ({percentage(iv.nivel)}):</strong>{" "}
+                    <strong>
+                      Rango plausible ({percentage(iv.nivel)})
+                      <Term id="intervalo" icon />:
+                    </strong>{" "}
                     {range} casos por 100 000 hab.
                   </p>
                   <IntervalBar

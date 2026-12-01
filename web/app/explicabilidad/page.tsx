@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Guide, Heading, Status } from "@/components/common";
 import { Explain } from "@/components/explain";
+import { Term } from "@/components/term";
 
 export const metadata = { title: "Explicabilidad (SHAP)" };
 export default function Page() {
@@ -31,7 +32,8 @@ export default function Page() {
         </p>
       </Guide>
       <p className="muted">
-        Valores SHAP calculados sobre XGBoost, en escala log(1 + incidencia).
+        Valores <Term id="shap">SHAP</Term> calculados sobre XGBoost, en escala
+        log(1 + incidencia).
       </p>
       <Suspense fallback={<Status pending />}>
         <Explain />

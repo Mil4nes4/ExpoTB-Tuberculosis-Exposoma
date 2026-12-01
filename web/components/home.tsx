@@ -56,18 +56,21 @@ export function Home() {
                 number(ensemble.prueba.r2, 2, 2),
                 "partición aleatoria: optimista",
                 "#7a8a99",
+                "r2",
               ],
               [
                 "R² en países nuevos",
                 number(ensemble.por_pais.prueba.r2, 2, 2),
                 "países que el modelo no vio: cifra realista",
                 "#2f5f8f",
+                "r2",
               ],
               [
                 "Error medio en países nuevos",
                 number(ensemble.por_pais.prueba.mae, 0),
                 "casos por 100 000 hab. (MAE)",
                 "#2f5f8f",
+                "mae",
               ],
               ...(data?.intervalo?.cobertura_por_pais != null
                 ? [
@@ -76,6 +79,7 @@ export function Home() {
                       percentage(data.intervalo.cobertura_por_pais),
                       "de los países no vistos cayó dentro",
                       "#4f8a63",
+                      "intervalo",
                     ] as const,
                   ]
                 : []),

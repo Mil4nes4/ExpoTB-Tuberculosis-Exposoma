@@ -126,6 +126,31 @@ test("evolución añade y quita países para comparar", async ({ page }) => {
   );
 });
 
+test("las metas rápidas cambian el escenario y fijan una referencia", async ({
+  page,
+}) => {
+  await page.goto("/prediccion?pais=PER&anio=2019");
+  await expect(
+    page.getByRole("heading", { name: "Estimación por modelo" }),
+  ).toBeVisible({
+    timeout: 30_000,
+  });
+  const preset = page.getByRole("button", { name: /Cocina limpia para todos/ });
+  await preset.click();
+  await expect(preset).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "Quitar referencia" }),
+  ).toBeVisible({ timeout: 30_000 });
+});
+
+test("los términos técnicos muestran su definición", async ({ page }) => {
+  await page.goto("/explicabilidad");
+  await page.getByRole("button", { name: "SHAP" }).first().focus();
+  await expect(page.getByRole("tooltip")).toContainText("Método que reparte");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+});
+
 test("recorre cada pestaña contra la API real y verifica axe", async ({
   page,
 }) => {

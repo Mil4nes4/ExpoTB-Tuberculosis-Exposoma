@@ -5,6 +5,8 @@ import { routes } from "@/lib/visual";
 import { HeadingPhoto } from "./heading-photo";
 import { MaterialIcon } from "./material-icon";
 import { PhotoCredit } from "./photo-credit";
+import { Term } from "./term";
+import type { GlossaryKey } from "@/lib/glossary";
 
 // Foto de cada página de análisis y encuadre para que el sujeto quede a la derecha
 const headingPhotos: Record<string, { photo: PhotoKey; position: string }> = {
@@ -135,17 +137,26 @@ export function Status({
 export function Kpis({
   items,
 }: {
-  items: readonly (readonly [string, ReactNode, string?, string?])[];
+  items: readonly (readonly [
+    string,
+    ReactNode,
+    string?,
+    string?,
+    GlossaryKey?,
+  ])[];
 }) {
   return (
     <dl className="xgrid kpis">
-      {items.map(([label, value, detail, color]) => (
+      {items.map(([label, value, detail, color, help]) => (
         <div
           key={label}
           className={color ? "xcard xtop" : "xcard"}
           style={{ borderTopColor: color }}
         >
-          <dt className="xlabel">{label}</dt>
+          <dt className="xlabel">
+            {label}
+            {help && <Term id={help} icon />}
+          </dt>
           <dd className="xvalue">{value}</dd>
           {detail && <dd className="xsub">{detail}</dd>}
         </div>

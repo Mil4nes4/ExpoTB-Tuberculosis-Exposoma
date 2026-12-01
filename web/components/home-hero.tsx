@@ -5,6 +5,7 @@ import { Fragment, useEffect, useRef } from "react";
 import { photos } from "@/lib/photos";
 import { photoLoader } from "@/lib/image-loader";
 import { PhotoCredit } from "./photo-credit";
+import { Term } from "./term";
 
 const words = [
   "Aire,",
@@ -93,8 +94,8 @@ export function HomeHero() {
           </h1>
           <p className="lead">
             Se estima la incidencia anual de tuberculosis por país a partir de
-            diez indicadores del exposoma, se compara entre países y se prueba
-            un escenario.
+            diez indicadores del <Term id="exposoma">exposoma</Term>, se compara
+            entre países y se prueba un escenario.
           </p>
           <div className="actions">
             <Link className="button primary big" href="/explorador">
