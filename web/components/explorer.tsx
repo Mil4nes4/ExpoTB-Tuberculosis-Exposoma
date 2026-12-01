@@ -290,13 +290,28 @@ export function Explorer() {
           borderWidth: 0.6,
           areaColor: "#e3e1d6",
         },
+        // Al pasar el cursor el país conserva su color (el resaltado por
+        // omisión lo aclaraba y parecía un valor bajo) y gana un brillo.
         emphasis: {
           label: { show: false },
-          itemStyle: { borderWidth: 2, borderColor: "#2b2520" },
+          itemStyle: {
+            borderWidth: 2.5,
+            borderColor: "#fff3df",
+            shadowBlur: 22,
+            shadowColor: "rgba(255, 176, 96, 0.95)",
+          },
         },
         data: ranked.map((item) => ({
           name: item.row.iso3,
           value: item.value ?? undefined,
+          emphasis: {
+            itemStyle: {
+              areaColor:
+                item.value == null
+                  ? "#e3e1d6"
+                  : colors[cuts.filter((cut) => item.value! >= cut).length],
+            },
+          },
           itemStyle:
             item.row.iso3 === pais
               ? // Borde claro con sombra: se ve sobre tonos claros y oscuros.
