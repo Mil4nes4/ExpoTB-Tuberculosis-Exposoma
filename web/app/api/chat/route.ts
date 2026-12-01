@@ -9,6 +9,18 @@ import {
 import { z } from "zod";
 import { expoClient, type DatasetRow, type Indicators } from "@/lib/api";
 import { featureKeys, valuesSchema } from "@/lib/scenario";
+import { extraNames } from "@/lib/country-names";
+import world from "@/public/world-countries.json";
+
+// La API entrega los nombres en inglés; el asistente responde en español.
+const spanish: Record<string, string> = {
+  ...extraNames,
+  ...Object.fromEntries(
+    Object.entries(world as Record<string, { name: string }>).map(
+      ([iso3, item]) => [iso3, item.name],
+    ),
+  ),
+};
 
 const api = expoClient(process.env.EXPOTB_API_URL || "http://127.0.0.1:8000");
 const lookup = z.object({
@@ -91,7 +103,10 @@ export async function POST(request: Request) {
     const rows = await (loading ??= api.dataset());
     const key = normalize(country);
     const matches = rows.filter(
-      (row) => normalize(row.iso3) === key || normalize(row.country) === key,
+      (row) =>
+        normalize(row.iso3) === key ||
+        normalize(row.country) === key ||
+        normalize(spanish[row.iso3] ?? "") === key,
     );
     if (!matches.length)
       throw new Error(
@@ -109,7 +124,7 @@ export async function POST(request: Request) {
       year === undefined ? latest : matches.find((row) => row.year === year);
     if (!found)
       throw new Error(
-        `No hay datos históricos para ${country} en ${year}. Puedes consultar ${latest.year}, el último año disponible para ese país, o simular cambios sobre ese registro.`,
+        `No hay datos históricos para ${spanish[latest.iso3] ?? country} en ${year}. Puedes consultar ${latest.year}, el último año disponible para ese país, o simular cambios sobre ese registro.`,
       );
     return found;
   }
@@ -130,7 +145,11 @@ export async function POST(request: Request) {
     return result;
   }
   function describe(row: DatasetRow) {
-    return { pais: row.country, iso3: row.iso3, anio: row.year };
+    return {
+      pais: spanish[row.iso3] ?? row.country,
+      iso3: row.iso3,
+      anio: row.year,
+    };
   }
   async function guarded<T>(callback: () => Promise<T>) {
     try {
