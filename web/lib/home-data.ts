@@ -15,7 +15,7 @@ export const incomeColors: Record<(typeof incomeOrder)[number], string> = {
 };
 // Escala de la incidencia: de crema a marrón oscuro
 export const incidenceColors = [
-  "#f5e8cf",
+  "#f4d9a8",
   "#efc27d",
   "#e08a4a",
   "#b9532b",

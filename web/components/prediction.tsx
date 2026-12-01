@@ -491,6 +491,7 @@ export function Prediction() {
                   real,
                   unit: "Casos por 100 000 hab.",
                   groups: colors,
+                  labels: 1,
                 },
               )}
             />

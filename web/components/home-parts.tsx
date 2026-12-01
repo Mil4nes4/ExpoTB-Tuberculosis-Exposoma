@@ -320,6 +320,8 @@ export function KeyIdeas() {
       />
     );
   const fmt = (value: number | null) => (value == null ? "—" : number(value));
+  const fmtR = (value: number | null) =>
+    value == null ? "—" : value.toFixed(2).replace(".", ",");
   const texts: { title: string; body: string[] }[] = [
     {
       title: "La tuberculosis sigue siendo común en muchos países",
@@ -338,18 +340,25 @@ export function KeyIdeas() {
     {
       title: "Cocinar con combustibles limpios se asocia con menos casos",
       body: [
-        `Entre los países con datos, la correlación entre combustibles limpios y el logaritmo de la incidencia es de ${fmt(ideas.fuel == null ? null : +ideas.fuel.toFixed(2))}.`,
+        `Entre los países con datos, la correlación entre combustibles limpios y el logaritmo de la incidencia es de ${fmtR(ideas.fuel ?? null)}.`,
         "Es una asociación entre países, no una prueba de causa: el ingreso y otros factores se mueven a la vez.",
       ],
     },
     {
       title: "El aire que se respira fuera de casa también cuenta",
       body: [
-        `La correlación entre PM2.5 y el logaritmo de la incidencia es de ${fmt(ideas.pm == null ? null : +ideas.pm.toFixed(2))} en estos datos.`,
+        `La correlación entre PM2.5 y el logaritmo de la incidencia es de ${fmtR(ideas.pm ?? null)} en estos datos.`,
         "Ninguna variable explica sola la tuberculosis: por eso ExpoTB las combina en un modelo.",
       ],
     },
   ];
+  const legend = {
+    top: 0,
+    icon: "circle",
+    itemWidth: 10,
+    itemHeight: 10,
+    textStyle: { color: "#5f564c" },
+  };
   const axis = (name: string, extra: object = {}) => ({
     name,
     nameLocation: "middle" as const,
@@ -360,8 +369,23 @@ export function KeyIdeas() {
     ...extra,
   });
   const scatter = (key: "clean_fuel" | "pm25"): EChartsOption => ({
-    grid: { top: 16, left: 62, right: 18, bottom: 48 },
-    tooltip: { trigger: "item" },
+    grid: { top: 52, left: 62, right: 18, bottom: 48 },
+    legend,
+    tooltip: {
+      trigger: "item",
+      renderMode: "richText",
+      formatter: (item) => {
+        const entry = Array.isArray(item) ? item[0] : item;
+        const [x, y] = (entry?.value ?? []) as number[];
+        return `${entry?.name ?? ""}
+${
+  key === "clean_fuel"
+    ? `Combustibles limpios: ${number(x, 0)} %`
+    : `PM2.5: ${number(x)} µg/m³`
+}
+Incidencia: ${number(y, 0)} por 100 000`;
+      },
+    },
     xAxis: {
       type: "value",
       ...axis(
@@ -378,8 +402,14 @@ export function KeyIdeas() {
     series: incomeOrder.map((group) => ({
       type: "scatter" as const,
       name: incomeNames[group],
-      symbolSize: 11,
-      itemStyle: { color: incomeColors[group], opacity: 0.75 },
+      symbolSize: 9,
+      itemStyle: {
+        color: incomeColors[group],
+        opacity: 0.8,
+        borderColor: "#fffdf8",
+        borderWidth: 1,
+      },
+      emphasis: { scale: 1.6 },
       data: ideas.last
         .filter((row) => row.income === group && row[key] != null)
         .map((row) => ({
@@ -390,8 +420,18 @@ export function KeyIdeas() {
   });
   const options: EChartsOption[] = [
     {
-      grid: { top: 10, left: 120, right: 44, bottom: 40 },
-      tooltip: { trigger: "item" },
+      grid: { top: 52, left: 120, right: 44, bottom: 40 },
+      legend,
+      tooltip: {
+        trigger: "item",
+        renderMode: "richText",
+        formatter: (item) => {
+          const entry = Array.isArray(item) ? item[0] : item;
+          return `${entry?.name ?? ""}
+${number(entry?.value as number, 0)} casos por 100 000
+${entry?.seriesName ?? ""}`;
+        },
+      },
       xAxis: { type: "value", ...axis("Casos por 100 000 habitantes") },
       yAxis: {
         type: "category",
@@ -399,27 +439,38 @@ export function KeyIdeas() {
         axisLabel: { color: "#2b2520" },
         axisLine: { lineStyle: { color: "#ddd3c2" } },
       },
-      series: [
-        {
-          type: "bar",
+      // Una serie por grupo de ingreso (apiladas: cada país está en una sola)
+      // para que la leyenda explique el color de cada barra.
+      series: incomeOrder
+        .filter((group) => ideas.top.some((row) => row.income === group))
+        .map((group) => ({
+          type: "bar" as const,
+          name: incomeNames[group],
+          stack: "ranking",
           barWidth: "62%",
-          label: { show: true, position: "right", color: "#5f564c" },
-          data: [...ideas.top].reverse().map((row) => ({
-            value: Math.round(row.incidence ?? 0),
-            itemStyle: {
-              color:
-                incomeColors[
-                  (row.income ?? "LIC") as keyof typeof incomeColors
-                ],
-            },
-          })),
-        },
-      ],
+          itemStyle: { color: incomeColors[group], borderRadius: [0, 3, 3, 0] },
+          label: {
+            show: true,
+            position: "right" as const,
+            color: "#5f564c",
+            formatter: (item: { value: unknown }) =>
+              item.value == null ? "" : number(item.value as number, 0),
+          },
+          data: [...ideas.top]
+            .reverse()
+            .map((row) =>
+              row.income === group ? Math.round(row.incidence ?? 0) : null,
+            ),
+        })),
     },
     {
       grid: { top: 34, left: 58, right: 18, bottom: 44 },
-      legend: { top: 0, textStyle: { color: "#5f564c" } },
-      tooltip: { trigger: "axis" },
+      legend,
+      tooltip: {
+        trigger: "axis",
+        renderMode: "richText",
+        valueFormatter: (value) => number(value as number, 0),
+      },
       xAxis: {
         type: "category",
         data: ideas.years,
@@ -433,9 +484,8 @@ export function KeyIdeas() {
       series: ideas.series.map((s) => ({
         name: incomeNames[s.group],
         type: "line" as const,
-        smooth: true,
         showSymbol: false,
-        lineStyle: { width: 3 },
+        lineStyle: { width: 2.5 },
         itemStyle: { color: incomeColors[s.group] },
         data: s.values,
       })),
@@ -444,8 +494,6 @@ export function KeyIdeas() {
     scatter("pm25"),
   ];
   const text = texts[tab] ?? texts[0]!;
-  const fmtR = (value: number | null) =>
-    value == null ? "—" : value.toFixed(2).replace(".", ",");
   const figures: (readonly (readonly [string, string])[])[] = [
     [
       [

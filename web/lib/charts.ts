@@ -1,8 +1,18 @@
 import type { BarSeriesOption, EChartsOption } from "echarts";
+import { number } from "./scenario";
 
 const gridLine = { lineStyle: { color: "#e6dcc9" } };
 const label = { color: "#5f564c", fontSize: 12 };
 const mutedAxis = { axisLine: { show: false }, axisTick: { show: false } };
+
+// Paso "redondo" (1, 2, 2,5 o 5 por potencia de 10) para que el último valor
+// del eje coincida con una marca y no se encimen dos etiquetas al final.
+function niceStep(raw: number) {
+  if (!(raw > 0)) return 1;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const factor = [1, 2, 2.5, 5, 10].find((item) => item * power >= raw) ?? 10;
+  return factor * power;
+}
 
 export function bars(
   rows: { name: string; value: number; color?: string }[],
@@ -11,20 +21,43 @@ export function bars(
     real?: number | null;
     unit?: string;
     groups?: Record<string, string>;
+    /** Muestra el valor al final de cada barra, con estos decimales. */
+    labels?: number;
+    /** Grosor máximo de las barras (22 px por omisión). */
+    barMax?: number;
   },
 ): EChartsOption {
   const groups = Object.entries(markers?.groups ?? {});
+  const look = {
+    barMaxWidth: markers?.barMax ?? 22,
+    itemStyle: { borderRadius: [0, 3, 3, 0] },
+    label:
+      markers?.labels !== undefined
+        ? {
+            show: true,
+            position: "right" as const,
+            color: "#5f564c",
+            fontSize: 12,
+            formatter: (item: { value: unknown }) =>
+              typeof item.value === "number"
+                ? number(item.value, markers.labels)
+                : "",
+          }
+        : undefined,
+  };
   const series: BarSeriesOption[] = groups.length
     ? groups.map(([name, color]) => ({
         type: "bar",
         stack: "barras",
         name,
-        itemStyle: { color },
+        ...look,
+        itemStyle: { ...look.itemStyle, color },
         data: rows.map((row) => (row.color === color ? row.value : null)),
       }))
     : [
         {
           type: "bar",
+          ...look,
           data: rows.map(({ value, color }) => ({
             value,
             itemStyle: { color },
@@ -42,8 +75,13 @@ export function bars(
     first.markLine = {
       silent: true,
       symbol: "none",
-      lineStyle: { color: "#2f5f8f", type: "dashed" },
-      label: { formatter: "real", position: "insideEndTop" },
+      lineStyle: { color: "#2b2520", type: "dashed", width: 1.5 },
+      label: {
+        formatter: "Valor real",
+        position: "end",
+        color: "#2b2520",
+        fontSize: 12,
+      },
       data: [{ xAxis: markers.real }],
     };
   const maximum = Math.max(
@@ -52,15 +90,26 @@ export function bars(
     markers?.real ?? 0,
     markers?.range?.[1] ?? 0,
   );
+  const step = niceStep(maximum / 5);
+  // Ancho de las etiquetas según el nombre más largo (máx. 192 px).
+  const labelWidth = Math.min(
+    192,
+    8 + 7 * Math.max(0, ...rows.map((row) => row.name.length)),
+  );
   return {
     grid: {
       left: 8,
-      right: 14,
-      top: groups.length ? 36 : 14,
+      right: markers?.labels !== undefined ? 44 : 14,
+      top: (groups.length ? 36 : 14) + (markers?.real != null ? 16 : 0),
       bottom: markers?.unit ? 44 : 23,
       containLabel: true,
     },
-    tooltip: { trigger: "axis", renderMode: "richText" },
+    tooltip: {
+      trigger: "axis",
+      renderMode: "richText",
+      valueFormatter: (value) =>
+        typeof value === "number" ? number(value, 3) : "—",
+    },
     legend: groups.length
       ? {
           type: "scroll",
@@ -80,14 +129,19 @@ export function bars(
       nameLocation: "middle",
       nameGap: 28,
       ...(markers?.real != null || markers?.range
-        ? { max: Math.ceil(maximum / 10) * 10 + 10 }
+        ? { max: Math.ceil((maximum * 1.04) / step) * step, interval: step }
         : {}),
     },
     yAxis: {
       type: "category",
       ...mutedAxis,
       data: rows.map((row) => row.name),
-      axisLabel: { ...label, width: 192, overflow: "truncate" },
+      axisLabel: {
+        ...label,
+        width: labelWidth,
+        overflow: "break",
+        lineHeight: 14,
+      },
     },
     series,
   };
@@ -114,10 +168,15 @@ export function grouped(
       left: 24,
       right: 10,
       top: 46,
-      bottom: axis ? 46 : 24,
+      bottom: axis ? 52 : 30,
       containLabel: true,
     },
-    tooltip: { trigger: "axis", renderMode: "richText" },
+    tooltip: {
+      trigger: "axis",
+      renderMode: "richText",
+      valueFormatter: (value) =>
+        typeof value === "number" ? number(value, 3) : "—",
+    },
     legend: {
       type: "scroll",
       top: 5,
@@ -133,13 +192,14 @@ export function grouped(
       axisLabel: {
         ...label,
         interval: 0,
-        width: 108,
-        overflow: "truncate",
-        fontSize: 10,
+        width: 112,
+        overflow: "break",
+        lineHeight: 13,
+        fontSize: 11,
       },
       name: axis?.categories,
       nameLocation: "middle",
-      nameGap: 23,
+      nameGap: 36,
     },
     yAxis: {
       type: "value",
@@ -154,7 +214,63 @@ export function grouped(
       type: "bar",
       name,
       data,
-      itemStyle: { color: comparisonColors[name] },
+      barMaxWidth: 28,
+      itemStyle: {
+        color: comparisonColors[name],
+        borderRadius: [3, 3, 0, 0],
+      },
     })),
+  };
+}
+
+type AxisLike = {
+  type?: string;
+  data?: unknown[];
+  axisLabel?: Record<string, unknown>;
+  nameGap?: number;
+};
+/**
+ * Ajustes para contenedores angostos (móvil): rota las categorías del eje X
+ * cuando son muchas, acota el ancho de las del eje Y y oculta las marcas de
+ * los ejes de valores que se enciman.
+ */
+export function adaptNarrow(option: EChartsOption): EChartsOption {
+  const fix = (axis: unknown, horizontal: boolean): unknown => {
+    if (Array.isArray(axis)) return axis.map((item) => fix(item, horizontal));
+    if (!axis || typeof axis !== "object") return axis;
+    const item = axis as AxisLike;
+    if (item.type !== "category")
+      return { ...item, axisLabel: { ...item.axisLabel, hideOverlap: true } };
+    if (horizontal && (item.data?.length ?? 0) >= 5)
+      return {
+        ...item,
+        nameGap: (item.nameGap ?? 23) + 34,
+        axisLabel: {
+          ...item.axisLabel,
+          rotate: 40,
+          width: 90,
+          overflow: "truncate",
+          fontSize: 10,
+        },
+      };
+    if (!horizontal)
+      return {
+        ...item,
+        axisLabel: { ...item.axisLabel, width: 104, overflow: "break" },
+      };
+    return item;
+  };
+  const grid = option.grid as Record<string, unknown> | undefined;
+  const rotates =
+    !Array.isArray(option.xAxis) &&
+    (option.xAxis as AxisLike | undefined)?.type === "category" &&
+    ((option.xAxis as AxisLike).data?.length ?? 0) >= 5;
+  return {
+    ...option,
+    xAxis: fix(option.xAxis, true) as EChartsOption["xAxis"],
+    yAxis: fix(option.yAxis, false) as EChartsOption["yAxis"],
+    ...(grid && rotates && !Array.isArray(grid)
+      ? { grid: { ...grid, bottom: Number(grid.bottom ?? 24) + 34 } }
+      : {}),
   };
 }

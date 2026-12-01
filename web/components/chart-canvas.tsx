@@ -13,6 +13,7 @@ import {
   HeatmapChart,
   LineChart,
   MapChart,
+  ScatterChart,
 } from "echarts/charts";
 import {
   GridComponent,
@@ -26,6 +27,10 @@ import {
 import { CanvasRenderer } from "echarts/renderers";
 import { useReducedMotion } from "motion/react";
 import type { ChartProps } from "./chart";
+import { adaptNarrow } from "@/lib/charts";
+
+// Por debajo de este ancho (px) el gráfico usa los ajustes para móvil.
+const NARROW = 560;
 
 registerModules([
   BarChart,
@@ -33,6 +38,7 @@ registerModules([
   HeatmapChart,
   LineChart,
   MapChart,
+  ScatterChart,
   GridComponent,
   LegendComponent,
   TooltipComponent,
@@ -66,6 +72,7 @@ export function ChartCanvas({
   const node = useRef<HTMLDivElement>(null);
   const chart = useRef<EChartsType | null>(null);
   const [map, setMap] = useState<"pending" | "ready" | "error">("pending");
+  const [narrow, setNarrow] = useState(false);
   const reduced = useReducedMotion();
   useEffect(() => {
     if (!world) return;
@@ -86,7 +93,10 @@ export function ChartCanvas({
     if (!node.current || (world && map !== "ready")) return;
     const instance = init(node.current, undefined, { renderer: "canvas" });
     chart.current = instance;
-    const resize = new ResizeObserver(() => instance.resize());
+    const resize = new ResizeObserver(([entry]) => {
+      instance.resize();
+      if (entry) setNarrow(entry.contentRect.width < NARROW);
+    });
     resize.observe(node.current);
     return () => {
       resize.disconnect();
@@ -110,12 +120,12 @@ export function ChartCanvas({
           "#e3a93a",
         ],
         textStyle: { fontFamily: sans, color: "#2b2520" },
-        ...option,
+        ...(narrow ? adaptNarrow(option) : option),
         animation: !reduced,
       },
       { notMerge: true },
     );
-  }, [option, reduced, map]);
+  }, [option, reduced, map, narrow]);
   useEffect(() => {
     const instance = chart.current;
     if (!instance || !onSelect) return;

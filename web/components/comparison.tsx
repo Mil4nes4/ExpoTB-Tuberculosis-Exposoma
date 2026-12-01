@@ -228,9 +228,9 @@ export function Comparison() {
                     name: row.Modelo,
                     a: row["R²"],
                     b:
-                      tables.por_pais.find((item) => item.Modelo === row.Modelo)?.[
-                        "R²"
-                      ] ?? null,
+                      tables.por_pais.find(
+                        (item) => item.Modelo === row.Modelo,
+                      )?.["R²"] ?? null,
                     color: modelColors[row.Tipo] ?? "#b24a2a",
                   }))}
               />
@@ -261,8 +261,9 @@ export function Comparison() {
               <Note>{details[tab][1]}</Note>
               <p className="best-banner">
                 <MaterialIcon name="emoji_events" size={18} />
-                Mejor R² en este protocolo: <strong>{tables[tab][0]?.Modelo}</strong>{" "}
-                ({tables[tab][0]?.["R²"].toFixed(3)})
+                Mejor R² en este protocolo:{" "}
+                <strong>{tables[tab][0]?.Modelo}</strong> (
+                {tables[tab][0]?.["R²"].toFixed(3)})
               </p>
               {metricSelect}
               <div className="wide-plot">
@@ -287,7 +288,11 @@ export function Comparison() {
                           ? a.value - b.value
                           : b.value - a.value,
                       ),
-                    { groups: modelColors, unit: active },
+                    {
+                      groups: modelColors,
+                      unit: active,
+                      labels: active.startsWith("R²") ? 3 : 1,
+                    },
                   )}
                 />
               </div>
