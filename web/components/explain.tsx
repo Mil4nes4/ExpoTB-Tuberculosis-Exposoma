@@ -21,7 +21,6 @@ import {
   type Values,
 } from "@/lib/scenario";
 import { Chart } from "./chart";
-import "../app/pulido.css";
 import { Note } from "./common";
 import { DataTable } from "./data-table";
 import { DimensionBadge, dimensionTone } from "./dimension-icon";
@@ -292,8 +291,8 @@ function Local({ values, label }: { values: Values; label: string }) {
         <div>
           <strong>Cómo leer este gráfico</strong>
           <p>
-            Las barras terracota empujan la estimación hacia arriba y las
-            azules hacia abajo, respecto del valor promedio del modelo.
+            Las barras terracota empujan la estimación hacia arriba y las azules
+            hacia abajo, respecto del valor promedio del modelo.
           </p>
         </div>
       </div>
@@ -339,14 +338,19 @@ function Local({ values, label }: { values: Values; label: string }) {
             <div
               key={name}
               className="dim-card"
-              style={{ borderTopColor: dimensions.find((d) => d.name === name)?.color }}
+              style={{
+                borderTopColor: dimensions.find((d) => d.name === name)?.color,
+              }}
             >
               <dt>
                 <DimensionBadge name={name} size={18} />
                 {name}
               </dt>
-              <dd className="xvalue" style={{ color: value > 0 ? "#a8412a" : "#2f5f8f" }}>
-                {(value >= 0 ? "+" : "") + value.toFixed(3)}
+              <dd
+                className="xvalue"
+                style={{ color: value > 0 ? "#a8412a" : "#2f5f8f" }}
+              >
+                {(value >= 0 ? "+" : "") + number(value, 3, 3)}
               </dd>
               <dd className="xsub">
                 {value > 0 ? "aumenta" : value < 0 ? "reduce" : "sin cambio en"}{" "}

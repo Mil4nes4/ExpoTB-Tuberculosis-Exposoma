@@ -4,6 +4,7 @@ import { Shell } from "@/components/shell";
 import "./globals.css";
 import "./tema.css";
 import "./ilustraciones.css";
+import "./pulido.css";
 
 const body = localFont({
   src: [

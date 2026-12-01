@@ -16,7 +16,6 @@ import { features, dimensions, number, type Feature } from "@/lib/scenario";
 import { countries, years } from "@/lib/history";
 import { bars } from "@/lib/charts";
 import { Chart } from "./chart";
-import "../app/pulido.css";
 import { Guide, Kpis } from "./common";
 import { DataTable } from "./data-table";
 import { DimensionBadge } from "./dimension-icon";
@@ -618,32 +617,34 @@ export function Explorer() {
                 items={[
                   [
                     "Promedio mundial",
-                    (
+                    number(
                       ranked.reduce((sum, item) => sum + (item.value ?? 0), 0) /
-                      ranked.length
-                    )
-                      .toFixed(1)
-                      .replace(".", ","),
+                        ranked.length,
+                      1,
+                      1,
+                    ),
                     `${ranked.length} países con datos`,
                   ],
                   [
                     "Mediana mundial",
-                    quantile(
-                      ranked.map((item) => item.value ?? 0),
-                      0.5,
-                    )
-                      .toFixed(1)
-                      .replace(".", ","),
+                    number(
+                      quantile(
+                        ranked.map((item) => item.value ?? 0),
+                        0.5,
+                      ),
+                      1,
+                      1,
+                    ),
                     "Valor central",
                   ],
                   [
                     "Más alto",
-                    ranked[0]?.value?.toFixed(1).replace(".", ","),
+                    number(ranked[0]?.value, 1, 1),
                     ranked[0]?.row.country,
                   ],
                   [
                     "Más bajo",
-                    lowest?.value?.toFixed(1).replace(".", ","),
+                    number(lowest?.value, 1, 1),
                     lowest?.row.country,
                   ],
                 ]}

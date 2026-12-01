@@ -26,7 +26,6 @@ import {
   type Values,
 } from "@/lib/scenario";
 import { Chart } from "./chart";
-import "../app/pulido.css";
 import { Guide, Kpis, Note } from "./common";
 import { DimensionBadge, dimensionTone } from "./dimension-icon";
 import { LoadState } from "./state";
@@ -321,7 +320,7 @@ export function Prediction() {
                 />
                 <div className="gauge-number" aria-hidden>
                   <small>casos por 100 000 hab. (ensamble)</small>
-                  <strong>{estimate.toFixed(1)}</strong>
+                  <strong>{number(estimate, 1, 1)}</strong>
                 </div>
               </div>
               <p className="reading">
@@ -361,7 +360,7 @@ export function Prediction() {
                     <div>
                       Incidencia real ({base?.country}, {base?.year})
                     </div>
-                    <div className="xvalue">{real.toFixed(1)}</div>
+                    <div className="xvalue">{number(real, 1, 1)}</div>
                     <span className="metric-delta">
                       <MaterialIcon
                         name={
@@ -369,7 +368,7 @@ export function Prediction() {
                         }
                       />
                       {estimate >= real ? "+" : ""}
-                      {(estimate - real).toFixed(1)} (estimación menos real)
+                      {number(estimate - real, 1, 1)} (estimación menos real)
                     </span>
                   </div>
                   <p className="muted">

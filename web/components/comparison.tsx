@@ -7,7 +7,6 @@ import { metricsQuery, modelLabels, modelType, type Metrics } from "@/lib/api";
 import { bars, grouped } from "@/lib/charts";
 import { number } from "@/lib/scenario";
 import { Chart } from "./chart";
-import "../app/pulido.css";
 import { Guide, Note } from "./common";
 import { DataTable } from "./data-table";
 import { MaterialIcon } from "./material-icon";
@@ -173,7 +172,7 @@ export function Comparison() {
               style={{ borderTopColor: modelColors[best?.Tipo ?? ""] }}
             >
               <dt>Mejor R² · {tabs[key]}</dt>
-              <dd className="best-value">{best?.["R²"].toFixed(3)}</dd>
+              <dd className="best-value">{number(best?.["R²"], 3, 3)}</dd>
               <dd className="best-model">
                 <span className="best-badge">
                   <MaterialIcon name="emoji_events" size={15} />
@@ -263,7 +262,7 @@ export function Comparison() {
                 <MaterialIcon name="emoji_events" size={18} />
                 Mejor R² en este protocolo:{" "}
                 <strong>{tables[tab][0]?.Modelo}</strong> (
-                {tables[tab][0]?.["R²"].toFixed(3)})
+                {number(tables[tab][0]?.["R²"], 3, 3)})
               </p>
               {metricSelect}
               <div className="wide-plot">
