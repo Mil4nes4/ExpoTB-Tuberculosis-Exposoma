@@ -23,10 +23,24 @@ const title = localFont({
   fallback: ["Georgia"],
 });
 
+const description =
+  "Aprendizaje automático para estimar la incidencia de tuberculosis a partir del exposoma: aire, hogar, condiciones sociales y salud.";
 export const metadata: Metadata = {
+  // URL pública para que la imagen de vista previa tenga dirección absoluta.
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      "https://expo-tb-tuberculosis-exposoma.vercel.app",
+  ),
   title: { default: "ExpoTB", template: "%s | ExpoTB" },
-  description:
-    "Aprendizaje automático para estimar la incidencia de tuberculosis.",
+  description,
+  openGraph: {
+    type: "website",
+    locale: "es_PE",
+    siteName: "ExpoTB",
+    title: "ExpoTB: el entorno detrás de la tuberculosis",
+    description,
+  },
+  twitter: { card: "summary_large_image" },
 };
 export default function RootLayout({
   children,
