@@ -116,8 +116,8 @@
 .scene[data-active="1"] .dim:not(.dim1),
 .scene[data-active="2"] .dim:not(.dim2),
 .scene[data-active="3"] .dim:not(.dim3) {
-  opacity: 0.1;
-  filter: none;
+  opacity: 0.45;
+  filter: saturate(0.4);
 }
 .scene .dim {
   transition: opacity 0.9s ease;
