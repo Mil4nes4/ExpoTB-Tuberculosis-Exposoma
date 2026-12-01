@@ -273,3 +273,9 @@ main#contenido h2 {
   opacity: 0.12;
   pointer-events: none;
 }
+.xnote .xwatermark {
+  font-size: 68px;
+}
+.xnote .xwatermark::before {
+  content: attr(data-icon);
+}

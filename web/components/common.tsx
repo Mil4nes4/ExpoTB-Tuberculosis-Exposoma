@@ -91,9 +91,12 @@ export function Note({
   return (
     <div className={warn ? "xnote warn" : "xnote"}>
       {children}
-      <span className="xwatermark">
-        <MaterialIcon name={warn ? "warning" : "info"} size={68} />
-      </span>
+      {/* Ícono decorativo dibujado con ::before para que no cuente como texto. */}
+      <span
+        className="xwatermark xi"
+        aria-hidden="true"
+        data-icon={warn ? "warning" : "info"}
+      />
     </div>
   );
 }
