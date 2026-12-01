@@ -4,6 +4,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import * as Slider from "@radix-ui/react-slider";
 import type { ReactNode } from "react";
 import { tabIcons } from "@/lib/visual";
+import { number } from "@/lib/scenario";
 import { MaterialIcon } from "../material-icon";
 
 export function TabGroup({
@@ -63,7 +64,7 @@ export function Range({
           left: `clamp(1.4rem, ${(100 * (value - min)) / (max - min)}%, calc(100% - 1.4rem))`,
         }}
       >
-        {value.toFixed(2)}
+        {number(value, 2)}
       </output>
       <Slider.Root
         className="slider"

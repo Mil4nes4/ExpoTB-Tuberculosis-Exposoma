@@ -123,16 +123,46 @@ export const useScenario = create<
   defined: false,
   update: (value) => set(value),
 }));
+// Formato de números de todo el sitio (el mismo del informe): coma decimal y
+// espacio fino como separador de miles a partir de 10 000 (6761,5; 100 000).
+const formatters = new Map<string, Intl.NumberFormat>();
+function formatter(options: Intl.NumberFormatOptions) {
+  const key = JSON.stringify(options);
+  let item = formatters.get(key);
+  if (!item) {
+    item = new Intl.NumberFormat("es-ES", options);
+    formatters.set(key, item);
+  }
+  return item;
+}
+const spaced = (format: Intl.NumberFormat, value: number) =>
+  format
+    .formatToParts(value)
+    .map((part) => (part.type === "group" ? " " : part.value))
+    .join("");
 export const number = (
   value: number | null | undefined,
   maximumFractionDigits = 1,
+  minimumFractionDigits = 0,
 ) =>
-  value == null
+  value == null || !Number.isFinite(value)
     ? "—"
-    : new Intl.NumberFormat("es-PE", { maximumFractionDigits }).format(value);
+    : spaced(
+        formatter({
+          maximumFractionDigits,
+          minimumFractionDigits: Math.min(
+            minimumFractionDigits,
+            maximumFractionDigits,
+          ),
+        }),
+        value,
+      );
 export const percentage = (value: number, signed = false) =>
-  new Intl.NumberFormat("es-PE", {
-    style: "percent",
-    maximumFractionDigits: 0,
-    signDisplay: signed ? "exceptZero" : "auto",
-  }).format(value);
+  spaced(
+    formatter({
+      style: "percent",
+      maximumFractionDigits: 0,
+      signDisplay: signed ? "exceptZero" : "auto",
+    }),
+    value,
+  );

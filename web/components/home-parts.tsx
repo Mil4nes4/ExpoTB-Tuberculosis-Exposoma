@@ -321,7 +321,7 @@ export function KeyIdeas() {
     );
   const fmt = (value: number | null) => (value == null ? "—" : number(value));
   const fmtR = (value: number | null) =>
-    value == null ? "—" : value.toFixed(2).replace(".", ",");
+    value == null ? "—" : number(value, 2, 2);
   const texts: { title: string; body: string[] }[] = [
     {
       title: "La tuberculosis sigue siendo común en muchos países",

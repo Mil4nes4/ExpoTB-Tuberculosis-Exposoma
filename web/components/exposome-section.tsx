@@ -230,7 +230,7 @@ export function ExposomeSection({ pinned = false }: { pinned?: boolean }) {
                       <div>
                         <span>{features[key].label}</span>
                         <strong>
-                          {share == null ? "…" : share.toFixed(0) + " %"}
+                          {share == null ? "…" : share.toFixed(0) + " %"}
                         </strong>
                       </div>
                       <div className="bar">

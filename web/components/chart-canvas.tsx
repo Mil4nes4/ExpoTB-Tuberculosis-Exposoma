@@ -27,7 +27,7 @@ import {
 import { CanvasRenderer } from "echarts/renderers";
 import { useReducedMotion } from "motion/react";
 import type { ChartProps } from "./chart";
-import { adaptNarrow } from "@/lib/charts";
+import { adaptNarrow, localize } from "@/lib/charts";
 
 // Por debajo de este ancho (px) el gráfico usa los ajustes para móvil.
 const NARROW = 560;
@@ -120,7 +120,7 @@ export function ChartCanvas({
           "#e3a93a",
         ],
         textStyle: { fontFamily: sans, color: "#2b2520" },
-        ...(narrow ? adaptNarrow(option) : option),
+        ...(narrow ? adaptNarrow(localize(option)) : localize(option)),
         animation: !reduced,
       },
       { notMerge: true },

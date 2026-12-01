@@ -274,3 +274,47 @@ export function adaptNarrow(option: EChartsOption): EChartsOption {
       : {}),
   };
 }
+
+/**
+ * Formato de números del sitio en los ejes de valores (y en los tooltips que
+ * no definen el suyo), para que ECharts no use el formato inglés (1,000; 0.5).
+ */
+export function localize(option: EChartsOption): EChartsOption {
+  const fix = (axis: unknown): unknown => {
+    if (Array.isArray(axis)) return axis.map(fix);
+    if (!axis || typeof axis !== "object") return axis;
+    const item = axis as AxisLike;
+    if (item.type === "category" || item.axisLabel?.formatter) return item;
+    return {
+      ...item,
+      axisLabel: {
+        ...item.axisLabel,
+        formatter: (value: number) => number(value, 3),
+      },
+    };
+  };
+  const tooltip = option.tooltip as Record<string, unknown> | undefined;
+  return {
+    ...option,
+    ...(option.xAxis
+      ? { xAxis: fix(option.xAxis) as EChartsOption["xAxis"] }
+      : {}),
+    ...(option.yAxis
+      ? { yAxis: fix(option.yAxis) as EChartsOption["yAxis"] }
+      : {}),
+    ...(tooltip &&
+    !Array.isArray(tooltip) &&
+    !tooltip.formatter &&
+    !tooltip.valueFormatter
+      ? {
+          tooltip: {
+            ...tooltip,
+            valueFormatter: (value: unknown) =>
+              typeof value === "number"
+                ? number(value, 3)
+                : String(value ?? "—"),
+          },
+        }
+      : {}),
+  };
+}

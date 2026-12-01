@@ -1,6 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import { percentage } from "@/lib/scenario";
+import { number, percentage } from "@/lib/scenario";
 import { metricsQuery } from "@/lib/api";
 import { Guide, Kpis, Note } from "./common";
 import { ExposomeSection } from "./exposome-section";
@@ -53,19 +53,19 @@ export function Home() {
             items={[
               [
                 "R² con países ya vistos",
-                ensemble.prueba.r2.toFixed(2),
+                number(ensemble.prueba.r2, 2, 2),
                 "partición aleatoria: optimista",
                 "#7a8a99",
               ],
               [
                 "R² en países nuevos",
-                ensemble.por_pais.prueba.r2.toFixed(2),
+                number(ensemble.por_pais.prueba.r2, 2, 2),
                 "países que el modelo no vio: cifra realista",
                 "#2f5f8f",
               ],
               [
                 "Error medio en países nuevos",
-                ensemble.por_pais.prueba.mae.toFixed(0),
+                number(ensemble.por_pais.prueba.mae, 0),
                 "casos por 100 000 hab. (MAE)",
                 "#2f5f8f",
               ],
