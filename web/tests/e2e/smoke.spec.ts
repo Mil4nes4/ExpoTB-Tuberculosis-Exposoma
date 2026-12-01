@@ -102,12 +102,28 @@ test("explorador conserva país, año y pestaña en el enlace", async ({
   await expect(page).toHaveURL(/pestana=evolucion/);
   await page.reload();
   await expect(
-    page.getByRole("combobox", { name: "País", exact: true }),
+    page.getByRole("combobox", { name: "País principal" }),
   ).toHaveValue("PER");
   await page.getByRole("tab", { name: "Datos" }).click();
   const file = page.waitForEvent("download");
   await page.getByRole("button", { name: "Descargar datos (CSV)" }).click();
   expect((await file).suggestedFilename()).toBe("expotb_dataset.csv");
+});
+
+test("evolución añade y quita países para comparar", async ({ page }) => {
+  await page.goto("/explorador?pais=PER&pestana=evolucion");
+  const chips = page.getByRole("list", { name: "Países en el gráfico" });
+  await expect(chips.getByRole("listitem")).toHaveCount(3);
+  await page
+    .getByRole("combobox", { name: "Comparar con" })
+    .selectOption("BRA");
+  await expect(chips).toContainText("Brasil");
+  await page.getByRole("button", { name: "Quitar India" }).click();
+  await expect(chips).not.toContainText("India");
+  await expect(chips.getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Quitar Perú" })).toHaveCount(
+    0,
+  );
 });
 
 test("recorre cada pestaña contra la API real y verifica axe", async ({

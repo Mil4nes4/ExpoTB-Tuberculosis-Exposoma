@@ -25,7 +25,10 @@ import { EmptyState, LoadState } from "./state";
 import { Select, TabGroup } from "./ui/controls";
 import { BulletRows, Sparkline } from "./viz";
 
-const lineColors = ["#e3a93a", "#b24a2a", "#2f5f8f", "#7a8a99"];
+// Un color por país (hasta cinco); el gris queda reservado para la mediana.
+const lineColors = ["#e3a93a", "#b24a2a", "#2f5f8f", "#4f7d4a", "#8a5a7a"];
+const medianColor = "#7a8a99";
+const maxTrendCountries = lineColors.length;
 
 const tabs = { mapa: "Mapa y ranking", evolucion: "Evolución", datos: "Datos" };
 const tabIds = ["mapa", "evolucion", "datos"] as const;
@@ -62,7 +65,7 @@ const incomeLabels = {
   HIC: "Alto",
 };
 const levelColors = [
-  "#f5e8cf",
+  "#f4d9a8",
   "#efc27d",
   "#e08a4a",
   "#b9532b",
@@ -229,9 +232,24 @@ export function Explorer() {
     ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(
       (factor) => factor * power >= rawStep,
     ) ?? 10) * power;
-  const cuts = (
-    change ? [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5] : [1, 2, 3, 4, 5]
-  ).map((factor) => factor * step);
+  // Niveles: tramos por cuantiles (cada color agrupa una parte parecida de los
+  // registros), redondeados a dos cifras. Con tramos lineales casi todo el
+  // mundo caía en el primero, porque la incidencia y el PIB son muy asimétricos.
+  const round2 = (value: number) => {
+    if (value <= 0) return 0;
+    const power = 10 ** (Math.floor(Math.log10(value)) - 1);
+    return Math.round(value / power) * power;
+  };
+  const quantileCuts = [1, 2, 3, 4, 5].map((index) =>
+    round2(quantile(distribution, index / 6)),
+  );
+  const cuts = change
+    ? [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((factor) => factor * step)
+    : quantileCuts.every(
+          (cut, index) => !index || cut > quantileCuts[index - 1]!,
+        )
+      ? quantileCuts
+      : [1, 2, 3, 4, 5].map((factor) => factor * step);
   const pieces = colors.map((color, index) => ({
     color,
     ...(index ? { gte: cuts[index - 1] } : {}),
@@ -259,7 +277,7 @@ export function Explorer() {
       pieces,
       outOfRange: { color: "#e3e1d6" },
     },
-    backgroundColor: "#f6ecd9",
+    backgroundColor: "#fdfbf7",
     series: [
       {
         type: "map",
@@ -282,7 +300,13 @@ export function Explorer() {
           value: item.value ?? undefined,
           itemStyle:
             item.row.iso3 === pais
-              ? { borderWidth: 2.5, borderColor: "#2b2520" }
+              ? // Borde claro con sombra: se ve sobre tonos claros y oscuros.
+                {
+                  borderWidth: 2,
+                  borderColor: "#fffdf8",
+                  shadowColor: "rgba(43, 37, 32, 0.75)",
+                  shadowBlur: 6,
+                }
               : undefined,
         })),
       },
@@ -311,7 +335,6 @@ export function Explorer() {
   const trend: EChartsOption = {
     grid: { left: 12, right: 18, top: 55, bottom: 30, containLabel: true },
     legend: { top: 24, left: 76 },
-    color: ["#e3a93a", "#b24a2a", "#2f5f8f", "#7a8a99"],
     tooltip: { trigger: "axis", renderMode: "richText" },
     xAxis: {
       type: "category",
@@ -320,7 +343,7 @@ export function Explorer() {
     },
     yAxis: { type: "value", splitNumber: 3 },
     series: [
-      ...trendCountries.map((code) => {
+      ...trendCountries.map((code, index) => {
         const history = new Map(
           dataset.data
             ?.filter((row) => row.iso3 === code)
@@ -329,13 +352,20 @@ export function Explorer() {
         return {
           type: "line" as const,
           name: countryNames.find(([id]) => id === code)?.[1] ?? code,
+          color: lineColors[index % lineColors.length],
           data: allYears.map((y) => history.get(y) ?? null),
           markLine:
             year === undefined || pestana === "evolucion"
               ? undefined
               : {
                   silent: true,
+                  symbol: "none" as const,
                   label: { show: false },
+                  lineStyle: {
+                    color: "#8a7f72",
+                    type: "dashed" as const,
+                    width: 1,
+                  },
                   data: [{ xAxis: String(year) }],
                 },
         };
@@ -347,7 +377,8 @@ export function Explorer() {
               name: "Mediana mundial",
               data: worldMedians,
               showSymbol: false,
-              lineStyle: { type: "dashed" as const, color: "#7a8a99" },
+              color: medianColor,
+              lineStyle: { type: "dashed" as const, color: medianColor },
             },
           ]
         : []),
@@ -650,16 +681,16 @@ export function Explorer() {
                 </fieldset>
                 <Chart
                   label={`Ranking de ${label}`}
-                  height={370}
+                  height={60 + top.length * 30}
                   option={bars(
                     [...top].reverse().map((item) => ({
                       name: item.row.country,
                       value: item.value ?? 0,
-                      color:
-                        colors[
-                          cuts.filter((cut) => (item.value ?? 0) >= cut).length
-                        ],
+                      // El ranking ya ordena por valor: el color solo
+                      // distingue al país elegido.
+                      color: item.row.iso3 === pais ? "#a8412a" : "#d8c3a0",
                     })),
+                    { labels: 1, barMax: 32 },
                   )}
                 />
                 <DataTable
@@ -736,27 +767,27 @@ export function Explorer() {
                       })}
                     />
                     <Guide title="Ver tabla de indicadores" icon="table">
-                    <DataTable
-                      compact
-                      columns={["Indicador", "País", "Mediana mundial"]}
-                      rows={Object.entries(features).map(([key, spec]) => {
-                        const feature = key as Feature;
-                        const values = (dataset.data ?? [])
-                          .flatMap((row) =>
-                            row.year === year && row[feature] != null
-                              ? [row[feature]]
-                              : [],
-                          )
-                          .sort((a, b) => a - b);
-                        return {
-                          Indicador: spec.label,
-                          País: profile.row[feature],
-                          "Mediana mundial": values.length
-                            ? quantile(values, 0.5)
-                            : null,
-                        };
-                      })}
-                    />
+                      <DataTable
+                        compact
+                        columns={["Indicador", "País", "Mediana mundial"]}
+                        rows={Object.entries(features).map(([key, spec]) => {
+                          const feature = key as Feature;
+                          const values = (dataset.data ?? [])
+                            .flatMap((row) =>
+                              row.year === year && row[feature] != null
+                                ? [row[feature]]
+                                : [],
+                            )
+                            .sort((a, b) => a - b);
+                          return {
+                            Indicador: spec.label,
+                            País: profile.row[feature],
+                            "Mediana mundial": values.length
+                              ? quantile(values, 0.5)
+                              : null,
+                          };
+                        })}
+                      />
                     </Guide>
                     <Link
                       href={{
@@ -779,53 +810,64 @@ export function Explorer() {
         )}
         {pestana === "evolucion" && (
           <section>
-            <p className="country-label">Países</p>
-            <div className="country-selection">
-              {trendCountries.map((code, index) => (
-                <span key={code} className="country-chip">
-                  <i
-                    aria-hidden
-                    style={{ background: lineColors[index % lineColors.length] }}
-                  />
-                  {countryNames.find(([id]) => id === code)?.[1] ?? code}
-                </span>
-              ))}
-              <select
-                aria-label="País"
+            <div className="trend-pickers">
+              <Select
+                label="País principal"
                 value={primary ?? ""}
-                onChange={(event) => selectCountry(event.target.value)}
-              >
-                {countryNames.map(([code, name]) => (
-                  <option key={code} value={code}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+                options={countryNames}
+                change={selectCountry}
+              />
+              <Select
+                label="Comparar con"
+                value=""
+                options={[
+                  [
+                    "",
+                    trendCountries.length >= maxTrendCountries
+                      ? `Máximo ${maxTrendCountries} países`
+                      : "Añadir país",
+                  ],
+                  ...(trendCountries.length >= maxTrendCountries
+                    ? []
+                    : countryNames.filter(
+                        ([code]) => !trendCountries.includes(code),
+                      )),
+                ]}
+                change={(code) => {
+                  if (code) setCompare((previous) => [...previous, code]);
+                }}
+              />
             </div>
-            <details className="country-picker">
-              <summary>Comparar con</summary>
-              <select
-                aria-label="Comparar con"
-                multiple
-                value={compare}
-                onChange={(event) =>
-                  setCompare(
-                    Array.from(
-                      event.target.selectedOptions,
-                      (option) => option.value,
-                    ),
-                  )
-                }
-              >
-                {countryNames
-                  .filter(([code]) => code !== primary)
-                  .map(([code, name]) => (
-                    <option key={code} value={code}>
-                      {name}
-                    </option>
-                  ))}
-              </select>
-            </details>
+            <ul className="country-selection" aria-label="Países en el gráfico">
+              {trendCountries.map((code, index) => {
+                const name =
+                  countryNames.find(([id]) => id === code)?.[1] ?? code;
+                return (
+                  <li key={code} className="country-chip">
+                    <i
+                      aria-hidden
+                      style={{
+                        background: lineColors[index % lineColors.length],
+                      }}
+                    />
+                    {name}
+                    {code !== primary && (
+                      <button
+                        type="button"
+                        aria-label={`Quitar ${name}`}
+                        onClick={() =>
+                          setCompare((previous) =>
+                            previous.filter((item) => item !== code),
+                          )
+                        }
+                      >
+                        ×
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
             <label className="check">
               <input
                 type="checkbox"
