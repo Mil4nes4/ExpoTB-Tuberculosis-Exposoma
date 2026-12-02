@@ -299,7 +299,12 @@ export function KeyIdeas() {
         pairs.map((row) => Math.log(Math.max(0.1, row.incidence ?? 0.1))),
       );
     };
+    // Recorrido de Perú año a año, para dibujarlo sobre las dispersiones.
+    const peru = rows
+      .filter((row) => row.iso3 === "PER" && row.incidence != null)
+      .sort((a, b) => a.year - b.year);
     return {
+      peru,
       last,
       top,
       years,
@@ -320,6 +325,13 @@ export function KeyIdeas() {
       />
     );
   const fmt = (value: number | null) => (value == null ? "—" : number(value));
+  const peruLine = (key: "clean_fuel" | "pm25") => {
+    const points = ideas.peru.filter((row) => row[key] != null);
+    const first = points[0];
+    const last = points.at(-1);
+    if (!first || !last || first === last) return "";
+    return `La línea oscura sigue a Perú de ${first.year} a ${last.year}: su incidencia pasó de ${fmt(first.incidence)} a ${fmt(last.incidence)} casos por 100 000.`;
+  };
   const fmtR = (value: number | null) =>
     value == null ? "—" : number(value, 2, 2);
   const texts: { title: string; body: string[] }[] = [
@@ -342,14 +354,16 @@ export function KeyIdeas() {
       body: [
         `Entre los países con datos, la correlación entre combustibles limpios y el logaritmo de la incidencia es de ${fmtR(ideas.fuel ?? null)}.`,
         "Es una asociación entre países, no una prueba de causa: el ingreso y otros factores se mueven a la vez.",
-      ],
+        peruLine("clean_fuel"),
+      ].filter(Boolean),
     },
     {
       title: "El aire que se respira fuera de casa también cuenta",
       body: [
         `La correlación entre PM2.5 y el logaritmo de la incidencia es de ${fmtR(ideas.pm ?? null)} en estos datos.`,
         "Ninguna variable explica sola la tuberculosis: por eso ExpoTB las combina en un modelo.",
-      ],
+        peruLine("pm25"),
+      ].filter(Boolean),
     },
   ];
   const legend = {
@@ -399,25 +413,91 @@ Incidencia: ${number(y, 0)} por 100 000`;
       min: 1,
       ...axis("Casos por 100 000 (escala log)", { nameGap: 46 }),
     },
-    series: incomeOrder.map((group) => ({
-      type: "scatter" as const,
-      name: incomeNames[group],
-      symbolSize: 9,
-      itemStyle: {
-        color: incomeColors[group],
-        opacity: 0.8,
-        borderColor: "#fffdf8",
-        borderWidth: 1,
-      },
-      emphasis: { scale: 1.6 },
-      data: ideas.last
-        .filter((row) => row.income === group && row[key] != null)
-        .map((row) => ({
-          value: [row[key] as number, row.incidence ?? 0],
-          name: row.country,
-        })),
-    })),
+    series: [
+      ...incomeOrder.map((group) => ({
+        type: "scatter" as const,
+        name: incomeNames[group],
+        symbolSize: 9,
+        itemStyle: {
+          color: incomeColors[group],
+          opacity: 0.8,
+          borderColor: "#fffdf8",
+          borderWidth: 1,
+        },
+        emphasis: { scale: 1.6 },
+        data: ideas.last
+          .filter((row) => row.income === group && row[key] != null)
+          .map((row) => ({
+            value: [row[key] as number, row.incidence ?? 0],
+            name: row.country,
+          })),
+      })),
+      ...trail(key),
+    ],
   });
+  // Rastro de Perú: la línea se dibuja de su primer año al último y termina
+  // en un punto que late. La etiqueta viaja con la punta de la línea.
+  function trail(key: "clean_fuel" | "pm25") {
+    const points = ideas!.peru.filter((row) => row[key] != null);
+    if (points.length < 2) return [];
+    const first = points[0]!;
+    const last = points.at(-1)!;
+    const name = `Recorrido de Perú (${first.year}–${last.year})`;
+    return [
+      {
+        type: "line" as const,
+        name,
+        z: 5,
+        smooth: 0.25,
+        symbol: "circle",
+        symbolSize: 4,
+        showSymbol: true,
+        lineStyle: { color: "#1f1a16", width: 2.2 },
+        itemStyle: { color: "#1f1a16" },
+        animationDuration: 2600,
+        animationEasing: "cubicOut" as const,
+        endLabel: {
+          show: true,
+          formatter: () => "Perú",
+          color: "#1f1a16",
+          fontWeight: "bold" as const,
+          distance: 8,
+        },
+        label: {
+          show: true,
+          position: "left" as const,
+          color: "#5f564c",
+          fontSize: 11,
+          formatter: (item: { dataIndex: number }) =>
+            item.dataIndex === 0 ? String(first.year) : "",
+        },
+        data: points.map((row) => ({
+          value: [row[key] as number, row.incidence ?? 0],
+          name: `Perú, ${row.year}`,
+        })),
+      },
+      {
+        type: "effectScatter" as const,
+        name,
+        z: 6,
+        symbolSize: 11,
+        rippleEffect: { scale: 3, brushType: "stroke" as const },
+        showEffectOn: "render" as const,
+        animationDelay: 2400,
+        itemStyle: {
+          color: "#b24a2a",
+          borderColor: "#fffdf8",
+          borderWidth: 1.5,
+        },
+        data: [
+          {
+            value: [last[key] as number, last.incidence ?? 0],
+            name: `Perú, ${last.year}`,
+          },
+        ],
+      },
+    ];
+  }
   const options: EChartsOption[] = [
     {
       grid: { top: 52, left: 120, right: 44, bottom: 40 },

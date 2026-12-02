@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Guide, Heading, Status } from "@/components/common";
 import { Comparison } from "@/components/comparison";
+import { DataLimits } from "@/components/robustness";
 
 export const metadata = { title: "Comparación de modelos" };
 export default function Page() {
@@ -28,6 +29,7 @@ export default function Page() {
           incidencia. RMSE da más peso a los errores grandes.
         </p>
       </Guide>
+      <DataLimits />
       <Suspense fallback={<Status pending />}>
         <Comparison />
       </Suspense>

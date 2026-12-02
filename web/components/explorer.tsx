@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSharedCountry } from "@/lib/shared-country";
 import { useReducedMotion } from "motion/react";
 import {
   parseAsInteger,
@@ -416,6 +417,12 @@ export function Explorer() {
     setPlaying(false);
     void setUrl({ pais: code });
   };
+  useSharedCountry({
+    current: pais,
+    apply: (code) => void setUrl({ pais: code }),
+    ready: countryNames.length > 0,
+    known: (code) => countryNames.some(([id]) => id === code),
+  });
   if (!dataset.data)
     return (
       <LoadState

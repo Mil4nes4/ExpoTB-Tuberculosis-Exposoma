@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   parseAsInteger,
@@ -9,6 +10,8 @@ import {
   useQueryStates,
 } from "nuqs";
 import { api, datasetQuery } from "@/lib/api";
+import { countries, years } from "@/lib/history";
+import { useSharedCountry } from "@/lib/shared-country";
 import { bars } from "@/lib/charts";
 import {
   decodeValues,
@@ -16,6 +19,7 @@ import {
   features,
   number,
   percentage,
+  preload,
   useScenario,
   type Feature,
   type Values,
@@ -26,10 +30,16 @@ import { DataTable } from "./data-table";
 import { DimensionBadge, dimensionTone } from "./dimension-icon";
 import { EmptyState, LoadState } from "./state";
 import { ShapLegend } from "./viz";
-import { TabGroup } from "./ui/controls";
+import { Interactions } from "./robustness";
+import { Select, TabGroup } from "./ui/controls";
+import { MaterialIcon } from "./material-icon";
 
-const tabs = { global: "Importancia global", escenario: "Escenario actual" };
-const tabIds = ["global", "escenario"] as const;
+const tabs = {
+  global: "Importancia global",
+  pais: "Un país",
+  escenario: "Escenario actual",
+};
+const tabIds = ["global", "pais", "escenario"] as const;
 const parsers = {
   pestana: parseAsStringLiteral(tabIds).withDefault("global"),
   escenario: parseAsString,
@@ -81,12 +91,27 @@ export function Explain() {
     >
       {pestana === "global" ? (
         <Global />
+      ) : pestana === "pais" ? (
+        <CountryView
+          pais={pais}
+          anio={anio}
+          select={(next) => void setUrl(next)}
+        />
       ) : values ? (
         <Local values={values} label={label} />
       ) : (
         <EmptyState title="Aún no hay un escenario para explicar">
           Primero define un escenario en la página{" "}
-          <Link href="/prediccion">Predicción y escenarios</Link>.
+          <Link href="/prediccion">Predicción y escenarios</Link>, o mira la
+          explicación de un país real en la pestaña{" "}
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => void setUrl({ pestana: "pais" })}
+          >
+            Un país
+          </button>
+          .
         </EmptyState>
       )}
     </TabGroup>
@@ -180,6 +205,7 @@ function Global() {
           />
         </section>
       </div>
+      <Interactions />
       <Note warn>
         <strong>Asociación, no causalidad.</strong> El desarrollo económico, el
         acceso a combustibles limpios y la urbanización se mueven juntos, así
@@ -202,7 +228,15 @@ function Global() {
   );
 }
 
-function Local({ values, label }: { values: Values; label: string }) {
+function Local({
+  values,
+  label,
+  real,
+}: {
+  values: Values;
+  label: string;
+  real?: number | null;
+}) {
   const shap = useQuery({
     queryKey: ["shap", values],
     queryFn: () => api.explain(values),
@@ -251,7 +285,15 @@ function Local({ values, label }: { values: Values; label: string }) {
             XGBoost parte de un valor promedio de{" "}
             <strong>{number(Math.expm1(shap.data.base_value_log), 0)}</strong>{" "}
             casos por 100 000 hab. y, con estos indicadores, llega a{" "}
-            <strong>{number(prediction.data.xgboost, 0)}</strong>.{" "}
+            <strong>{number(prediction.data.xgboost, 0)}</strong>
+            {real != null && (
+              <>
+                {" "}
+                (la incidencia registrada fue de{" "}
+                <strong>{number(real, 0)}</strong>)
+              </>
+            )}
+            .{" "}
           </>
         )}
         {up && (
@@ -365,6 +407,209 @@ function Local({ values, label }: { values: Values; label: string }) {
           lugar de sumarle casos. Es una asociación, no un efecto causal.
         </p>
       </section>
+    </>
+  );
+}
+
+// Explicación centrada en un país real: sus indicadores de un año, qué los
+// empuja hacia arriba o hacia abajo y qué cambió desde su primer año con datos.
+function CountryView({
+  pais,
+  anio,
+  select,
+}: {
+  pais: string | null;
+  anio: number | null;
+  select: (next: { pais?: string | null; anio?: number | null }) => void;
+}) {
+  const dataset = useQuery(datasetQuery);
+  const registry = useMemo(() => countries(dataset.data ?? []), [dataset.data]);
+  useSharedCountry({
+    current: pais,
+    apply: (code) => select({ pais: code, anio: null }),
+    ready: registry.length > 0,
+    known: (code) => registry.some(([id]) => id === code),
+  });
+  const code =
+    pais && registry.some(([id]) => id === pais)
+      ? pais
+      : registry.some(([id]) => id === "PER")
+        ? "PER"
+        : (registry[0]?.[0] ?? "");
+  const rows = useMemo(
+    () =>
+      (dataset.data ?? [])
+        .filter((row) => row.iso3 === code)
+        .sort((a, b) => a.year - b.year),
+    [dataset.data, code],
+  );
+  const available = years(rows);
+  const year =
+    anio != null && available.includes(anio) ? anio : available.at(-1);
+  const row = rows.find((item) => item.year === year);
+  const first = rows[0];
+  const values = useMemo(() => (row ? preload(row) : undefined), [row]);
+  const firstValues = useMemo(
+    () => (first ? preload(first) : undefined),
+    [first],
+  );
+  const compare = !!firstValues && !!row && first?.year !== row.year;
+  const before = useQuery({
+    queryKey: ["shap", firstValues],
+    queryFn: () => api.explain(firstValues!),
+    enabled: compare,
+  });
+  const now = useQuery({
+    queryKey: ["shap", values],
+    queryFn: () => api.explain(values!),
+    enabled: !!values,
+  });
+  if (!dataset.data)
+    return (
+      <LoadState
+        label="Cargando países"
+        pending={dataset.isPending}
+        error={dataset.error}
+        retry={() => void dataset.refetch()}
+      />
+    );
+  const changes =
+    compare && before.data && now.data
+      ? dimensions.map(({ name, color }) => ({
+          name,
+          color,
+          from: before.data.dimensions[name] ?? 0,
+          to: now.data.dimensions[name] ?? 0,
+        }))
+      : [];
+  const span = Math.max(
+    0.05,
+    ...changes.flatMap((item) => [Math.abs(item.from), Math.abs(item.to)]),
+  );
+  const at = (value: number) => 50 + (value / span) * 46;
+  const biggest = [...changes].sort(
+    (a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from),
+  )[0];
+  const signed = (value: number) =>
+    (value >= 0 ? "+" : "") + number(value, 2, 2);
+  return (
+    <>
+      <section className="panel preload-panel">
+        <h2>Elegir un país</h2>
+        <div className="preload-fields">
+          <Select
+            label="País"
+            value={code}
+            options={registry}
+            change={(value) => select({ pais: value, anio: null })}
+          />
+          {row && (
+            <Select
+              label="Año"
+              value={String(row.year)}
+              options={available.map((item) => [String(item), String(item)])}
+              change={(value) => select({ pais: code, anio: Number(value) })}
+            />
+          )}
+        </div>
+        <p className="muted">
+          Se usan los indicadores registrados para ese país y año (si falta
+          alguno, toma un valor de ejemplo). El país elegido se recuerda al
+          pasar al Explorador o a Predicción.
+        </p>
+      </section>
+      {values && row ? (
+        <>
+          <Local
+            values={values}
+            label={`${row.country} (${row.year})`}
+            real={row.incidence}
+          />
+          {changes.length > 0 && first && (
+            <section className="panel-section">
+              <h2>
+                Qué cambió entre {first.year} y {row.year}
+              </h2>
+              <p>
+                Contribución de cada dimensión a la estimación de {row.country}{" "}
+                en su primer año con datos y en {row.year}.
+                {biggest && (
+                  <>
+                    {" "}
+                    La que más se movió es <strong>{biggest.name}</strong>:
+                    {biggest.to < biggest.from
+                      ? " ahora empuja la estimación menos hacia arriba (o más hacia abajo)."
+                      : " ahora empuja la estimación más hacia arriba (o menos hacia abajo)."}
+                  </>
+                )}
+              </p>
+              <ul className="shift-list">
+                {changes.map((item) => (
+                  <li key={item.name}>
+                    <span className="shift-name">
+                      <DimensionBadge name={item.name} size={16} />
+                      {item.name}
+                    </span>
+                    <span
+                      className="shift-track"
+                      role="img"
+                      aria-label={`${item.name}: de ${signed(item.from)} en ${first.year} a ${signed(item.to)} en ${row.year}`}
+                    >
+                      <i className="shift-zero" />
+                      <i
+                        className="shift-line"
+                        style={{
+                          left: `${Math.min(at(item.from), at(item.to))}%`,
+                          width: `${Math.abs(at(item.to) - at(item.from))}%`,
+                          background: item.color,
+                        }}
+                      />
+                      <b
+                        className="shift-dot from"
+                        style={{ left: `${at(item.from)}%` }}
+                      />
+                      <b
+                        className="shift-dot to"
+                        style={{
+                          left: `${at(item.to)}%`,
+                          background: item.color,
+                        }}
+                      />
+                    </span>
+                    <span className="shift-values">
+                      {signed(item.from)} → {signed(item.to)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted">
+                Punto claro: {first.year}; punto de color: {row.year}. A la
+                derecha de la línea central la dimensión sube la estimación y a
+                la izquierda la baja (SHAP en escala log).
+              </p>
+            </section>
+          )}
+          <LoadState
+            pending={compare && before.isPending}
+            error={before.error}
+            retry={() => void before.refetch()}
+          />
+          <Link
+            className="page-link"
+            href={{
+              pathname: "/prediccion",
+              query: { pais: code, anio: row.year },
+            }}
+          >
+            <MaterialIcon name="tune" />
+            Ajustar los indicadores de {row.country} en Predicción y escenarios
+          </Link>
+        </>
+      ) : (
+        <EmptyState title="Sin datos para ese país">
+          Elige otro país o año.
+        </EmptyState>
+      )}
     </>
   );
 }

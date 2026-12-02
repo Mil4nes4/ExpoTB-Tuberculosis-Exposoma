@@ -9,6 +9,7 @@ import { number } from "@/lib/scenario";
 import { Chart } from "./chart";
 import { Guide, Note } from "./common";
 import { DataTable } from "./data-table";
+import { BiasOrigin, RepeatedValidation } from "./robustness";
 import { MaterialIcon } from "./material-icon";
 import { LoadState } from "./state";
 import { Dumbbell } from "./viz";
@@ -309,7 +310,17 @@ export function Comparison() {
             />
           </>
         )}
-        {tab === "errores" && <Diagnostics metrics={data} tables={tables} />}
+        {tab === "por_pais" && (
+          <RepeatedValidation
+            single={data.modelos.ensamble?.por_pais.prueba.r2}
+          />
+        )}
+        {tab === "errores" && (
+          <>
+            <Diagnostics metrics={data} tables={tables} />
+            <BiasOrigin />
+          </>
+        )}
       </TabGroup>
     </>
   );

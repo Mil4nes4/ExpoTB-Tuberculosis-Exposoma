@@ -75,6 +75,9 @@ test("precarga, modifica, compara, descarga y explica un escenario", async ({
     timeout: 30_000,
   });
   await page.getByRole("button", { name: "Fijar como referencia" }).click();
+  // En móvil los deslizadores de cada dimensión empiezan plegados.
+  const fold = page.getByRole("button", { name: /^Externa/ });
+  if (await fold.isVisible()) await fold.click();
   const slider = page.getByRole("slider", { name: "PM2.5 (µg/m³)" });
   await slider.focus();
   await slider.press("End");

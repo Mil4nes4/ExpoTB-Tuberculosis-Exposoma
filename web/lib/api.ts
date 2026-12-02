@@ -101,6 +101,64 @@ const interval = z
   })
   .refine((value) => value.inferior <= value.superior);
 const shap = z.object({ features: numeric, dimensions: numeric });
+const meanSd = z.object({ media: num, de: num });
+const repeatedScores = z.object({
+  r2: meanSd,
+  r2_log: meanSd,
+  mae: meanSd,
+  rmsle: meanSd,
+  sesgo_alto: meanSd,
+  sesgo_bajo: meanSd,
+});
+// Resultado de `python -m expotb.robustness` (no cambia los modelos servidos).
+export const robustnessSchema = z.object({
+  protocolo: z.looseObject({
+    semillas: num,
+    pliegues: num,
+    n_paises: num,
+    advertencia: z.string(),
+  }),
+  modelos: z.record(z.string(), repeatedScores),
+  pliegues_ensamble: z.object({
+    n: num,
+    r2_min: num,
+    r2_mediana: num,
+    r2_max: num,
+  }),
+  ponderacion: z.object({
+    pesos: z.record(z.string(), num),
+    modelos: z.record(z.string(), repeatedScores),
+  }),
+  intervalo: z.object({
+    nivel: num,
+    global: num,
+    por_ingreso: z.record(z.string(), num),
+    por_incidencia: z.record(z.string(), num),
+  }),
+  sesgo_carga_alta: z.object({
+    r2_particion: num,
+    n_registros_alto: num,
+    sesgo_medio_alto: num,
+    paises: z.array(
+      z.object({
+        iso3: z.string(),
+        pais: z.string(),
+        n: num,
+        observada_media: num,
+        estimada_media: num,
+        parte_del_sesgo: num,
+      }),
+    ),
+  }),
+  interacciones: z.object({
+    modelo: z.string(),
+    n_muestra: num,
+    parte_interacciones: num,
+    efectos_principales: numeric,
+    pares: z.array(z.object({ a: z.string(), b: z.string(), valor: num })),
+  }),
+});
+export type Robustness = z.infer<typeof robustnessSchema>;
 const local = shap.extend({ base_value_log: num });
 
 export class ApiError extends Error {
@@ -164,6 +222,12 @@ export function expoClient(baseUrl = apiUrl) {
     explain: async (body: Indicators) =>
       validated(await client.POST("/explain", { body }), local),
     global: async () => validated(await client.GET("/explain/global"), shap),
+    robustness: async () => {
+      const result = await client.GET("/robustez");
+      return result.response.status === 404
+        ? null
+        : validated(result, robustnessSchema);
+    },
   };
 }
 export const api = expoClient();
@@ -179,6 +243,25 @@ export const datasetQuery = {
     );
   },
   staleTime: 300_000,
+};
+export const robustnessQuery = {
+  queryKey: ["robustness"],
+  // Los nombres de país llegan en inglés; se muestran en español.
+  queryFn: async () => {
+    const [data, names] = await Promise.all([api.robustness(), spanishNames()]);
+    if (!data) return null;
+    return {
+      ...data,
+      sesgo_carga_alta: {
+        ...data.sesgo_carga_alta,
+        paises: data.sesgo_carga_alta.paises.map((row) => ({
+          ...row,
+          pais: names[row.iso3] ?? row.pais,
+        })),
+      },
+    };
+  },
+  staleTime: Infinity,
 };
 export const modelsQuery = { queryKey: ["models"], queryFn: api.models };
 export const modelLabels: Record<string, string> = {

@@ -19,6 +19,8 @@ export function bars(
   markers?: {
     range?: [number, number];
     real?: number | null;
+    /** Texto de la línea de referencia (por omisión, «Valor real»). */
+    realLabel?: string;
     unit?: string;
     groups?: Record<string, string>;
     /** Muestra el valor al final de cada barra, con estos decimales. */
@@ -77,7 +79,7 @@ export function bars(
       symbol: "none",
       lineStyle: { color: "#2b2520", type: "dashed", width: 1.5 },
       label: {
-        formatter: "Valor real",
+        formatter: markers.realLabel ?? "Valor real",
         position: "end",
         color: "#2b2520",
         fontSize: 12,

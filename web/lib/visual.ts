@@ -52,5 +52,6 @@ export const tabIcons: Record<string, string> = {
   temporal: "science",
   errores: "rule",
   global: "public",
+  pais: "flag",
   escenario: "person_search",
 };

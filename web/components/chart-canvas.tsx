@@ -9,6 +9,7 @@ import {
 } from "echarts/core";
 import {
   BarChart,
+  EffectScatterChart,
   GaugeChart,
   HeatmapChart,
   LineChart,
@@ -34,6 +35,7 @@ const NARROW = 560;
 
 registerModules([
   BarChart,
+  EffectScatterChart,
   GaugeChart,
   HeatmapChart,
   LineChart,

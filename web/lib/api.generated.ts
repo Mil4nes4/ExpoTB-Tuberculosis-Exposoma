@@ -152,6 +152,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/robustez": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Robustness
+         * @description Validación por país repetida, cobertura del intervalo por grupo, origen del sesgo en carga alta
+         *     e interacciones SHAP. Se genera con `python -m expotb.robustness`; no cambia los modelos servidos.
+         */
+        get: operations["robustness_robustez_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -438,6 +459,26 @@ export interface operations {
         };
     };
     explain_global_explain_global_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    robustness_robustez_get: {
         parameters: {
             query?: never;
             header?: never;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import type { EChartsOption, GaugeSeriesOption } from "echarts";
@@ -14,6 +14,8 @@ import {
 } from "@/lib/api";
 import { bars } from "@/lib/charts";
 import { countries, years } from "@/lib/history";
+import { useSharedCountry } from "@/lib/shared-country";
+import { useMedia } from "@/lib/use-media";
 import {
   decodeValues,
   dimensions,
@@ -100,6 +102,13 @@ export function Prediction() {
     [dataset.data, pais],
   );
   const availableYears = useMemo(() => years(countryRows), [countryRows]);
+  useSharedCountry({
+    current: pais,
+    apply: (code) => void setUrl({ pais: code, anio: null }),
+    ready: registry.length > 0,
+    known: (code) => registry.some(([id]) => id === code),
+    enabled: !escenario,
+  });
   const selectedYear =
     anio != null && availableYears.includes(anio)
       ? anio
@@ -353,26 +362,26 @@ export function Prediction() {
             </div>
           </div>
           {dimensions.map(({ name, keys, color }) => (
-            <fieldset key={name} className="scenario-dimension">
-              <legend
-                style={{ color: dimensionTone[name] }}
-                data-reference-color={color}
-              >
-                <DimensionBadge name={name} size={16} />
-                {name}
-              </legend>
-              <div className="scenario-dimension-controls">
-                {keys.map((key) => (
-                  <Range
-                    key={key}
-                    id={key}
-                    {...features[key]}
-                    value={activeValues[key]}
-                    change={(value) => edit({ ...activeValues, [key]: value })}
-                  />
-                ))}
-              </div>
-            </fieldset>
+            <DimensionControls
+              key={name}
+              name={name}
+              color={color}
+              total={keys.length}
+              changed={
+                keys.filter((key) => activeValues[key] !== baseValues[key])
+                  .length
+              }
+            >
+              {keys.map((key) => (
+                <Range
+                  key={key}
+                  id={key}
+                  {...features[key]}
+                  value={activeValues[key]}
+                  change={(value) => edit({ ...activeValues, [key]: value })}
+                />
+              ))}
+            </DimensionControls>
           ))}
         </section>
         <section>
@@ -623,5 +632,62 @@ export function Prediction() {
         </section>
       )}
     </>
+  );
+}
+
+// Grupo de deslizadores de una dimensión. En pantallas angostas se pliega para
+// que la estimación quede cerca; el encabezado resume cuántos se ajustaron.
+function DimensionControls({
+  name,
+  color,
+  total,
+  changed,
+  children,
+}: {
+  name: string;
+  color: string;
+  total: number;
+  changed: number;
+  children: ReactNode;
+}) {
+  const narrow = useMedia("(max-width: 700px)");
+  const [open, setOpen] = useState(false);
+  const folded = narrow && !open;
+  const id = "dim-controls-" + name;
+  const summary =
+    `${total} ${total === 1 ? "indicador" : "indicadores"}` +
+    (changed
+      ? ` · ${changed} ${changed === 1 ? "ajustado" : "ajustados"}`
+      : "");
+  return (
+    <fieldset className="scenario-dimension" data-folded={folded}>
+      <legend
+        style={{ color: dimensionTone[name] }}
+        data-reference-color={color}
+      >
+        {narrow ? (
+          <button
+            type="button"
+            className="dimension-toggle"
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <DimensionBadge name={name} size={16} />
+            {name}
+            <small>{summary}</small>
+            <MaterialIcon name={open ? "expand_less" : "expand_more"} />
+          </button>
+        ) : (
+          <>
+            <DimensionBadge name={name} size={16} />
+            {name}
+          </>
+        )}
+      </legend>
+      <div className="scenario-dimension-controls" id={id} hidden={folded}>
+        {children}
+      </div>
+    </fieldset>
   );
 }

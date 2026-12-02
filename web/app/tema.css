@@ -1636,3 +1636,281 @@ main#contenido .about-strip h2 {
   padding: 0.7rem 0.95rem;
   font-size: 0.95rem;
 }
+
+/* Pasos del recorrido del exposoma: cuatro puntos sobre la escena que se
+   pueden pulsar; la línea se rellena hasta el paso activo. */
+.expo-steps {
+  position: absolute;
+  left: 50%;
+  bottom: 0.85rem;
+  transform: translateX(-50%);
+  width: min(92%, 30rem);
+  margin: 0;
+  padding: 0.45rem 0.6rem 0.35rem;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #fffdf8eb;
+  border: 1px solid var(--expo-line);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px #7a3b1d1a;
+  --step: 0;
+}
+.expo-steps::before,
+.expo-steps::after {
+  content: "";
+  position: absolute;
+  top: calc(0.45rem + 0.8rem);
+  left: 12.5%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--expo-line);
+  width: 75%;
+}
+.expo-steps::after {
+  background: var(--c, #b24a2a);
+  width: calc(25% * var(--step));
+  transition:
+    width 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+    background 0.5s;
+}
+.expo-steps li {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+.expo-steps button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: #5f564c;
+  font: inherit;
+}
+.expo-steps button span {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #fffdf8;
+  color: var(--c);
+  border: 2px solid var(--c);
+  transition:
+    transform 0.25s,
+    background 0.3s,
+    color 0.3s;
+}
+.expo-steps button[data-done="true"] span,
+.expo-steps button[aria-current="step"] span {
+  background: var(--c);
+  color: #fffdf8;
+}
+.expo-steps button[aria-current="step"] span {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent);
+}
+.expo-steps button:hover span {
+  transform: scale(1.12);
+}
+.expo-steps button:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.expo-steps small {
+  font-size: 0.72rem;
+  line-height: 1.1;
+  text-align: center;
+}
+.expo-steps button[aria-current="step"] small {
+  color: #2b2520;
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  /* Solo número a la vista; el nombre queda para lectores de pantalla. */
+  .expo-steps .step-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .expo-steps {
+    width: min(80%, 16rem);
+    padding-bottom: 0.45rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .expo-steps::after,
+  .expo-steps button span {
+    transition: none;
+  }
+}
+
+/* Deslizadores plegables en pantallas angostas (Predicción). */
+.dimension-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0.35rem 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.dimension-toggle small {
+  font-weight: 400;
+  color: #5f564c;
+  font-size: 0.82rem;
+}
+.dimension-toggle > .xi {
+  margin-left: auto;
+}
+.scenario-dimension[data-folded="true"] {
+  margin-bottom: 0.2rem;
+  border-bottom: 1px solid var(--expo-line);
+}
+.scenario-dimension > legend:has(.dimension-toggle) {
+  width: 100%;
+  display: block;
+}
+
+/* Explicabilidad: cambio por dimensión entre dos años de un país. */
+.link-button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.shift-list {
+  list-style: none;
+  margin: 0.8rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+.shift-list li {
+  display: grid;
+  grid-template-columns: 9rem 1fr 8.5rem;
+  align-items: center;
+  gap: 0.8rem;
+}
+.shift-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+.shift-track {
+  position: relative;
+  height: 1.4rem;
+}
+.shift-track .shift-zero {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #a79b88;
+}
+.shift-track .shift-line {
+  position: absolute;
+  top: calc(50% - 2px);
+  height: 4px;
+  border-radius: 2px;
+  opacity: 0.55;
+}
+.shift-track .shift-dot {
+  position: absolute;
+  top: 50%;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.shift-track .shift-dot.from {
+  background: #fffdf8;
+  border: 2px solid #a79b88;
+}
+.shift-track .shift-dot.to {
+  border: 2px solid #fffdf8;
+  box-shadow: 0 0 0 1px #2b252033;
+}
+.shift-values {
+  font-variant-numeric: tabular-nums;
+  color: #5f564c;
+  font-size: 0.9rem;
+}
+@media (max-width: 640px) {
+  .shift-list li {
+    grid-template-columns: 1fr auto;
+  }
+  .shift-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Robustez: franja de los pliegues de la validación por país repetida. */
+.robust .fold-strip {
+  position: relative;
+  height: 4.2rem;
+  margin: 1.2rem 0.5rem 0.6rem;
+}
+.fold-strip .fold-range {
+  position: absolute;
+  top: 1.7rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: #2f5f8f33;
+}
+.fold-strip .fold-median,
+.fold-strip .fold-single {
+  position: absolute;
+  top: 1.55rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+.fold-strip .fold-median {
+  background: #2f5f8f;
+}
+.fold-strip .fold-single {
+  background: #b24a2a;
+  border: 2px solid #fffdf8;
+}
+.fold-strip .fold-label {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: #5f564c;
+}
+.fold-strip .fold-label.single {
+  top: 0;
+  color: #a8412a;
+  /* El valor suele quedar en el extremo izquierdo: se alinea desde el punto. */
+  transform: translateX(-0.45rem);
+}
+.fold-strip .fold-label.median {
+  top: 2.8rem;
+  color: #2f5f8f;
+}

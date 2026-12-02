@@ -184,6 +184,29 @@ export function ExposomeSection({ pinned = false }: { pinned?: boolean }) {
               <i style={{ background: current.color }} />
               <span>{current.sub}</span>
             </div>
+            <ol
+              className="expo-steps"
+              aria-label="Pasos del recorrido"
+              style={{ "--step": active } as CSSProperties}
+            >
+              {meta.map((item, index) => (
+                <li key={item.name}>
+                  <button
+                    type="button"
+                    aria-current={active === index ? "step" : undefined}
+                    data-done={index < active}
+                    style={{ "--c": item.color } as CSSProperties}
+                    onClick={() => go(index)}
+                  >
+                    <span aria-hidden>{index + 1}</span>
+                    <small>
+                      <span className="sr-only">Paso {index + 1}: </span>
+                      <span className="step-name">{item.name}</span>
+                    </small>
+                  </button>
+                </li>
+              ))}
+            </ol>
           </div>
           <div className="expo-side">
             <div
