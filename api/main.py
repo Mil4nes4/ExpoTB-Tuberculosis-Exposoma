@@ -148,3 +148,13 @@ def explain_global():
     if data is None:
         raise HTTPException(404, "shap_global.json no existe o está incompleto. Ejecuta: python -m expotb.train")
     return data
+
+
+@app.get("/robustez")
+def robustness():
+    """Validación por país repetida, cobertura del intervalo por grupo, origen del sesgo en carga alta
+    e interacciones SHAP. Se genera con `python -m expotb.robustness`; no cambia los modelos servidos."""
+    data = _read_json(config.ROBUSTNESS_PATH)
+    if data is None:
+        raise HTTPException(404, "robustez.json no existe. Ejecuta: python -m expotb.robustness")
+    return data

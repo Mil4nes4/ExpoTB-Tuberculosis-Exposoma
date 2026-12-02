@@ -99,6 +99,11 @@ python -m expotb.train --reusar-params --reajustar ridge,arbol_decision --n-iter
 # 2b. (Opcional) Comparar el conjunto base de 6 indicadores con el de 10
 python -m expotb.compare
 
+# 2c. (Opcional) Robustez: validación por país repetida (5 x 5), cobertura del intervalo por grupo,
+#     países que concentran la subestimación e interacciones SHAP. Escribe models/robustez.json
+#     (endpoint /robustez) sin modificar los modelos servidos. Unos 3 a 10 minutos.
+python -m expotb.robustness
+
 # 3. Levantar la API (documentación en http://localhost:8000/docs)
 uvicorn api.main:app --reload
 

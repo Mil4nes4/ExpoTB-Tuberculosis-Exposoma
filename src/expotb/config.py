@@ -9,6 +9,7 @@ MODELS_DIR = ROOT / "models"
 DATASET_PATH = DATA_PROCESSED / "expotb.csv"
 METRICS_PATH = MODELS_DIR / "metrics.json"
 SHAP_GLOBAL_PATH = MODELS_DIR / "shap_global.json"
+ROBUSTNESS_PATH = MODELS_DIR / "robustez.json"      # python -m expotb.robustness
 
 RANDOM_STATE = 42
 YEAR_START, YEAR_END = 2000, 2019          # se excluye 2020-2022 por la distorsión de la COVID-19

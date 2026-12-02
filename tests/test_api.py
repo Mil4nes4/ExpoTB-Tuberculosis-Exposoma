@@ -58,3 +58,15 @@ def test_predict_intervalo_contiene_la_estimacion():
         out = resp.json()
         assert 0 <= out["inferior"] <= out["ensamble"] <= out["superior"]
         assert 0 < out["nivel"] < 1
+
+
+def test_robustez_resume_la_validacion_repetida():
+    with TestClient(app) as client:
+        resp = client.get("/robustez")
+        if resp.status_code == 404:
+            pytest.skip("robustez.json no generado: python -m expotb.robustness")
+        out = resp.json()
+        assert set(out["modelos"]) == {"random_forest", "xgboost", "svr", "ensamble"}
+        assert out["pliegues_ensamble"]["n"] == 25
+        assert 0 < out["interacciones"]["parte_interacciones"] < 1
+        assert out["sesgo_carga_alta"]["paises"]
