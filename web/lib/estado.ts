@@ -8,6 +8,8 @@ export type SubExp = "globo" | "serie" | "ranking" | "comparar" | "ficha";
 export type Estado = {
   pausa: boolean;
   reducido: boolean;
+  /** Celular: altura de la hoja inferior con los paneles. */
+  hoja: "min" | "medio" | "max";
   pais: string;
   expo: { dim: string; ind: Clave | null; pais: string };
   pred: { pais: string; yi: number | null; cambios: Partial<Record<Clave, number>>; ref: number | null; modo: "dim" | "ind" };
@@ -21,6 +23,7 @@ export type Estado = {
 export const useEstado = create<Estado>((set) => ({
   pausa: false,
   reducido: false,
+  hoja: "medio",
   pais: "PER",
   expo: { dim: "todas", ind: null, pais: "PER" },
   pred: { pais: "PER", yi: null, cambios: {}, ref: null, modo: "dim" },

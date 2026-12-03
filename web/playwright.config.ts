@@ -6,7 +6,7 @@ export default defineConfig({
   workers: 2,
   retries: 0,
   timeout: 60_000,
-  use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
+  use: { baseURL: process.env.BASE_URL ?? "http://localhost:3000", trace: "retain-on-failure" },
   projects: [
     {
       name: "Chromium",
@@ -16,7 +16,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "corepack pnpm@10.11.0 start",
-    url: "http://localhost:3000",
+    url: process.env.BASE_URL ?? "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },

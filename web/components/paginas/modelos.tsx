@@ -1,10 +1,12 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { Hoja } from "@/components/hoja";
+import { tablaMetricas } from "@/lib/exportar";
 import { baseDe, fBarras, fEspera, fPolvo, r2De, type Prot } from "@/components/motor/formas";
 import { useFormacion } from "@/components/motor/lienzo";
 import type { OpcMover } from "@/components/motor/motor";
 import { obtenerMotor } from "@/components/motor/motor";
-import { Aviso, Contar, ESPERA, Pal, Sub } from "@/components/ui";
+import { Aviso, BotonCsv, Contar, ESPERA, Pal, Sub } from "@/components/ui";
 import { api, useRecurso, type Metricas, type Puntajes, type Robustez } from "@/lib/datos";
 import { useEstado } from "@/lib/estado";
 import { COL_TIPO, fmt, INGRESO, MK, MODELOS, TIPO } from "@/lib/meta";
@@ -48,10 +50,13 @@ export function Modelos() {
 
   const best = mt ? MK.reduce((a, k) => (r2De(mt, k, st.prot) > r2De(mt, a, st.prot) ? k : a), MK[0]!) : null;
   const r2 = st.sub === "r2";
+  // celular: pestañas internas entre el resumen y el detalle (o la robustez)
+  const [pm, setPm] = useState<"res" | "det">("res");
   return (
-    <section className="vista" id="v-modelos">
+    <section className={`vista${r2 ? "" : " fija"}`} id="v-modelos">
       <h1 className="sr">Modelos</h1>
-      <div className="mod-izq">
+      <Hoja fija={!r2} etiqueta="Paneles de modelos" valor={pm} cambiar={setPm} op={[["res", "Resumen"], ["det", r2 ? "Detalle" : "Robustez"]]} />
+      <div className="mod-izq hp" data-om={pm !== "res" || undefined}>
         <div className="eti">Comparación de modelos</div>
         <h2><Pal texto="Aprender un país no es conocer otro" /></h2>
         <Sub etiqueta="Vista" valor={st.sub} cambiar={(v) => parte("mod", { sub: v })} op={[["r2", "R² de los 7 modelos"], ["robustez", "Robustez"]]} />
@@ -76,10 +81,10 @@ export function Modelos() {
       {r2 ? (
         <>
           <div className="mod-centro"><div className="zona-b" id="z-barras" ref={zona} /></div>
-          <aside className="mod-der">{mt ? <Detalle mt={mt} prot={st.prot} sel={st.sel} elegir={elegir} conj={conj} /> : <Aviso error={met.error} texto={ESPERA} />}</aside>
+          <aside className="mod-der hp" data-om={pm !== "det" || undefined}>{mt ? <Detalle mt={mt} prot={st.prot} sel={st.sel} elegir={elegir} conj={conj} /> : <Aviso error={met.error} texto={ESPERA} />}</aside>
         </>
       ) : (
-        <div className="robustez">{rob.datos ? <Robustez R={rob.datos} /> : <div className="caja-c"><Aviso error={rob.error} /></div>}</div>
+        <div className="robustez hp" data-om={pm !== "det" || undefined}>{rob.datos ? <Robustez R={rob.datos} /> : <div className="caja-c"><Aviso error={rob.error} /></div>}</div>
       )}
     </section>
   );
@@ -112,6 +117,7 @@ function Detalle({ mt, prot, sel, elegir, conj }: { mt: Metricas; prot: Prot; se
           </tbody>
         </table>
       )}
+      <div className="acciones-csv"><BotonCsv tabla={() => tablaMetricas(mt, prot, conj)} /><span className="mini">Los 7 modelos · {PROT[prot]}</span></div>
       <p className="nota">MAE en casos por 100 000. El ensamble promedia Random Forest, XGBoost y SVR. Cifras de /metrics{conj === "completo" ? "?conjunto=completo" : ""} en la API.</p>
     </>
   );

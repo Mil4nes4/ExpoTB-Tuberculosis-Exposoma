@@ -60,7 +60,9 @@ export function Pal({ texto }: { texto: string }) {
   const [ver, setVer] = useState(false);
   useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => setVer(true))); return () => cancelAnimationFrame(id); }, []);
   return (
-    <span className={ver ? "visible" : ""} aria-label={texto}>
+    <span className={ver ? "visible" : ""}>
+      {/* el texto completo para lectores de pantalla; las palabras animadas quedan ocultas para ellos */}
+      <span className="sr">{texto}</span>
       {texto.split(" ").map((w, i) => (
         <span key={i} aria-hidden="true">
           <span className="pal"><span style={{ transitionDelay: `${i * 60}ms` }}>{w}</span></span>{" "}

@@ -3,7 +3,8 @@
 /* eslint-disable react/display-name -- m.HIT no es un componente */
 import { clamp, COL_TIPO, DIMCOL, fmt, fmtV, lerp, MK, MODELOS, TIPO, VARS, type Clave } from "@/lib/meta";
 import type { Metricas } from "@/lib/datos";
-import { N, type Destino, type Motor, type Zona } from "./motor";
+import { FN, N, type Destino, type Motor, type Zona } from "./motor";
+const f = (n: number) => Math.round(n * FN);
 
 const NS = "http://www.w3.org/2000/svg";
 let svgTmp: SVGSVGElement | null = null;
@@ -17,11 +18,25 @@ function svg() {
   }
   return svgTmp;
 }
-function muestrearTrazo(d: string, n: number): [number, number][] {
+/** Puntos alrededor de un trazo, no sobre él: posición al azar a lo largo, desvío perpendicular
+ *  (triangular, con `sesgo` hacia un lado) y una distancia mínima entre puntos (disco de Poisson). */
+function nubeTrazo(d: string, n: number, amp: number, rmin: number, az: () => number, sesgo = 0, lado?: (x: number, y: number) => boolean): [number, number][] {
   const el = document.createElementNS(NS, "path"); el.setAttribute("d", d); svg().appendChild(el);
-  const L = el.getTotalLength(), pts: [number, number][] = [];
-  for (let i = 0; i < n; i++) { const q = el.getPointAtLength(((i + 0.5) / n) * L); pts.push([q.x, q.y]); }
-  el.remove(); return pts;
+  const L = el.getTotalLength(), out: [number, number][] = [], celda = rmin, grid = new Map<string, [number, number][]>();
+  const clave = (x: number, y: number) => Math.floor(x / celda) + "," + Math.floor(y / celda);
+  const libre = (x: number, y: number) => { const gx = Math.floor(x / celda), gy = Math.floor(y / celda);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of grid.get(gx + a + "," + (gy + b)) ?? []) if ((q[0] - x) ** 2 + (q[1] - y) ** 2 < rmin * rmin) return false;
+    return true; };
+  for (let intento = 0; out.length < n && intento < n * 12; intento++) {
+    const t = az() * L, a = el.getPointAtLength(t), b = el.getPointAtLength(Math.min(L, t + 0.8)), c = el.getPointAtLength(Math.max(0, t - 0.8));
+    let nx = -(b.y - c.y), ny = b.x - c.x; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    // la normal apunta hacia el lado indicado (p. ej., el interior del lóbulo)
+    if (lado && !lado(a.x + nx * 3, a.y + ny * 3)) { nx = -nx; ny = -ny; }
+    const o = (az() + az() - 1) * amp + sesgo * amp, x = a.x + nx * o, y = a.y + ny * o;
+    if (!libre(x, y)) continue;
+    out.push([x, y]); const k = clave(x, y); if (!grid.has(k)) grid.set(k, []); grid.get(k)!.push([x, y]);
+  }
+  el.remove(); return out;
 }
 const largo = (d: string) => { const el = document.createElementNS(NS, "path"); el.setAttribute("d", d); svg().appendChild(el); const L = el.getTotalLength(); el.remove(); return L; };
 let semF = 17;
@@ -53,22 +68,23 @@ function puntosPulmon(n: number): PuntoP[] {
   rama(bI[0], bI[1], Math.PI * 0.4, 48, 6, 1); rama(bI[0], bI[1], Math.PI * 0.08, 34, 5, 2); rama(bI[0], bI[1], -Math.PI * 0.3, 40, 5, 2);
   const out: PuntoP[] = [];
   const add = (x: number, y: number, tipo: string) => out.push({ x, y, tipo, z: 0 });
-  const nC = Math.round(n * 0.17);
-  muestrearTrazo(LD, nC / 2).forEach(([x, y]) => add(x, y, "borde")); muestrearTrazo(LI, nC / 2).forEach(([x, y]) => add(x, y, "borde"));
-  const nC2 = Math.round(n * 0.05);
-  for (const [x, y] of [...muestrearTrazo(LD, nC2 / 2), ...muestrearTrazo(LI, nC2 / 2)]) { const cx = x < 300 ? 180 : 420, cy = 340, k = 0.965; add(cx + (x - cx) * k, cy + (y - cy) * k, "borde2"); }
-  const nF = Math.round(n * 0.06), Ls = FIS.map(largo), Lt = Ls.reduce((a, b) => a + b, 0);
-  FIS.forEach((d, j) => muestrearTrazo(d, Math.round((nF * Ls[j]!) / Lt)).forEach(([x, y]) => add(x, y, "cisura")));
-  const nT = Math.round(n * 0.08);
+  // contornos como nube de puntos (no como línea): algo menos densos, con desvío hacia dentro del lóbulo
+  const rp = Math.sqrt(4200 / n), nC = Math.round(n * 0.145);
+  for (const C of [LD, LI]) nubeTrazo(C, nC / 2, 3.2, 2.1 * rp, azF, 0.55, dentro).forEach(([x, y]) => add(x, y, "borde"));
+  const nC2 = Math.round(n * 0.045);
+  for (const C of [LD, LI]) nubeTrazo(C, nC2 / 2, 2.4, 2.6 * rp, azF, 0, dentro).forEach(([x, y]) => { const cx = x < 300 ? 180 : 420, cy = 340, k = 0.965; add(cx + (x - cx) * k, cy + (y - cy) * k, "borde2"); });
+  const nF = Math.round(n * 0.05), Ls = FIS.map(largo), Lt = Ls.reduce((a, b) => a + b, 0);
+  FIS.forEach((d, j) => nubeTrazo(d, Math.round((nF * Ls[j]!) / Lt), 2.4, 2.4 * rp, azF).forEach(([x, y]) => add(x, y, "cisura")));
+  const nT = Math.round(n * 0.075);
   const tubo = ["M288 26 L288 230", "M312 26 L312 230", `M288 230 L${bD[0] - 6} ${bD[1] - 10}`, `M300 246 L${bD[0] + 6} ${bD[1] + 6}`, `M312 230 L${bI[0] + 6} ${bI[1] - 12}`, `M300 246 L${bI[0] - 6} ${bI[1] + 6}`];
   for (let y = 40; y < 226; y += 13) tubo.push(`M288 ${y} Q300 ${y + 5} 312 ${y}`);
   const Lsum = tubo.map(largo), Ltot = Lsum.reduce((a, b) => a + b, 0);
-  tubo.forEach((d, j) => muestrearTrazo(d, Math.max(2, Math.round((nT * Lsum[j]!) / Ltot))).forEach(([x, y]) => add(x, y, "traquea")));
+  tubo.forEach((d, j) => nubeTrazo(d, Math.max(2, Math.round((nT * Lsum[j]!) / Ltot)), 1.7, 2 * rp, azF).forEach(([x, y]) => add(x, y, "traquea")));
   const nB = Math.round(n * 0.2), Lb = ramas.map((r) => Math.hypot(r.x2 - r.x, r.y2 - r.y) * (0.6 + r.w / 6)), Lbt = Lb.reduce((a, b) => a + b, 0);
   ramas.forEach((r, j) => {
     const m = Math.max(1, Math.round((nB * Lb[j]!) / Lbt));
     for (let q = 0; q < m; q++) {
-      const t = (q + azF()) / m, off = (azF() - 0.5) * r.w * 0.9, nx = -(r.y2 - r.y), ny = r.x2 - r.x, nl = Math.hypot(nx, ny) || 1;
+      const t = azF(), off = (azF() + azF() - 1) * Math.max(r.w * 0.75, 2.6), nx = -(r.y2 - r.y), ny = r.x2 - r.x, nl = Math.hypot(nx, ny) || 1;
       add(lerp(r.x, r.x2, t) + (nx / nl) * off, lerp(r.y, r.y2, t) + (ny / nl) * off, "bronquio");
     }
   });
@@ -87,7 +103,7 @@ function puntosPulmon(n: number): PuntoP[] {
   for (const o of out) {
     if (o.tipo === "traquea") { const dx = clamp(o.x - 300, -12, 12), h = Math.sqrt(Math.max(0, 144 - dx * dx)); o.z = (azF() < 0.5 ? 1 : -1) * h + 10; continue; }
     const d = o.tipo === "borde" ? 0 : distBorde(o.x, o.y), T = ZMAX * Math.sqrt(Math.min(1, d / 70)) * (o.y > 470 ? 0.8 : 1);
-    if (o.tipo === "borde") o.z = (azF() - 0.5) * 6;
+    if (o.tipo === "borde") o.z = (azF() - 0.5) * 14;
     else if (o.tipo === "borde2") o.z = (azF() < 0.5 ? 1 : -1) * Math.max(8, T * 0.9);
     else if (o.tipo === "cisura") o.z = T * 0.92;
     else if (o.tipo === "bronquio") o.z = 10 + (azF() - 0.5) * T * 0.35;
@@ -182,12 +198,12 @@ export type DimInfo = { id: string; keys: Clave[]; color: string };
 type Circulo = { d: DimInfo; w: number; ox: number; oy: number; rad: number };
 export function fExpoCuatro(m: Motor, z: Zona, dims: DimInfo[], shapDim: Record<string, number>, elegir: (d: string) => void): Destino[] {
   const totD = dims.reduce((a, d) => a + (shapDim[d.id] ?? 0), 0), n = dims.length, filas = n > 4 ? [3, 2] : [2, 2];
-  const Rmax = Math.min(z.w / (filas[0]! * 2.25), z.h / 4.6);
+  const Rmax = Math.min(z.w / (filas[0]! * 2.25), z.h / (z.w < 520 ? 5.6 : 4.3));
   let j = 0; const pos: Circulo[] = [];
   filas.forEach((nf, f) => { for (let q = 0; q < nf && j < n; q++, j++) { const d = dims[j]!, w = (shapDim[d.id] ?? 0) / totD;
-    pos.push({ d, w, ox: z.x + (z.w * (q + 0.5)) / nf, oy: z.y + (z.h * (f + 0.52)) / filas.length, rad: Math.max(64, Math.sqrt(w / 0.45) * Rmax) }); } });
+    pos.push({ d, w, ox: z.x + (z.w * (q + 0.5)) / nf, oy: z.y + (z.h * (f + 0.52)) / filas.length, rad: Math.max(z.w < 520 ? 36 : 74, Math.sqrt(w / 0.45) * Rmax) }); } });
   const R = m.rep(), tot = pos.reduce((a, o) => a + o.w, 0);
-  pos.forEach((o) => { const nr = Math.round((N * 0.62 * o.w) / tot) + 120; anillo(R, o, nr, o.d.color, 0.66, o.rad); ponerIcono(R, ICONO_DIM[o.d.id] ?? "persona", o.ox, o.oy, o.rad * 1.12, 300, "#ece7dc"); });
+  pos.forEach((o) => { const nr = Math.round((N * 0.62 * o.w) / tot) + f(120); anillo(R, o, nr, o.d.color, 0.66, o.rad); ponerIcono(R, ICONO_DIM[o.d.id] ?? "persona", o.ox, o.oy, o.rad * 1.12, f(300), "#ece7dc"); });
   m.capa = () => pos.forEach((o) => {
     m.tx(o.d.id, o.ox, o.oy - o.rad - 22, { al: "center", t: 19, f: "sans", c: "#eae6dd" });
     m.tx(fmt(o.w * 100) + " % de la importancia" + (o.d.id === "Contexto sanitario" ? " · no es exposoma" : ""), o.ox, o.oy + o.rad + 18, { al: "center", c: o.d.color });
@@ -200,12 +216,12 @@ export function geoDim(z: Zona, d: DimInfo, shapF: Record<string, number>): SubC
   const ks = d.keys, totD = ks.reduce((a, k) => a + (shapF[k] ?? 0), 0), n = ks.length, filas = n > 3 ? [Math.ceil(n / 2), Math.floor(n / 2)] : [n];
   const maxR = Math.min(z.w / (filas[0]! * 2.4), z.h / (filas.length * 2.9));
   const subs: SubCirculo[] = []; let j = 0;
-  filas.forEach((nf, f) => { for (let q = 0; q < nf; q++, j++) { const k = ks[j]!, w = (shapF[k] ?? 0) / totD; subs.push({ k, w, ox: z.x + (z.w * (q + 0.5)) / nf, oy: z.y + ((z.h - 40) * (f + 0.55)) / filas.length, rad: Math.max(46, Math.sqrt(w * n) * maxR * 0.78) }); } });
+  filas.forEach((nf, f) => { for (let q = 0; q < nf; q++, j++) { const k = ks[j]!, w = (shapF[k] ?? 0) / totD; subs.push({ k, w, ox: z.x + (z.w * (q + 0.5)) / nf, oy: z.y + ((z.h - 40) * (f + 0.55)) / filas.length, rad: Math.max(z.w < 520 ? 30 : 46, Math.sqrt(w * n) * maxR * 0.78) }); } });
   return subs;
 }
 export function fExpoDim(m: Motor, z: Zona, d: DimInfo, shapF: Record<string, number>, totF: number, med2019: Partial<Record<Clave, number | null>>, elegir: (k: Clave) => void): Destino[] {
   const subs = geoDim(z, d, shapF), R = m.rep();
-  subs.forEach((s) => { anillo(R, s, Math.round(N * 0.42 * s.w) + 90, d.color, 0.64, s.rad); ponerIcono(R, ICONO_VAR[s.k], s.ox, s.oy, s.rad * 1.1, 260, "#ece7dc"); });
+  subs.forEach((s) => { anillo(R, s, Math.round(N * 0.42 * s.w) + f(90), d.color, 0.64, s.rad); ponerIcono(R, ICONO_VAR[s.k], s.ox, s.oy, s.rad * 1.1, f(260), "#ece7dc"); });
   m.capa = () => subs.forEach((s) => {
     m.tx(VARS[s.k].label, s.ox, s.oy - s.rad - 30, { al: "center", t: 16, f: "sans", c: "#eae6dd" });
     m.tx(fmt(((shapF[s.k] ?? 0) / totF) * 100, 1) + " % de la importancia total", s.ox, s.oy - s.rad - 12, { al: "center", c: d.color });
@@ -234,22 +250,23 @@ export function fExpoLinea(m: Motor, z: Zona, o: { k: Clave; nombre: string; ser
   const lo = rango[0]; let hi = rango[1];
   if (VARS[k].u === "%" && mx <= 100) hi = Math.min(hi, 100);
   if (hi <= lo) hi = lo + 1;
-  const L = { x0: z.x + 64, x1: z.x + z.w - 120, y0: z.y + 36, y1: z.y + z.h - 46 };
+  const estrecho = z.w < 520;
+  const L = { x0: z.x + (estrecho ? 46 : 64), x1: z.x + z.w - (estrecho ? 62 : 120), y0: z.y + 36, y1: z.y + z.h - 46 };
   const X_ = (yi: number) => L.x0 + (yi / YI) * (L.x1 - L.x0), Y_ = (v: number) => L.y1 - ((v - lo) / (hi - lo)) * (L.y1 - L.y0);
   const R = m.rep(), pS = ptsSerie(serie, X_, Y_), pM = ptsSerie(med, X_, Y_);
-  const aS = alLargo(pS, 1300), aM = alLargo(pM, 800);
+  const aS = alLargo(pS, f(1300)), aM = alLargo(pM, f(800));
   R.tomar(aS.length, (j, _i, p) => ({ x: aS[j]![0] + (p.rnd - 0.5) * 1.6, y: aS[j]![1] + (p.rnd2 - 0.5) * 1.6, c: o.color, r: 1.6, a: 0.98 }));
   R.tomar(aM.length, (j, _i, p) => ({ x: aM[j]![0] + (p.rnd - 0.5) * 1.2, y: aM[j]![1] + (p.rnd2 - 0.5) * 1.2, c: "#b9c0c4", r: 1.25, a: 0.75 }));
-  pS.forEach(([x, y]) => R.tomar(14, (_j, _i, p) => { const a = p.rnd * 6.283, rr = Math.sqrt(p.rnd2) * 4.2; return { x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr, c: "#f3ede2", r: 1.4, a: 1 }; }));
-  if (pS.length > 1) R.tomar(700, (_j, _i, p) => { const u = p.rnd * (pS.length - 1), a = Math.floor(u), b = Math.min(a + 1, pS.length - 1), t = u - a; const x = lerp(pS[a]![0], pS[b]![0], t), yt = lerp(pS[a]![1], pS[b]![1], t); return { x, y: lerp(yt, L.y1, Math.pow(p.rnd2, 0.7)), c: o.color, r: 1, a: 0.22 }; });
+  pS.forEach(([x, y]) => R.tomar(f(14), (_j, _i, p) => { const a = p.rnd * 6.283, rr = Math.sqrt(p.rnd2) * 4.2; return { x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr, c: "#f3ede2", r: 1.4, a: 1 }; }));
+  if (pS.length > 1) R.tomar(f(700), (_j, _i, p) => { const u = p.rnd * (pS.length - 1), a = Math.floor(u), b = Math.min(a + 1, pS.length - 1), t = u - a; const x = lerp(pS[a]![0], pS[b]![0], t), yt = lerp(pS[a]![1], pS[b]![1], t); return { x, y: lerp(yt, L.y1, Math.pow(p.rnd2, 0.7)), c: o.color, r: 1, a: 0.22 }; });
   m.capa = () => {
     for (let q = 0; q <= 4; q++) { const v = lo + ((hi - lo) * q) / 4, y = Y_(v); m.linea(L.x0, y, L.x1, y, "rgba(234,230,221,.07)"); m.tx(fmtV(k, v), L.x0 - 10, y, { al: "right", c: "rgba(234,230,221,.55)" }); }
     [0, 5, 10, 15, YI].forEach((yi) => m.tx(String(anios[yi]), X_(yi), L.y1 + 18, { al: "center", c: "rgba(234,230,221,.6)" }));
     const ul = pS[pS.length - 1], um = pM[pM.length - 1];
-    if (ul) m.tx(o.nombre, ul[0] + 12, ul[1] + (um && Math.abs(um[1] - ul[1]) < 16 ? (ul[1] < um[1] ? -8 : 8) : 0), { c: o.color, t: 12, f: "sans", peso: 500 });
-    if (um) m.tx("mediana mundial", um[0] + 12, um[1] + (ul && Math.abs(um[1] - ul[1]) < 16 ? (um[1] <= ul[1] ? -8 : 8) : 0), { c: "#b9c0c4" });
+    if (ul && !estrecho) m.tx(o.nombre, ul[0] + 12, ul[1] + (um && Math.abs(um[1] - ul[1]) < 16 ? (ul[1] < um[1] ? -8 : 8) : 0), { c: o.color, t: 12, f: "sans", peso: 500 });
+    if (um) m.tx(estrecho ? "mediana" : "mediana mundial", um[0] + 12, um[1] + (ul && Math.abs(um[1] - ul[1]) < 16 ? (um[1] <= ul[1] ? -8 : 8) : 0), { c: "#b9c0c4" });
     if (!pS.length) m.tx("Sin datos de este indicador para " + o.nombre, (L.x0 + L.x1) / 2, (L.y0 + L.y1) / 2, { al: "center", c: "rgba(234,230,221,.6)" });
-    m.tx(VARS[k].largo + " · " + o.nombre + " frente a la mediana mundial", L.x0, L.y0 - 18, { c: "#eae6dd", t: 12 });
+    m.tx(estrecho ? VARS[k].label + " · " + o.nombre : VARS[k].largo + " · " + o.nombre + " frente a la mediana mundial", L.x0, L.y0 - 18, { c: "#eae6dd", t: 12 });
     if (m.mx >= L.x0 && m.mx <= L.x1 && m.my >= L.y0 && m.my <= L.y1) { const yi = Math.round(((m.mx - L.x0) / (L.x1 - L.x0)) * YI); m.linea(X_(yi), L.y0, X_(yi), L.y1, "rgba(234,230,221,.35)", [3, 3]); }
   };
   m.cruz = (x, y) => x >= L.x0 && x <= L.x1 && y >= L.y0 - 10 && y <= L.y1 + 10;
@@ -268,16 +285,17 @@ export const r2De = (mt: Metricas, k: string, p: Prot) => {
   return p === "aleatorio" ? m.prueba.r2 : p === "por_pais" ? m.por_pais.prueba.r2 : m.temporal.r2;
 };
 export const baseDe = (mt: Metricas, p: Prot) => mt.linea_base?.mediana_global?.[p]?.r2 ?? null;
-export function geoBarras(z: Zona, mt: Metricas) {
+export function geoBarras(z: Zona, mt: Metricas, prot?: Prot) {
   const vs: number[] = [];
-  for (const k of MK) for (const p of ["aleatorio", "por_pais", "temporal"] as Prot[]) { vs.push(r2De(mt, k, p)); const b = baseDe(mt, p); if (b != null) vs.push(b); }
+  // la escala baja solo hasta lo que necesita la forma de separar elegida: las columnas llegan cerca de los nombres
+  for (const k of MK) for (const p of (prot ? [prot] : ["aleatorio", "por_pais", "temporal"]) as Prot[]) { vs.push(r2De(mt, k, p)); const b = baseDe(mt, p); if (b != null) vs.push(b); }
   const lo = Math.min(-0.1, Math.floor((Math.min(...vs) - 0.06) * 20) / 20), hi = 1.0;
   const Y = (v: number) => z.y + z.h - 30 - ((v - lo) / (hi - lo)) * (z.h - 60);
   const cw = z.w / MK.length;
   return { lo, hi, Y, cw, X: (j: number) => z.x + cw * (j + 0.5), bw: Math.min(64, cw * 0.56) };
 }
 export function fBarras(m: Motor, z: Zona, mt: Metricas, prot: Prot, sel: string, elegir: (k: string) => void): Destino[] {
-  const g = geoBarras(z, mt), R = m.rep(), base = baseDe(mt, prot), zero = g.Y(0);
+  const g = geoBarras(z, mt, prot), R = m.rep(), base = baseDe(mt, prot), zero = g.Y(0);
   const area = MK.reduce((a, k) => a + Math.abs(zero - g.Y(r2De(mt, k, prot))) * g.bw, 0), dens = Math.min(0.11, (N * 0.82) / area);
   MK.forEach((k, j) => { const v = r2De(mt, k, prot), top = g.Y(v), x = g.X(j), col = COL_TIPO[TIPO[k]!]!, s = k === sel;
     const alto = Math.abs(zero - top), n = Math.max(30, Math.round(alto * g.bw * dens));
@@ -290,8 +308,14 @@ export function fBarras(m: Motor, z: Zona, mt: Metricas, prot: Prot, sel: string
     MK.forEach((k, j) => {
       const v = r2De(mt, k, prot), x = g.X(j);
       m.tx(fmt(v, 2), x, g.Y(Math.max(0, v)) - 12, { al: "center", t: 12, c: k === sel ? "#ffffff" : "#eae6dd" });
-      m.tx(MODELOS[k]!, x, z.y + z.h + 22, { al: "center", t: 11.5, f: "sans", c: k === sel ? "#ffffff" : "#c5c7c2", peso: k === sel ? 600 : 400 });
-      m.tx(TIPO[k]!, x, z.y + z.h + 37, { al: "center", t: 9.5, c: "rgba(141,150,156,.9)" });
+      const cn = { al: "center" as const, f: "sans" as const, c: k === sel ? "#ffffff" : "#c5c7c2", peso: k === sel ? 600 : 400 };
+      if (g.cw < 104) {
+        const ps = MODELOS[k]!.replace("Árbol de decisión", "Árbol decisión").replace("Gradient Boosting", "Gradient Boost.").split(" ");
+        ps.forEach((w, q) => m.tx(w, x, z.y + z.h + 18 + q * 13, { ...cn, t: 11 }));
+      } else {
+        m.tx(MODELOS[k]!, x, z.y + z.h + 22, { ...cn, t: 11.5 });
+        m.tx(TIPO[k]!, x, z.y + z.h + 37, { al: "center", t: 9.5, c: "rgba(141,150,156,.9)" });
+      }
     });
   };
   m.cruz = (x, y) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
@@ -307,12 +331,13 @@ export function fBarras(m: Motor, z: Zona, mt: Metricas, prot: Prot, sel: string
 // ---------------- explicabilidad: barras SHAP de partículas ----------------
 export type FilaShap = { id: string; et: string; v: number; col: string; dim?: string };
 export function fShap(m: Motor, z: Zona, filas: FilaShap[]): Destino[] {
-  const R = m.rep(), n = filas.length, nameW = 170, rowH = Math.min(46, (z.h - 30) / n), maxV = Math.max(...filas.map((f) => f.v)), maxL = z.w - nameW - 90;
+  const R = m.rep(), n = filas.length, nameW = z.w < 520 ? Math.round(z.w * 0.36) : 170, rowH = Math.min(46, (z.h - 30) / n), maxV = Math.max(...filas.map((f) => f.v)), maxL = z.w - nameW - (z.w < 520 ? 44 : 90);
   const y = (j: number) => z.y + 18 + j * rowH + rowH / 2, bh = Math.min(16, rowH * 0.56), total = filas.reduce((a, f) => a + f.v, 0);
   const area = filas.reduce((a, f) => a + (f.v / maxV) * maxL * bh, 0), dens = Math.min(0.2, (N * 0.8) / area);
   filas.forEach((f, j) => { const Lb = (f.v / maxV) * maxL, nn = Math.max(12, Math.round(Lb * bh * dens));
     R.tomar(nn, (_q, _i, p) => ({ x: z.x + nameW + p.rnd * Lb, y: y(j) - bh / 2 + p.rnd2 * bh, c: f.col, r: 1.5, a: 0.92, hub: { x: z.x + nameW, y: y(j), r: 6 } })); });
-  m.capa = () => filas.forEach((f, j) => { m.tx(f.et, z.x + nameW - 12, y(j), { al: "right", c: "#eae6dd", t: 12.5, f: "sans" }); m.tx(fmt(f.v, 3) + " · " + fmt((f.v / total) * 100) + " %", z.x + nameW + (f.v / maxV) * maxL + 10, y(j), { c: "rgba(234,230,221,.7)" }); });
+  const angosto = z.w < 520;
+  m.capa = () => filas.forEach((f, j) => { m.tx(f.et, z.x + nameW - (angosto ? 8 : 12), y(j), { al: "right", c: "#eae6dd", t: angosto ? 11.5 : 12.5, f: "sans" }); m.tx(angosto ? fmt((f.v / total) * 100) + " %" : fmt(f.v, 3) + " · " + fmt((f.v / total) * 100) + " %", z.x + nameW + (f.v / maxV) * maxL + (angosto ? 6 : 10), y(j), { c: "rgba(234,230,221,.7)" }); });
   m.cruz = (x, yy) => x >= z.x + nameW && x <= z.x + z.w && yy >= z.y && yy <= z.y + z.h;
   m.HIT = (x, yy) => { const j = Math.floor((yy - z.y - 18) / rowH); if (j < 0 || j >= n || x < z.x) return null; const f = filas[j]!;
     return { html: `<b>${esc(f.et)}</b>${f.dim ? " · " + f.dim : ""}<br>SHAP medio |valor| ${fmt(f.v, 3)} (${fmt((f.v / total) * 100, 1)} % del total)` }; };
@@ -330,4 +355,27 @@ export function fOrbe(m: Motor, z: Zona, habla: boolean, dst: { x: number; y: nu
   m.resp = { x: cx, y: cy, k: habla ? 0.09 : 0.05 };
   m.capa = () => m.tx(habla ? "respondiendo…" : "en espera", cx, cy + Rr + 22, { al: "center", c: "rgba(234,230,221,.5)" });
   return R.fin();
+}
+
+// ---------------- predicción: el rango probable como nube de partículas ----------------
+export type RangoPart = { el: Element | null; ancho: number; alto: number; ens: number; inf: number; sup: number; real: number | null; tapar?: Element | null };
+/** Nube en escala logarítmica: densa junto a la estimación y más rala hacia los extremos del rango; columnas para la estimación y el valor real. */
+export function fPrediccion(m: Motor, o: RangoPart | null): Destino[] {
+  const R = m.rep();
+  if (o && o.el) {
+    const rc = o.el.getBoundingClientRect(), k = Math.min(rc.width / o.ancho, rc.height / o.alto), ox = rc.left + (rc.width - o.ancho * k) / 2, oy = rc.top + (rc.height - o.alto * k) / 2;
+    const X = (v: number) => ox + (10 + (Math.log10(clamp(v, 1, 1500)) / Math.log10(1500)) * (o.ancho - 24)) * k, Y = (y: number) => oy + y * k;
+    const lc = Math.log10(Math.max(1, o.ens)), li = Math.log10(Math.max(1, o.inf)), ls = Math.log10(Math.max(1, o.sup));
+    R.tomar(f(1100), (_q, _i, p) => {
+      const z = (p.rnd + p.rnd2 + p.rnd3 - 1.5) * 2.2, l = lc + (z < 0 ? (lc - li) : (ls - lc)) * (z / 2.2) * 1.15;
+      const yy = 61 + (p.rnd2 - 0.5) * 32 * (0.55 + 0.45 * (1 - Math.min(1, Math.abs(z) / 3))), dentro = l >= li && l <= ls;
+      return { x: X(10 ** l), y: Y(yy), c: dentro ? (Math.abs(z) < 0.5 ? "#f3c79a" : "#e08a4a") : "#8a6a52", r: 1.35, a: dentro ? 0.95 - Math.abs(z) * 0.15 : 0.45 };
+    });
+    R.tomar(f(90), (j, _i, p) => ({ x: X(o.ens) + (p.rnd - 0.5) * 2.2 * k, y: Y(14 + (j / f(90)) * 68), c: "#f0b88a", r: 1.5, a: 1 }));
+    if (o.real != null) { const xr = X(Math.max(1, o.real)); R.tomar(f(60), (j, _i, p) => ({ x: xr + (p.rnd - 0.5) * 1.8 * k, y: Y(30 + (j / f(60)) * 52), c: "#7fc4c9", r: 1.45, a: 0.95 })); }
+  }
+  // el resto, campo tenue de fondo (muy atenuado detrás de la cifra para no restar lectura)
+  const T = R.fin(), tp = o?.tapar?.getBoundingClientRect();
+  if (tp) for (let i = R.i; i < N; i++) { const t = T[i]!; if (t.x > tp.left && t.x < tp.right && t.y > tp.top && t.y < tp.bottom) t.a = 0.14; }
+  return T;
 }

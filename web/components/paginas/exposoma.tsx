@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react";
 import { fEspera, fExpoCuatro, fExpoDim, fExpoLinea, geoDim, type DimInfo } from "@/components/motor/formas";
 import { useFormacion } from "@/components/motor/lienzo";
 import { obtenerMotor, type OpcMover } from "@/components/motor/motor";
+import { Hoja } from "@/components/hoja";
 import { Aviso, ESPERA, Pal, Sub } from "@/components/ui";
 import { api, useRecurso } from "@/lib/datos";
 import { useEstado } from "@/lib/estado";
@@ -132,7 +133,8 @@ export function Exposoma() {
   return (
     <section className="vista" id="v-exposoma">
       <h1 className="sr">Exposoma</h1>
-      <div className="izq">
+      <Hoja />
+      <div className="izq hp">
         <div className="eti">Guía del exposoma</div>
         <h2><Pal texto="El entorno que también enferma" /></h2>
         {dims.length > 0 && (

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 /** Valor que solo cambia cuando deja de cambiar durante `ms` milisegundos. */
 export function useDiferido<T>(v: T, ms = 250): T {
@@ -23,4 +23,28 @@ export function ponerParams(p: Record<string, string | null>) {
     else u.searchParams.set(k, v);
   }
   window.history.replaceState(window.history.state, "", u.pathname + (u.search ? u.search : ""));
+}
+
+/** Pantalla de celular o tablet en vertical (≤ 768 px): paneles en hoja inferior. */
+const MQ_MOVIL = "(max-width: 768px)";
+const suscribirMovil = (f: () => void) => {
+  const mq = matchMedia(MQ_MOVIL);
+  mq.addEventListener("change", f);
+  return () => mq.removeEventListener("change", f);
+};
+export function useMovil(): boolean {
+  return useSyncExternalStore(suscribirMovil, () => matchMedia(MQ_MOVIL).matches, () => false);
+}
+
+/** Alto de un elemento (px de la interfaz), actualizado con ResizeObserver. */
+export function useAlto(ref: { current: HTMLElement | null }): number {
+  const [h, setH] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setH(Math.round(el.clientHeight)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return h;
 }

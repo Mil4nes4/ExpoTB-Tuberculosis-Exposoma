@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useEstado } from "@/lib/estado";
 import { useModelSet, useRestoreModelSet, type ModelSet } from "@/lib/model-set";
 import { Sub, usePildora } from "./ui";
@@ -24,11 +24,28 @@ export function Cabecera() {
   useRestoreModelSet();
   const pausa = useEstado((s) => s.pausa);
   const poner = useEstado((s) => s.poner);
+  // celular: las secciones, el modelo y la pausa van en un menú desplegable
+  const [abierto, setAbierto] = useState(false);
+  const cab = useRef<HTMLElement>(null);
+  useEffect(() => { setAbierto(false); }, [ruta]);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: PointerEvent) => { if (!cab.current?.contains(e.target as Node)) setAbierto(false); };
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") setAbierto(false); };
+    addEventListener("pointerdown", fuera); addEventListener("keydown", tecla);
+    return () => { removeEventListener("pointerdown", fuera); removeEventListener("keydown", tecla); };
+  }, [abierto]);
+  const actual = RUTAS.find((r) => r.href === ruta);
   return (
-    <header className="cab">
+    <header className={`cab${abierto ? " abierto" : ""}`} ref={cab}>
       <Link href="/" className="marca" aria-label="ExpoTB, inicio">
         Expo<b>TB</b>
       </Link>
+      <span className="seccion-movil solo-movil" aria-hidden="true">{actual?.t}</span>
+      <button type="button" className="menu-movil solo-movil" aria-expanded={abierto} aria-controls="menu-cuerpo" onClick={() => setAbierto(!abierto)}>
+        <span className="sr">Secciones</span><i aria-hidden="true" />
+      </button>
+      <div className="menu-cuerpo" id="menu-cuerpo">
       <nav className="prin" aria-label="Secciones" ref={nav}>
         <span className="pil" />
         {RUTAS.map((r) => (
@@ -52,6 +69,7 @@ export function Cabecera() {
         <button id="pausa" type="button" aria-pressed={pausa} onClick={() => poner({ pausa: !pausa })}>
           {pausa ? "Reanudar movimiento" : "Pausar movimiento"}
         </button>
+      </div>
       </div>
     </header>
   );

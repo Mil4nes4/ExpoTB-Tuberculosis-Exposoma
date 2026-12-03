@@ -3,8 +3,10 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fEspera } from "@/components/motor/formas";
 import { useFormacion } from "@/components/motor/lienzo";
-import { obtenerMotor } from "@/components/motor/motor";
-import { Descifrar, ESPERA, Sub } from "@/components/ui";
+import { esMovil, obtenerMotor } from "@/components/motor/motor";
+import { Hoja } from "@/components/hoja";
+import { BotonCsv, Descifrar, ESPERA, Sub } from "@/components/ui";
+import { tablaComparar, tablaFicha, tablaMapa, tablaRanking, tablaSerie } from "@/lib/exportar";
 import { api, entradaDe, useRecurso, valor, type ConjuntoInfo, type Dataset, type Pais } from "@/lib/datos";
 import { quieto, useEstado, type SubExp } from "@/lib/estado";
 import { escala, listaRanking, listaSerie, percentil, RK_N, SIN_DATO, varMeta } from "@/lib/explorador";
@@ -108,6 +110,8 @@ export function Explorador() {
   const elegirPais = useCallback((iso: string) => poner({ pais: iso }), [poner]);
   const avisos = useMemo(() => ({ elegirPais, irSub }), [elegirPais, irSub]);
   const zonaLibre = useCallback(() => {
+    // celular: el mapa ocupa la zona libre sobre la hoja inferior
+    if (esMovil() && zona.current) { const z = zona.current.getBoundingClientRect(); return { l: z.left, r: z.right, t: z.top, b: z.bottom }; }
     const pr = panel.current?.getBoundingClientRect(), sr = subs.current?.getBoundingClientRect();
     return { l: 24, r: (pr?.left ?? innerWidth - 400) - 24, t: (sr?.bottom ?? 120) + 14, b: innerHeight - 30 };
   }, []);
@@ -148,7 +152,8 @@ export function Explorador() {
         {ex.sub === "globo" && <Sub sec etiqueta="Vista del mapa" op={[["3d", "3D", "Globo"], ["2d", "2D", "Mapa plano"]]} valor={ex.modo} cambiar={(m) => parte("exp", { modo: m })} />}
       </div>
       <div id="etqs" ref={etqs} aria-hidden="true" />
-      <aside className="panel" ref={panel} aria-label="Controles del explorador">
+      <Hoja />
+      <aside className="panel hp" ref={panel} aria-label="Controles del explorador">
         <div className="dentro" ref={dentro}>
           {!D || !p ? (
             <>
@@ -194,7 +199,7 @@ function Anio({ D, p, yi, YI, ex, ponerAnio, play, setPlay }: PP) {
         <button type="button" className="btn sec chico" aria-pressed={play} onClick={() => { if (!play && yi === YI) ponerAnio(0); setPlay(!play); }}>{play ? "Detener" : "Reproducir"}</button>
       </div>
       <div className="horizonte" aria-hidden="true">
-        {vs.map((v, y) => <i key={y} className={(y === yi ? "act" : "") + (v == null ? " sin" : "")} style={{ height: v == null ? 40 : Math.max(3, (v / mx) * 40) }} title={`${D.anios[y]}: ${v == null ? "sin dato" : fmtV(ex.var, v)}`} onClick={() => { setPlay(false); ponerAnio(y); }} />)}
+        {vs.map((v, y) => <i key={y} className={(y === yi ? "act" : "") + (v == null ? " sin" : "")} style={{ height: v == null ? "100%" : `${Math.max(7, (v / mx) * 100)}%` }} title={`${D.anios[y]}: ${v == null ? "sin dato" : fmtV(ex.var, v)}`} onClick={() => { setPlay(false); ponerAnio(y); }} />)}
       </div>
       <div className="leyenda"><span>{D.anios[0]}</span><span>{p.n}</span><span>{D.anios[YI]}</span></div>
     </>
@@ -222,9 +227,10 @@ function PanelGlobo(P: PP) {
         </div>
       </div>
       <Leyenda {...P} />
+      <div className="acciones-csv"><BotonCsv tabla={() => tablaMapa(D, k, yi)} /><span className="mini">Valor de cada país en {D.anios[yi]}</span></div>
       <p className="nota">
         Las esquirlas cubren la superficie de cada país en proporción a su área. Los territorios pequeños sin silueta en el mapa base aparecen en ranking, comparación y ficha.{" "}
-        {ex.modo === "3d" ? "Arrastra para girar; clic en un país para elegirlo." : "Clic en un país para marcar su contorno."}
+        {ex.modo === "3d" ? "Arrastra para girar; clic en un país para elegirlo." : "Clic en un país para marcar su contorno; en pantallas táctiles, pellizca para acercar."}
         {k === "inc" ? " Incidencia estimada por la OMS." : " Color por quintiles del año."}
       </p>
     </>
@@ -249,6 +255,7 @@ function PanelSerie(P: PP) {
           <select id="ex-add" value="" onChange={(e) => compAgregar(e.target.value)}><OpcionesPais D={D} vacio /></select>
         </>
       ) : <p className="mini">Máximo cuatro países de referencia.</p>}
+      <div className="acciones-csv"><BotonCsv tabla={() => tablaSerie(D, ex.var, pais, ex.comp)} /><span className="mini">{D.anios[0]}–{D.anios[D.anios.length - 1]}, países de la gráfica</span></div>
       <p className="nota">Los años sin dato quedan sin línea. Pasa el cursor por la línea para ver cada año.</p>
     </>
   );
@@ -270,6 +277,7 @@ function PanelRanking(P: PP) {
         {[["todos", "Todos"], ...Object.entries(INGRESO)].map(([g, n]) => <button key={g} type="button" className={"btn chico" + (ex.grupo === g ? "" : " sec")} aria-pressed={ex.grupo === g} onClick={() => parte("exp", { grupo: g! })}>{n}</button>)}
       </div>
       <p className="mini">{D.porIso[pais]?.n}: {pos ? `puesto ${pos} de ${l.length}` : "fuera de este grupo o sin dato"}.</p>
+      <div className="acciones-csv"><BotonCsv tabla={() => tablaRanking(D, ex.var, yi, ex.grupo, ex.orden)} /><span className="mini">Los {l.length} países del ranking</span></div>
       <p className="nota">Se muestran los {RK_N} primeros. Al cambiar de año, cada país conserva sus esquirlas y cambia de fila. Clic en una barra para abrir la ficha.</p>
     </>
   );
@@ -298,6 +306,7 @@ function PanelComparar(P: PP) {
           {claves.map((k) => <tr key={k}><td>{VARS[k].label}{VARS[k].u === "%" ? " (%)" : k === "gdp_pc" ? " (US$)" : ""}</td>{l.map((q) => <td key={q.i}>{fmt(q.a[k][YI], decDe(k))}</td>)}</tr>)}
         </tbody>
       </table>
+      <div className="acciones-csv"><BotonCsv tabla={() => tablaComparar(D, ex.comp, claves, YI)} /></div>
       <p className="nota">La tabla muestra los indicadores del modelo elegido en la cabecera; «s/d» indica que el país no reporta ese año.</p>
     </>
   );
@@ -339,6 +348,7 @@ function PanelFicha(P: PP) {
           })}
         </div>
       ))}
+      <div className="acciones-csv"><BotonCsv tabla={() => tablaFicha(D, p, YI, dims, r)} /></div>
       <div className="navficha">
         <button type="button" className="btn sec chico" onClick={() => elegirPais(ant.i)}>← {ant.n}</button>
         <button type="button" className="btn sec chico" onClick={() => elegirPais(sig.i)}>{sig.n} →</button>

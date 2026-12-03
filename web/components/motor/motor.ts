@@ -24,7 +24,18 @@ export type OpcMover = {
 export type Formacion = (m: Motor) => Destino[];
 type Vol = { cx: number; cy: number; F: number; zmax: number; ang: number; amp: number; cb: number; sb: number };
 
-export const N = 4200;
+/** Partículas: 4200 en escritorio; en pantallas de celular o tablet (≤ 768 px) menos, según el área. */
+export const N = typeof window === "undefined" || innerWidth > 768 ? 4200 : Math.round(Math.min(3000, Math.max(1700, 4200 * Math.sqrt((innerWidth * innerHeight) / (1440 * 900)))));
+/** Factor para las cantidades fijas de las formaciones (1 en escritorio). */
+export const FN = N / 4200;
+/** Celular o tablet en vertical: diseño de hoja inferior. */
+export const esMovil = () => typeof window !== "undefined" && matchMedia("(max-width: 768px)").matches;
+/** Escala de la interfaz en pantallas anchas (zoom CSS de main); 1 hasta 1600 px. */
+export function escalaUI() {
+  if (typeof document === "undefined") return 1;
+  const el = document.getElementById("contenido");
+  return (el && parseFloat(getComputedStyle(el).zoom)) || 1;
+}
 export const SANS = 'var(--font-manrope),"Manrope",system-ui,sans-serif';
 export const MONO = 'var(--font-plex),"IBM Plex Mono",ui-monospace,monospace';
 const bounce = (t: number) => {
@@ -37,7 +48,7 @@ const bounce = (t: number) => {
 
 export class Motor {
   P: Particula[] = [];
-  W = 1440; H = 900; DPR = 1;
+  W = 1440; H = 900; DPR = 1; esc = 1;
   cv: HTMLCanvasElement | null = null;
   ctx: CanvasRenderingContext2D | null = null;
   tip: HTMLElement | null = null;
@@ -74,10 +85,18 @@ export class Motor {
     this.fuentes = [cs.getPropertyValue("--font-manrope").trim(), cs.getPropertyValue("--font-plex").trim()];
     const mover = (e: PointerEvent) => { this.mx = e.clientX; this.my = e.clientY; };
     const fuera = () => { this.mx = this.my = -999; };
+    // con el dedo, al levantarlo las partículas vuelven a su sitio
+    const soltar = (e: PointerEvent) => { if (e.pointerType !== "mouse") fuera(); };
+    // al subir o bajar la hoja inferior (celular) cambian las zonas: la figura se reacomoda
+    const hoja = () => { if (this.formacion) this.aplicar({ dur: 900, modo: "directo" }); };
     const tam = () => { this.medir(); if (this.formacion) this.aplicar({ instant: true }); };
     let tRes = 0;
     const tamD = () => { clearTimeout(tRes); tRes = window.setTimeout(tam, 150); };
     addEventListener("pointermove", mover, { passive: true });
+    addEventListener("pointerdown", mover, { passive: true });
+    addEventListener("pointerup", soltar);
+    addEventListener("pointercancel", soltar);
+    addEventListener("expotb:hoja", hoja);
     document.addEventListener("pointerleave", fuera);
     addEventListener("resize", tamD);
     const onMove = (e: PointerEvent) => this.mostrarTip(e.clientX, e.clientY);
@@ -91,6 +110,10 @@ export class Motor {
     return () => {
       cancelAnimationFrame(this.raf);
       removeEventListener("pointermove", mover);
+      removeEventListener("pointerdown", mover);
+      removeEventListener("pointerup", soltar);
+      removeEventListener("pointercancel", soltar);
+      removeEventListener("expotb:hoja", hoja);
       document.removeEventListener("pointerleave", fuera);
       removeEventListener("resize", tamD);
       cv.removeEventListener("pointermove", onMove);
@@ -102,7 +125,7 @@ export class Motor {
 
   medir() {
     if (!this.cv || !this.ctx) return;
-    this.DPR = Math.min(2, devicePixelRatio || 1); this.W = innerWidth; this.H = innerHeight;
+    this.DPR = Math.min(esMovil() ? 1.5 : 2, devicePixelRatio || 1); this.W = innerWidth; this.H = innerHeight; this.esc = escalaUI();
     this.cv.width = this.W * this.DPR; this.cv.height = this.H * this.DPR;
     this.ctx.setTransform(this.DPR, 0, 0, this.DPR, 0, 0);
   }
@@ -185,7 +208,7 @@ export class Motor {
   }
   tx(s: string, x: number, y: number, o: { peso?: number; t?: number; f?: "sans" | "mono"; al?: CanvasTextAlign; bl?: CanvasTextBaseline; c?: string } = {}) {
     const ctx = this.ctx; if (!ctx) return;
-    ctx.font = `${o.peso || 400} ${o.t || 11}px ${this.fuente(o.f || "mono")}`;
+    ctx.font = `${o.peso || 400} ${((o.t || 11) + 1) * this.esc}px ${this.fuente(o.f || "mono")}`;
     ctx.textAlign = o.al || "left"; ctx.textBaseline = o.bl || "middle";
     ctx.fillStyle = o.c || "rgba(234,230,221,.78)"; ctx.fillText(s, x, y);
   }
@@ -215,7 +238,7 @@ export class Motor {
     let nd = 0, vCos = 1, vSin = 0;
     const V = this.vol;
     if (V) { const a = V.ang + (q0 ? 0 : V.amp * Math.sin((t / 11000) * Math.PI * 2)); vCos = Math.cos(a); vSin = Math.sin(a); }
-    const RADIO = 78, EMPUJE = 20, mx = this.mx, my = this.my, R = this.resp;
+    const E = this.esc, RADIO = 78 * E, EMPUJE = 20 * E, mx = this.mx, my = this.my, R = this.resp, kr = 1 + (E - 1) * 0.7;
     for (const p of this.P) {
       if (!p.llego) { const q = (t - p.t0) / p.dur; if (q >= 0) { this.paso(p, Math.min(1, q)); if (q >= 1) { p.llego = true; p.tl = t; } } }
       else if (p.f) { const f = p.f, ph = q0 ? p.rnd : (p.rnd + ((t - p.tl) * f.v) / 1000) % 1; p.x = lerp(f.x0, f.x1, ph) + (f.nx || 0) * (f.o || 0); p.y = lerp(f.y0, f.y1, ph) + (f.ny || 0) * (f.o || 0); }
@@ -239,6 +262,7 @@ export class Motor {
       x += p.ox; y += p.oy;
       if (Math.abs(p.ox) + Math.abs(p.oy) > 1.5) nd++;
       if (p.hl) r *= 1.5;
+      r *= kr;
       ctx.globalAlpha = p.a * al * this.vis; ctx.fillStyle = p.c; ctx.fillRect(x - r / 2, y - r / 2, r, r);
     }
     this.desplazadas = nd;

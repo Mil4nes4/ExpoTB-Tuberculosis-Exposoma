@@ -6,7 +6,7 @@ import { valor, type Dataset, type Pais } from "@/lib/datos";
 import { CMP_COL, escala, listaRanking, listaSerie, mezclar, percentil, RK_N, SIN_DATO, varMeta, type VarExp } from "@/lib/explorador";
 import { clamp, colorInc, decDe, ease, fmt, fmtV, lerp, VARS, type Clave } from "@/lib/meta";
 import type { SubExp } from "@/lib/estado";
-import type { Motor } from "@/components/motor/motor";
+import { escalaUI, esMovil, type Motor } from "@/components/motor/motor";
 
 export type Mundo = { features: { properties: { iso3: string }; geometry: { type: string; coordinates: unknown } }[] };
 export type Esquirlas = { isos: string[]; lon: number[]; lat: number[]; p: number[] };
@@ -23,7 +23,7 @@ type Sh = {
 type Anillos = number[][][];
 
 const V3 = THREE.Vector3, Q = THREE.Quaternion, C = THREE.Color, PI = Math.PI, EZ = new V3(0, 0, 1);
-const RG = 2, CAMZ = 9, FOV = 38, NFLO = 900, YOFF = -RG * ((14 * PI) / 180);
+const RG = 2, CAMZ = 9, FOV = 38, YOFF = -RG * ((14 * PI) / 180);
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 function poligonos(g: { type: string; coordinates: unknown }): Anillos[] {
   return (g.type === "Polygon" ? [g.coordinates] : g.coordinates) as Anillos[];
@@ -46,7 +46,7 @@ export class Globo {
   private contorno: THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>;
   private guias: THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>;
   private guiasObj = 0;
-  private U = { uMouse: { value: new THREE.Vector2(9, 9) }, uAspect: { value: 1 }, uFuerza: { value: 0 }, uTanFov: { value: Math.tan(((FOV / 2) * PI) / 180) } };
+  private U = { uMouse: { value: new THREE.Vector2(9, 9) }, uAspect: { value: 1 }, uFuerza: { value: 0 }, uRadio: { value: 0.09 }, uTanFov: { value: Math.tan(((FOV / 2) * PI) / 180) } };
   private SH: Sh[] = [];
   private FLOT: THREE.Vector3[] = [];
   private NSUP: number; private NT: number;
@@ -57,7 +57,11 @@ export class Globo {
   private LT = { x: 0, y: 0, s: 1 }; private caja: [number, number] = [4.7, 4.7];
   private rx = 0; private ry = 0; private gx = 0; private gy = 0; private gs = 1; private rot = { x: 0, y: 0 }; private arr = { x: 0, y: 0 };
   private mxN = 9; private myN = 9; private sobre = false;
-  private arrastre: { x: number; y: number; ax: number; ay: number; mov: number } | null = null;
+  private arrastre: { x: number; y: number; ax: number; ay: number; mov: number; pan: { x: number; y: number }; toque: boolean } | null = null;
+  // mapa 2D en pantallas táctiles: pellizco para acercar y arrastre para moverse
+  private zoom = 1; private pan = { x: 0, y: 0 }; private toques = new Map<number, { x: number; y: number }>();
+  private pinza: { d0: number; z0: number; u: { x: number; y: number } } | null = null;
+  private zui = 1; private movil = false;
   private hoverInfo: Info = null;
   private raf = 0; private vis = 0;
   private slots: Record<string, Record<string, number>> = { rk: {}, cmp: {} };
@@ -67,8 +71,9 @@ export class Globo {
   constructor(private lienzo: HTMLCanvasElement, private etqs: HTMLElement, private cruz: HTMLElement, private tip: HTMLElement, private zonaLibre: () => { l: number; r: number; t: number; b: number },
     mundo: Mundo, private E: Esquirlas, private D: Dataset, st: EstadoGlobo, private avisos: Avisos, private quieto: () => boolean) {
     this.st = st;
-    this.renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); this.renderer.setSize(innerWidth, innerHeight);
+    const movil = (this.movil = esMovil());
+    this.renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: !movil, alpha: true, powerPreference: "high-performance" });
+    this.renderer.setPixelRatio(Math.min(movil ? 1.5 : 2, devicePixelRatio || 1)); this.renderer.setSize(innerWidth, innerHeight);
     this.cam = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.1, 100); this.cam.position.set(0, 0, CAMZ);
     this.U.uAspect.value = innerWidth / innerHeight;
     this.scene.add(new THREE.AmbientLight(0xffffff, 0.55 * PI));
@@ -84,7 +89,7 @@ export class Globo {
     const mat = new THREE.MeshStandardMaterial({ metalness: 0.3, roughness: 0.38, flatShading: true, side: THREE.DoubleSide });
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, this.U);
-      sh.vertexShader = "uniform vec2 uMouse; uniform float uAspect; uniform float uFuerza; uniform float uTanFov;\n" + sh.vertexShader.replace("#include <project_vertex>", `
+      sh.vertexShader = "uniform vec2 uMouse; uniform float uAspect; uniform float uFuerza; uniform float uRadio; uniform float uTanFov;\n" + sh.vertexShader.replace("#include <project_vertex>", `
         vec4 mvPosition = vec4( transformed, 1.0 );
         #ifdef USE_INSTANCING
           mvPosition = instanceMatrix * mvPosition;
@@ -95,12 +100,14 @@ export class Globo {
         mvPosition = modelViewMatrix * mvPosition;
         vec4 cc = projectionMatrix * cen; vec2 nd = cc.xy / cc.w;
         vec2 dd = (nd - uMouse) * vec2(uAspect, 1.0); float dist = length(dd);
-        float fz = uFuerza * 0.075 * pow(max(0.0, 1.0 - dist / 0.2), 1.6);
+        float q = clamp(1.0 - dist / uRadio, 0.0, 1.0);
+        float fz = uFuerza * uRadio * 0.36 * q * q * (3.0 - 2.0 * q);
         vec2 dir = dist > 0.0001 ? dd / dist : vec2(0.0);
         mvPosition.xy += dir * fz * (-cen.z * uTanFov);
         gl_Position = projectionMatrix * mvPosition;`);
     };
-    this.NSUP = E.lon.length; this.NT = this.NSUP + NFLO;
+    // esquirlas flotantes: menos en celular
+    this.NSUP = E.lon.length; this.NT = this.NSUP + (movil ? 360 : 900);
     this.malla = new THREE.InstancedMesh(geo, mat, this.NT);
     this.malla.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.malla.setColorAt(0, new C()); this.malla.instanceColor!.setUsage(THREE.DynamicDrawUsage); this.malla.frustumCulled = false; this.grupo.add(this.malla);
     this.esfera = new THREE.Mesh(new THREE.SphereGeometry(1.97, 48, 24), new THREE.MeshBasicMaterial({ color: 0x8b9096, wireframe: true, transparent: true, opacity: 0, depthWrite: false })); this.grupo.add(this.esfera);
@@ -212,8 +219,9 @@ export class Globo {
       const fin = (arr: (number | null)[]): [number, number] | null => { for (let yi = YI; yi >= 0; yi--) if (arr[yi] != null) return [X_(yi), Y_(arr[yi]!)]; return null; };
       // rótulos al final de cada línea, ordenados por altura y separados sin cruzarse
       const rot: { html: string; x: number; y: number; cls: string }[] = [];
-      l.forEach((p, j) => { const f = fin(vals[j]!); if (f) rot.push({ html: `<b>${esc(p.n)}</b>`, x: f[0], y: f[1], cls: j === 0 ? "fuerte" : "suave" }); });
-      { const f = fin(med); if (f) rot.push({ html: "mediana mundial", x: f[0], y: f[1], cls: "suave" }); }
+      const corto = (n: string) => (this.movil && n.length > 9 ? n.slice(0, 8) + "…" : n);
+      l.forEach((p, j) => { const f = fin(vals[j]!); if (f) rot.push({ html: `<b>${esc(corto(p.n))}</b>`, x: f[0], y: f[1], cls: j === 0 ? "fuerte" : "suave" }); });
+      { const f = fin(med); if (f) rot.push({ html: this.movil ? "mediana" : "mediana mundial", x: f[0], y: f[1], cls: "suave" }); }
       rot.sort((a, b) => a.y - b.y);
       for (let i = 1; i < rot.length; i++) rot[i]!.y = Math.max(rot[i]!.y, rot[i - 1]!.y + 0.2);
       const exceso = rot.length ? rot[rot.length - 1]!.y - (y0 + h) : 0;
@@ -228,7 +236,8 @@ export class Globo {
       l.forEach((x, r) => {
         const b = us[x.p.i]!, L = Math.max(0.08, (Math.abs(x.v) / mx) * Lmax), y = 2.3 - r * paso, sel = x.p.i === st.pais, col = sel ? "#ffffff" : es.col(x.v);
         for (let m = 0; m < POR; m++) { const id = b * POR + m, f = (m % 30) / 30, fila = Math.floor(m / 30); this.colocar(o, id, x0 + f * L + 0.03, y + (fila - 1) * 0.065, 0, m % 2 ? PI / 2 : -PI / 2, sc, col, { iso: x.p.i }); }
-        this.et(`${r + 1}. ${esc(x.p.n)}`, x0 - 0.15, y, 0, "i", sel ? "fuerte" : "");
+        const nom = this.movil && x.p.n.length > 15 ? x.p.n.slice(0, 14) + "…" : x.p.n;
+        this.et(`${r + 1}. ${esc(nom)}`, x0 - 0.15, y, 0, "i", sel ? "fuerte" : "");
         this.et(fmtV(st.var, x.v), x0 + L + 0.15, y, 0, "d", "suave");
       });
       this.ponerGuias([x0, 2.3 + paso / 2, 0, x0, 2.3 - RK_N * paso + paso / 2, 0]);
@@ -248,7 +257,8 @@ export class Globo {
       ks.forEach((k, j) => {
         const a = PI / 2 - (j * 2 * PI) / n, pc = percentil(D, k, p) ?? 0, L = 0.3 + pc * 1.6, dx = Math.cos(a), dy = Math.sin(a), col = this.st.colorDe(k), v = valor(D, p, k, YI);
         for (let m = 0; m < RAY; m++) { const f = (m + 0.5) / RAY, id = j * RAY + m; this.colocar(o, id, dx * (0.62 + f * L), dy * (0.62 + f * L), (m % 2) * 0.05, a + (m % 2 ? PI : 0), 0.24 * (1 - f * 0.4), v == null ? SIN_DATO : col, { k }); }
-        const lr = 0.62 + L + 0.3; this.et(`${VARS[k].label}<br><span class="suave">${fmtV(k, v)}</span>`, dx * lr, dy * lr, 0, "c", v == null ? "suave" : "");
+        // en celular los rótulos de los rayos se tapan entre sí: el detalle queda en el panel y al tocar
+        const lr = 0.62 + L + 0.3; if (!this.movil) this.et(`${VARS[k].label}<br><span class="suave">${fmtV(k, v)}</span>`, dx * lr, dy * lr, 0, "c", v == null ? "suave" : "");
       });
       const inc = valor(D, p, "inc", YI) ?? 0;
       this.bola(o, Array.from({ length: 360 }, (_, m) => n * RAY + m), 0, 0, 0, 0.2 + Math.cbrt(inc / 650) * 0.32, colorInc(inc), { core: 1 }, 0.16);
@@ -265,6 +275,8 @@ export class Globo {
   private cajaDe(): [number, number] {
     const st = this.st;
     if (st.sub === "globo") return st.modo === "3d" ? [4.7, 4.7] : [12.9, 6.1];
+    // en celular las vistas dejan más margen para los rótulos (que no se encogen con la figura)
+    if (this.movil) return ({ serie: [9.2, 4.6], ranking: [9.8, 5.2], comparar: [7.2, 4.2], ficha: [5.6, 5.4] } as Record<string, [number, number]>)[st.sub] ?? [6, 5];
     return ({ serie: [7.2, 4.6], ranking: [7, 5.2], comparar: [7, 4.2], ficha: [6.4, 6.2] } as Record<string, [number, number]>)[st.sub] ?? [6, 5];
   }
 
@@ -304,8 +316,22 @@ export class Globo {
     this.animando = quedan;
   }
 
+  // ---------- mapa 2D táctil ----------
+  private es2D() { return this.st.sub === "globo" && this.st.modo === "2d" && this.K < 0.02; }
+  /** Punto de la pantalla en el plano z = 0 del mundo (donde queda el mapa plano). */
+  private mundo(sx: number, sy: number) {
+    const visH = 2 * Math.tan(((FOV / 2) * PI) / 180) * CAMZ, visW = (visH * innerWidth) / innerHeight;
+    return { x: (sx / innerWidth - 0.5) * visW, y: (0.5 - sy / innerHeight) * visH };
+  }
+  private ponerPan(x: number, y: number) {
+    const S = this.LT.s * this.zoom, mx = (S * this.caja[0]) / 2, my = (S * this.caja[1]) / 2;
+    this.pan = this.zoom > 1.01 ? { x: clamp(x, -mx, mx), y: clamp(y, -my, my) } : { x: 0, y: 0 };
+  }
+  private sinZoom() { this.zoom = 1; this.pan = { x: 0, y: 0 }; this.pinza = null; }
+
   // ---------- disposición ----------
   private calcularLT() {
+    this.zui = escalaUI();
     const z = this.zonaLibre(), visH = 2 * Math.tan(((FOV / 2) * PI) / 180) * CAMZ, visW = (visH * innerWidth) / innerHeight, ppu = innerHeight / visH;
     this.LT.x = ((z.l + z.r) / 2 / innerWidth - 0.5) * visW; this.LT.y = (0.5 - (z.t + z.b) / 2 / innerHeight) * visH;
     this.LT.s = Math.max(0.15, Math.min((z.r - z.l) / (this.caja[0] * ppu), (z.b - z.t) / (this.caja[1] * ppu)));
@@ -323,7 +349,7 @@ export class Globo {
   }
   private vp = new V3();
   private proyectar() {
-    for (const e of this.etEls) { this.vp.copy(e.p); this.grupo.localToWorld(this.vp); this.vp.project(this.cam); const x = ((this.vp.x + 1) / 2) * innerWidth, y = ((1 - this.vp.y) / 2) * innerHeight; const tx = e.anc === "i" ? "-100%" : e.anc === "d" ? "0%" : "-50%"; e.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(${tx},-50%)`; }
+    for (const e of this.etEls) { this.vp.copy(e.p); this.grupo.localToWorld(this.vp); this.vp.project(this.cam); const x = ((this.vp.x + 1) / 2) * innerWidth, y = ((1 - this.vp.y) / 2) * innerHeight; const tx = e.anc === "i" ? "-100%" : e.anc === "d" ? "0%" : "-50%"; e.el.style.transform = `translate(${(x / this.zui).toFixed(1)}px,${(y / this.zui).toFixed(1)}px) translate(${tx},-50%)`; }
   }
 
   // ---------- selección de país por coordenadas ----------
@@ -351,8 +377,23 @@ export class Globo {
   // ---------- puntero ----------
   private eventos() {
     const L = this.lienzo, D = this.D;
-    const abajo = (e: PointerEvent) => { this.arrastre = { x: e.clientX, y: e.clientY, ax: this.arr.x, ay: this.arr.y, mov: 0 }; };
+    const abajo = (e: PointerEvent) => {
+      const toque = e.pointerType === "touch";
+      if (toque) this.toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (toque && this.toques.size >= 2) {
+        // segundo dedo: empieza el pellizco (solo en el mapa plano)
+        if (this.arrastre) this.arrastre.mov = 99;
+        if (this.es2D()) { const [a, b] = [...this.toques.values()] as [{ x: number; y: number }, { x: number; y: number }]; const w = this.mundo((a.x + b.x) / 2, (a.y + b.y) / 2), S = this.LT.s * this.zoom;
+          this.pinza = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: this.zoom, u: { x: (w.x - this.LT.x - this.pan.x) / S, y: (w.y - this.LT.y - this.pan.y) / S } }; }
+        return;
+      }
+      this.arrastre = { x: e.clientX, y: e.clientY, ax: this.arr.x, ay: this.arr.y, mov: 0, pan: { ...this.pan }, toque };
+    };
     const arriba = (e: PointerEvent) => {
+      this.toques.delete(e.pointerId);
+      if (this.toques.size < 2) this.pinza = null;
+      if (e.pointerType === "touch") this.sobre = false;
+      if (this.toques.size > 0) return;
       if (!this.arrastre || !this.activo) { this.arrastre = null; return; }
       const a = this.arrastre; this.arrastre = null;
       if (a.mov < 6 && e.target === L) {
@@ -366,14 +407,23 @@ export class Globo {
       if (!this.activo) return;
       const st = this.st, tip = this.tip, cruz = this.cruz;
       this.mxN = (e.clientX / innerWidth) * 2 - 1; this.myN = -((e.clientY / innerHeight) * 2 - 1); this.sobre = e.target === L;
-      if (this.arrastre) { const a = this.arrastre; a.mov = Math.hypot(e.clientX - a.x, e.clientY - a.y); if (st.sub === "globo" && st.modo === "3d") { this.arr.y = a.ay + (e.clientX - a.x) * 0.008; this.arr.x = clamp(a.ax + (e.clientY - a.y) * 0.006, -1, 1); } }
+      if (this.toques.has(e.pointerId)) this.toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pinza && this.toques.size >= 2 && this.es2D()) {
+        const [a, b] = [...this.toques.values()] as [{ x: number; y: number }, { x: number; y: number }], p = this.pinza;
+        this.zoom = clamp((p.z0 * Math.hypot(a.x - b.x, a.y - b.y)) / p.d0, 1, 6);
+        const w = this.mundo((a.x + b.x) / 2, (a.y + b.y) / 2), S = this.LT.s * this.zoom;
+        this.ponerPan(w.x - S * p.u.x - this.LT.x, w.y - S * p.u.y - this.LT.y);
+        return;
+      }
+      if (this.arrastre) { const a = this.arrastre; a.mov = Math.max(a.mov, Math.hypot(e.clientX - a.x, e.clientY - a.y)); if (st.sub === "globo" && st.modo === "3d") { this.arr.y = a.ay + (e.clientX - a.x) * 0.008; this.arr.x = clamp(a.ax + (e.clientY - a.y) * 0.006, -1, 1); }
+        else if (a.toque && this.es2D() && this.zoom > 1.01) { const w0 = this.mundo(a.x, a.y), w1 = this.mundo(e.clientX, e.clientY); this.ponerPan(a.pan.x + w1.x - w0.x, a.pan.y + w1.y - w0.y); } }
       if (!this.sobre) { tip.style.opacity = "0"; cruz.hidden = true; return; }
       let html: string | null = null, sobreMapa = false; this.hoverInfo = null;
       if (st.sub === "globo" && !this.morfando) {
         const ll = this.lonLatEn(e.clientX, e.clientY);
         if (ll) { sobreMapa = st.modo === "2d"; const iso = this.paisEn(ll), p = iso ? D.porIso[iso] : undefined;
           if (p) html = `<b>${esc(p.n)}</b> · ${fmtV(st.var, valor(D, p, st.var, st.yi))}${st.var === "inc" ? " por 100 000" : ""} (${D.anios[st.yi]})<small>${iso === st.pais && st.modo === "3d" ? "Clic: abrir ficha" : "Clic: elegir país"}</small>`;
-          if (st.modo === "2d") { const b = this.bordesMapa(); cruz.hidden = false; for (const [k, v] of [["--x", e.clientX], ["--y", e.clientY], ["--l", b.l], ["--r", b.r], ["--t", b.t], ["--b", b.b]] as const) cruz.style.setProperty(k, v + "px");
+          if (st.modo === "2d") { const b = this.bordesMapa(); cruz.hidden = false; for (const [k, v] of [["--x", e.clientX], ["--y", e.clientY], ["--l", b.l], ["--r", b.r], ["--t", b.t], ["--b", b.b]] as const) cruz.style.setProperty(k, v / this.zui + "px");
             const ct = cruz.querySelector("span"); if (ct) ct.textContent = fmtLL(ll) + (p ? " · " + p.n : ""); } else cruz.hidden = true;
         } else cruz.hidden = true;
       } else {
@@ -392,10 +442,13 @@ export class Globo {
       L.style.cursor = sobreMapa ? "crosshair" : st.sub === "globo" && st.modo === "3d" ? "grab" : this.hoverInfo?.iso ? "pointer" : "";
       if (html) { tip.innerHTML = html; const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, e.clientX + 16) + "px"; tip.style.top = e.clientY + 16 + "px"; tip.style.opacity = "1"; } else tip.style.opacity = "0";
     };
-    const salirL = () => { this.sobre = false; this.tip.style.opacity = "0"; this.cruz.hidden = true; };
+    // con el dedo, el rótulo queda visible al soltar (se lee sin tapar el mapa)
+    const salirL = (e: PointerEvent) => { this.sobre = false; if (e.pointerType === "touch") return; this.tip.style.opacity = "0"; this.cruz.hidden = true; };
+    const hoja = () => { if (this.activo) this.calcularLT(); };
     const tam = () => { this.renderer.setSize(innerWidth, innerHeight); this.cam.aspect = innerWidth / innerHeight; this.cam.updateProjectionMatrix(); this.U.uAspect.value = this.cam.aspect; if (this.activo) this.calcularLT(); };
     L.addEventListener("pointerdown", abajo); addEventListener("pointerup", arriba); addEventListener("pointermove", mover); L.addEventListener("pointerleave", salirL); addEventListener("resize", tam);
-    this.quitar.push(() => { L.removeEventListener("pointerdown", abajo); removeEventListener("pointerup", arriba); removeEventListener("pointermove", mover); L.removeEventListener("pointerleave", salirL); removeEventListener("resize", tam); });
+    addEventListener("pointercancel", arriba); addEventListener("expotb:hoja", hoja);
+    this.quitar.push(() => { removeEventListener("pointercancel", arriba); removeEventListener("expotb:hoja", hoja); L.removeEventListener("pointerdown", abajo); removeEventListener("pointerup", arriba); removeEventListener("pointermove", mover); L.removeEventListener("pointerleave", salirL); removeEventListener("resize", tam); });
   }
 
   // ---------- bucle ----------
@@ -409,7 +462,8 @@ export class Globo {
     const objY = this.rot.y + this.arr.y + (st.modo === "3d" ? parY : 0), objX = this.rot.x + this.arr.x + (st.modo === "3d" ? parX : 0), k = q0 ? 1 : this.morfando ? 0.09 : 0.06;
     let dy = objY - this.ry; dy = ((((dy + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI; this.ry += dy * k; this.rx += (objX - this.rx) * k;
     const kk = q0 ? 1 : 0.08;
-    this.gx += (this.LT.x - this.gx) * kk; this.gy += (this.LT.y - this.gy) * kk; this.gs += (this.LT.s - this.gs) * kk;
+    const z2 = this.es2D() ? this.zoom : 1, px = z2 > 1 ? this.pan.x : 0, py = z2 > 1 ? this.pan.y : 0, kz = this.pinza || (this.arrastre?.toque && z2 > 1) ? 0.5 : kk;
+    this.gx += (this.LT.x + px - this.gx) * kz; this.gy += (this.LT.y + py - this.gy) * kz; this.gs += (this.LT.s * z2 - this.gs) * kz;
     this.grupo.rotation.set(this.rx, this.ry, 0); this.grupo.position.set(this.gx, this.gy, -RG * this.gs * (1 - this.K)); this.grupo.scale.setScalar(this.gs);
     const fade = (m: THREE.Material & { opacity: number }, obj: number, v = 0.1) => { m.opacity += (obj - m.opacity) * v; return m.opacity > 0.003; };
     this.esfera.visible = fade(this.esfera.material, enGlobo && this.K > 0.95 && !this.morfando ? 0.06 : 0, 0.15);
@@ -417,7 +471,12 @@ export class Globo {
     this.contorno.visible = fade(this.contorno.material, enGlobo ? 0.95 : 0, 0.12);
     this.guias.visible = fade(this.guias.material, this.guiasObj, 0.06);
     // empuje del cursor (siempre activo, también con movimiento reducido)
-    const U = this.U; U.uMouse.value.x += (this.mxN - U.uMouse.value.x) * 0.35; U.uMouse.value.y += (this.myN - U.uMouse.value.y) * 0.35; U.uFuerza.value += ((this.sobre && !this.arrastre ? 1 : 0) - U.uFuerza.value) * 0.15;
+    const U = this.U; U.uMouse.value.x += (this.mxN - U.uMouse.value.x) * 0.35; U.uMouse.value.y += (this.myN - U.uMouse.value.y) * 0.35; 
+    // radio del empuje proporcional al tamaño en pantalla de la vista (globo, mapa o gráfico)
+    const tamV = (Math.min(this.caja[0], this.caja[1]) * this.gs) / Math.tan(((FOV / 2) * PI) / 180) / CAMZ;
+    U.uRadio.value = clamp(0.055 * tamV, 0.045, 0.11);
+    const empuja = this.sobre && (!this.arrastre || (this.arrastre.toque && this.es2D() && this.zoom <= 1.01 && !this.pinza));
+    U.uFuerza.value += ((empuja ? 1 : 0) - U.uFuerza.value) * 0.15;
     this.proyectar(); this.renderer.render(this.scene, this.cam);
   };
   private despertar() { if (!this.raf) this.raf = requestAnimationFrame(this.bucle); }
@@ -450,6 +509,7 @@ export class Globo {
   actualizar(nuevo: EstadoGlobo) {
     const ant = this.st; this.st = nuevo;
     if (!this.activo) return;
+    if (nuevo.sub !== ant.sub || nuevo.modo !== ant.modo) this.sinZoom();
     if (nuevo.sub !== ant.sub) {
       if (nuevo.sub !== "globo") { this.Kobj = this.K = 1; this.morfando = false; }
       else { this.K = this.Kobj = nuevo.modo === "2d" ? 0 : 1; this.actualizarLineas(this.costas, this.K, 0.004); }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { fPulmon } from "@/components/motor/formas";
 import { useFormacion } from "@/components/motor/lienzo";
+import { Hoja } from "@/components/hoja";
 import { Contar, Pal } from "@/components/ui";
 import { api, useRecurso } from "@/lib/datos";
 import { useModelSet } from "@/lib/model-set";
@@ -21,7 +22,8 @@ export function Inicio() {
   const rango = anios?.length ? `${anios[0]}–${anios[anios.length - 1]}` : "2000–2019";
   return (
     <section className="vista" id="v-inicio">
-      <div className="izq centro">
+      <Hoja />
+      <div className="izq centro hp">
         <div className="eti">Tuberculosis y exposoma · {rango}</div>
         <h1><Pal texto="Cada respiración guarda un país" /></h1>
         <p>
