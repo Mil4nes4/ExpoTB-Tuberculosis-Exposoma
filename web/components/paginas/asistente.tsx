@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { fOrbe } from "@/components/motor/formas";
 import { useFormacion } from "@/components/motor/lienzo";
 import { Pal } from "@/components/ui";
+import { useModelSet } from "@/lib/model-set";
 
 const SUG = ["¿Qué es el exposoma?", "Estima la incidencia de Perú en 2019", "¿Qué tan confiable es la estimación?", "¿Cómo uso el explorador?"];
 const transporte = new DefaultChatTransport({ api: "/api/chat" });
@@ -13,6 +14,7 @@ const HERR: Record<string, string> = {
   "tool-estimar": "pidió la estimación a la API",
   "tool-modificar": "recalculó el escenario en la API",
   "tool-mostrar_datos": "revisó los indicadores del escenario",
+  "tool-confiabilidad": "consultó las métricas del ensamble",
 };
 
 /** Texto del asistente en párrafos y listas simples (sin HTML). */
@@ -61,7 +63,7 @@ export function Asistente() {
   }, [messages, ocupado]);
   const preguntar = (t: string) => {
     t = t.trim(); if (!t || ocupado) return;
-    setQ(""); clearError(); void sendMessage({ text: t });
+    setQ(""); clearError(); void sendMessage({ text: t }, { body: { conjunto: useModelSet.getState().modelSet } });
   };
   return (
     <section className="vista" id="v-asistente">

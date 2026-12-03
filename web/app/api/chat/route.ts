@@ -7,8 +7,9 @@ import {
   type UIMessage,
 } from "ai";
 import { z } from "zod";
-import { expoClient, type DatasetRow, type Indicators } from "@/lib/api";
+import { clienteAsistente, type Fila } from "@/lib/asistente";
 import { featureKeys, valuesSchema } from "@/lib/scenario";
+import { conjuntoValido, origenApi } from "@/lib/servidor";
 import { extraNames } from "@/lib/country-names";
 import world from "@/public/world-countries.json";
 
@@ -22,7 +23,12 @@ const spanish: Record<string, string> = {
   ),
 };
 
-const api = expoClient(process.env.EXPOTB_API_URL || "http://127.0.0.1:8000");
+// La API de Render puede tardar casi un minuto en despertar.
+export const maxDuration = 60;
+
+// Mismo origen que el puente /api/expotb que usa la página Predicción (antes solo se leía
+// EXPOTB_API_URL y, sin ella, el asistente consultaba 127.0.0.1 y nunca obtenía la estimación).
+const api = clienteAsistente(origenApi);
 const lookup = z.object({
   pais: z.string().trim().min(1).max(120),
   anio: z.number().int().optional(),
@@ -38,6 +44,7 @@ const sessionSchema = z.object({
   pais: z.string().regex(/^[A-Z]{3}$/),
   anio: z.number().int(),
   cambios: valuesSchema.partial().strict(),
+  conjunto: z.enum(["exposoma", "completo"]).optional(),
 });
 
 const normalize = (value: string) =>
@@ -47,7 +54,8 @@ Inicio resume los datos. Explorador muestra mapas y evolución por país.
 Predicción y escenarios estima incidencia poblacional al cambiar indicadores.
 Comparación contrasta métricas de los modelos. Explicabilidad muestra SHAP de XGBoost.
 Para una cifra, un cambio de escenario o los valores usados, llama a la herramienta correspondiente.
-Conserva el año histórico solicitado. Usa códigos ISO3 cuando conozcas el país.
+Conserva el año histórico solicitado. Al dar una estimación, menciona su rango probable.
+Si preguntan qué tan confiable es la estimación, llama a confiabilidad (no necesita país ni año). Usa códigos ISO3 cuando conozcas el país.
 Si falta información imprescindible, pregunta. No inventes valores ni hagas pronósticos.
 Haz una llamada a herramienta por paso. No ofrezcas diagnósticos ni inferencias causales.
 Expresa la incidencia en casos por cada 100 000 habitantes.
@@ -90,6 +98,7 @@ export async function POST(request: Request) {
         )
         .min(1)
         .max(80),
+      conjunto: z.string().optional(),
     })
     .safeParse(body);
   if (!envelope.success || JSON.stringify(body).length > 160_000)
@@ -97,10 +106,11 @@ export async function POST(request: Request) {
       status: 400,
     });
   const messages = envelope.data.messages as UIMessage[];
+  // mismo conjunto de modelos que eligió la persona en la cabecera
+  const conjunto = conjuntoValido(envelope.data.conjunto ?? null);
   let scenario = lastScenario(messages);
-  let loading: Promise<DatasetRow[]> | undefined;
   async function record(country: string, year?: number) {
-    const rows = await (loading ??= api.dataset());
+    const rows = await api.dataset();
     const key = normalize(country);
     const matches = rows.filter(
       (row) =>
@@ -128,23 +138,14 @@ export async function POST(request: Request) {
       );
     return found;
   }
-  function inputs(
-    row: DatasetRow,
-    changes: Partial<Indicators> = {},
-  ): Indicators {
+  function indicators(row: Fila, changes: Record<string, number> = {}) {
     return {
-      ...Object.fromEntries(featureKeys.map((key) => [key, row[key]])),
+      ...Object.fromEntries(featureKeys.map((key) => [key, row[key] ?? null])),
       income: row.income,
       ...changes,
     };
   }
-  async function estimate(values: Indicators) {
-    const result = (await api.predict(values)).ensamble;
-    if (result === undefined)
-      throw new Error("El ensamble no devolvió una estimación válida.");
-    return result;
-  }
-  function describe(row: DatasetRow) {
+  function describe(row: Fila) {
     return {
       pais: spanish[row.iso3] ?? row.country,
       iso3: row.iso3,
@@ -174,7 +175,7 @@ export async function POST(request: Request) {
           return {
             ...describe(row),
             incidencia_real: row.incidence,
-            indicadores: inputs(row),
+            indicadores: indicators(row),
           };
         }),
     }),
@@ -185,13 +186,17 @@ export async function POST(request: Request) {
       execute: ({ pais, anio }) =>
         guarded(async () => {
           const row = await record(pais, anio);
-          const values = inputs(row);
-          const ensamble = await estimate(values);
-          scenario = { pais: row.iso3, anio: row.year, cambios: {} };
+          const values = await api.entrada(row, conjunto);
+          const r = await api.estimar(values, conjunto);
+          scenario = { pais: row.iso3, anio: row.year, cambios: {}, conjunto };
           return {
             ...describe(row),
             escenario: scenario,
-            ensamble,
+            conjunto,
+            ensamble: r.ensamble,
+            rango_probable: { nivel: r.nivel, inferior: r.inferior, superior: r.superior },
+            incidencia_real: row.incidence,
+            modelos: r.modelos,
             indicadores: values,
           };
         }),
@@ -205,20 +210,23 @@ export async function POST(request: Request) {
           if (!scenario)
             return { error: "Primero pide una estimación para un país y año." };
           const previous = scenario;
+          const conj = previous.conjunto ?? conjunto;
           const row = await record(previous.pais, previous.anio);
-          const combined = { ...previous.cambios, ...cambios };
-          const values = inputs(row, combined);
-          const [referencia, ensamble] = await Promise.all([
-            estimate(inputs(row, previous.cambios)),
-            estimate(values),
+          const combined = { ...previous.cambios, ...cambios } as Record<string, number>;
+          const values = await api.entrada(row, conj, combined);
+          const [antes, despues] = await Promise.all([
+            api.entrada(row, conj, previous.cambios as Record<string, number>).then((e) => api.estimar(e, conj)),
+            api.estimar(values, conj),
           ]);
-          scenario = { ...previous, cambios: combined };
+          scenario = { ...previous, cambios: combined, conjunto: conj };
           return {
             ...describe(row),
             escenario: scenario,
-            ensamble,
-            referencia,
-            diferencia: ensamble - referencia,
+            conjunto: conj,
+            ensamble: despues.ensamble,
+            rango_probable: { nivel: despues.nivel, inferior: despues.inferior, superior: despues.superior },
+            referencia: antes.ensamble,
+            diferencia: despues.ensamble - antes.ensamble,
             indicadores: values,
           };
         }),
@@ -234,9 +242,15 @@ export async function POST(request: Request) {
           const row = await record(scenario.pais, scenario.anio);
           return {
             ...describe(row),
-            indicadores: inputs(row, scenario.cambios),
+            indicadores: await api.entrada(row, scenario.conjunto ?? conjunto, scenario.cambios as Record<string, number>),
           };
         }),
+    }),
+    confiabilidad: tool({
+      description:
+        "Métricas de precisión del ensamble (R² y error medio) con datos de prueba y la cobertura del rango probable. No necesita país ni año.",
+      inputSchema: z.object({}),
+      execute: () => guarded(() => api.confiabilidad(scenario?.conjunto ?? conjunto)),
     }),
   };
   try {
