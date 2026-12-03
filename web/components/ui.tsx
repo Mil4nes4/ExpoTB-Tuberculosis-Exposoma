@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { quieto, useEstado } from "@/lib/estado";
+import { descargarCsv } from "@/lib/csv";
+import type { Tabla } from "@/lib/exportar";
 import { ease, fmt } from "@/lib/meta";
 
 type R = { l: number; t: number; w: number; h: number };
@@ -105,3 +107,19 @@ export function Aviso({ error, texto = "Consultando la API de ExpoTB…" }: { er
   return <p className="mini cargando" aria-live="polite"><i /><i /><i /> {texto}</p>;
 }
 export const ESPERA = "Despertando la API de ExpoTB (puede tardar un minuto)…";
+
+/** Botón «Descargar CSV» (UTF-8 con BOM, «;» y coma decimal) con los datos de la vista. */
+export function BotonCsv({ tabla, className = "" }: { tabla: () => Tabla | null; className?: string }) {
+  return (
+    <button
+      type="button"
+      className={`btn sec chico csv ${className}`.trim()}
+      onClick={() => {
+        const t = tabla();
+        if (t) descargarCsv(t.nombre, t.columnas, t.filas);
+      }}
+    >
+      Descargar CSV
+    </button>
+  );
+}
