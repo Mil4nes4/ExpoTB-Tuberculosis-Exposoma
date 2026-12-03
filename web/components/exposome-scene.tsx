@@ -497,7 +497,7 @@ function Block({
         opacity=".14"
       />
       <path
-        d={`M${doorX} ${base} V${base - 6} Q${doorX} ${base - 8.6} ${doorX + 2.6} ${base - 8.6} Q${doorX + 5.2} ${base - 8.6} ${doorX + 5.2} ${base - 6} V${base}Z`}
+        d={`M${doorX} ${base} V${base - 7.2} Q${doorX} ${base - 9.8} ${doorX + 2.6} ${base - 9.8} Q${doorX + 5.2} ${base - 9.8} ${doorX + 5.2} ${base - 7.2} V${base}Z`}
         fill={SHADE}
         opacity=".3"
       />
@@ -745,6 +745,38 @@ function Car({
         <Wheel cx={-7.8} r={2.7} />
         <Wheel cx={8} r={2.7} />
       </g>
+    </g>
+  );
+}
+
+// Ambulancia: furgón claro con franja y cruz rojas, cabina con parabrisas
+// inclinado, baliza y ruedas con aro. (x, y) es el centro del eje.
+function Ambulance({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cy="4" rx="22" ry="2" fill={SHADE} opacity=".14" />
+      <rect x="1" y="-17.8" width="3.4" height="2" rx=".8" fill="#4f7f9a" />
+      <path
+        d="M-19 -1 V-14.6 Q-19 -16 -17.6 -16 H7.6 Q8.8 -16 9.5 -15 L13.4 -9 H17 Q19 -9 19 -7 V-1Z"
+        fill="#f7f4ee"
+      />
+      <path
+        d="M7 -16 H7.6 Q8.8 -16 9.5 -15 L13.4 -9 H17 Q19 -9 19 -7 V-1 H7Z"
+        fill={SHADE}
+        opacity=".07"
+      />
+      <path d="M7.4 -13.8 H8.6 L11.8 -8.8 H7.4Z" fill="#a9c6d2" />
+      <rect x="-19" y="-6.6" width="38" height="1.8" fill="#c9503a" />
+      <path
+        d="M-7.9 -14 h1.8 v1.8 h1.8 v1.8 h-1.8 v1.8 h-1.8 v-1.8 h-1.8 v-1.8 h1.8Z"
+        fill="#c9503a"
+      />
+      <rect x="-19" y="-2.2" width="38.6" height="1.4" rx=".6" fill="#8a9aa8" />
+      <rect x="18" y="-8.8" width="1.2" height="1.6" rx=".5" fill="#f5b452" />
+      <path d="M-15.4 -1 A4.4 4.4 0 0 1 -6.6 -1Z" fill="#8a9aa8" />
+      <path d="M6.6 -1 A4.4 4.4 0 0 1 15.4 -1Z" fill="#8a9aa8" />
+      <Wheel cx={-11} />
+      <Wheel cx={11} />
     </g>
   );
 }
@@ -1049,6 +1081,14 @@ export function ExposomeScene({ id, active, label }: Props) {
             seed={i}
           />
         ))}
+        {/* calle en pendiente al pie de la primera fila: las personas pisan
+            esta banda, no las fachadas */}
+        <path d="M372 373.4 L640 260.8 V277.4 L372 390Z" fill="#e9d7b4" />
+        <path
+          d="M372 388 L640 275.4 V277.4 L372 390Z"
+          fill={SHADE}
+          opacity=".12"
+        />
         {front.map(([x, w, h, fill], i) => (
           <Block
             key={"f" + x}
@@ -1065,8 +1105,12 @@ export function ExposomeScene({ id, active, label }: Props) {
         <rect x="626" y="114" width="2.4" height="36" fill="#7d8b96" />
         <rect x="622.6" y="124" width="9.2" height="1.4" fill="#7d8b96" />
         <circle cx="627.2" cy="112.4" r="2.6" fill="#d9573f" />
-        <Person x={624} y={281} s={0.8} kind="woman" shirt="#c56a54" />
-        <Person x={552} y={302} s={0.75} shirt="#4f7f9a" flip />
+        {/* vecinos en la calle, a la escala de las puertas */}
+        <Person x={541} y={313.4} s={0.44} shirt="#4f7f9a" flip />
+        <Person x={567} y={302} s={0.44} kind="woman" shirt="#c56a54" />
+        <Person x={572.4} y={302.6} s={0.44} kind="child" shirt="#d9a441" />
+        <Person x={600} y={288.4} s={0.44} shirt="#5f8f7a" />
+        <Person x={629} y={276.4} s={0.44} kind="woman" shirt="#b85a48" flip />
       </g>
 
       {/* colina media que separa la ciudad del valle */}
@@ -1095,63 +1139,326 @@ export function ExposomeScene({ id, active, label }: Props) {
         <Smoke x={286} y={282} r={7} tone="#7f7771" />
         <Smoke x={274} y={274} r={6} tone="#8f8781" />
 
-        {/* fábrica de ladrillo con techo de dientes de sierra */}
+        {/* fábrica de ladrillo: nave con dientes de sierra, anexo de
+            oficinas, portón, chimeneas con anillos y tanques con tuberías */}
+        <ellipse
+          cx="122"
+          cy="337"
+          rx="100"
+          ry="3.6"
+          fill={SHADE}
+          opacity=".12"
+        />
+        {/* anexo de oficinas */}
+        <rect x="26" y="314" width="30" height="22" fill="#b5694c" />
+        <rect x="26" y="314" width="30" height="22" fill="#fff" opacity=".1" />
+        <rect
+          x="26"
+          y="331.6"
+          width="30"
+          height="4.4"
+          fill={SHADE}
+          opacity=".14"
+        />
+        <rect
+          x="24.4"
+          y="311.2"
+          width="33"
+          height="3.2"
+          rx="1"
+          fill="#8f4f3a"
+        />
+        <rect
+          x="26"
+          y="314.4"
+          width="30"
+          height="1.4"
+          fill={SHADE}
+          opacity=".12"
+        />
+        <path
+          d="M30 336 V325.4 Q30 324 31.4 324 H35.6 Q37 324 37 325.4 V336Z"
+          fill="#7a4232"
+        />
+        <circle cx="35.4" cy="330.6" r=".6" fill="#efdcbc" />
+        <rect
+          x="40.4"
+          y="319.4"
+          width="12"
+          height="1.2"
+          rx=".4"
+          fill={SHADE}
+          opacity=".18"
+        />
+        <rect x="41" y="320.6" width="10.8" height="7" rx=".7" fill="#f2dcb8" />
+        <rect
+          x="41"
+          y="320.6"
+          width="10.8"
+          height="2.4"
+          rx=".7"
+          fill="#fff"
+          opacity=".28"
+        />
+        <rect x="46" y="320.6" width=".8" height="7" fill="#b5694c" />
+        <rect
+          x="40.4"
+          y="327.6"
+          width="12"
+          height="1.3"
+          rx=".4"
+          fill="#8f4f3a"
+        />
+        {/* equipo de aire sobre el anexo */}
+        <rect x="43" y="307" width="8" height="4.4" rx=".8" fill="#c7ced3" />
+        <rect
+          x="47.4"
+          y="307"
+          width="3.6"
+          height="4.4"
+          rx=".8"
+          fill={SHADE}
+          opacity=".12"
+        />
+        {/* nave principal */}
         <rect x="56" y="296" width="104" height="40" fill="#b5694c" />
         <path
           d="M55 297 L72.6 283 Q74 282 74 283.8 V296 L90.6 283 Q92 282 92 283.8 V296 L108.6 283 Q110 282 110 283.8 V296 L126.6 283 Q128 282 128 283.8 V296 L144.6 283 Q146 282 146 283.8 V296 H161 V297.6 H55Z"
           fill="#8f4f3a"
+        />
+        {/* paños claros de los lucernarios */}
+        <path
+          d="M61.4 293.6 L72 285.2 V288.4 L65.4 293.6Z M79.4 293.6 L90 285.2 V288.4 L83.4 293.6Z M97.4 293.6 L108 285.2 V288.4 L101.4 293.6Z M115.4 293.6 L126 285.2 V288.4 L119.4 293.6Z M133.4 293.6 L144 285.2 V288.4 L137.4 293.6Z"
+          fill="#efdcbc"
+          opacity=".45"
+        />
+        {/* cornisa, pilastras y zócalo */}
+        <rect
+          x="56"
+          y="299.4"
+          width="104"
+          height="1.4"
+          fill="#efdcbc"
+          opacity=".5"
+        />
+        <rect
+          x="56"
+          y="297.6"
+          width="104"
+          height="1.4"
+          fill={SHADE}
+          opacity=".12"
+        />
+        <path
+          d="M76.2 301 h1.6 v30.6 h-1.6Z M94.2 301 h1.6 v30.6 h-1.6Z M112.2 301 h1.6 v30.6 h-1.6Z M130.2 301 h1.6 v30.6 h-1.6Z"
+          fill={SHADE}
+          opacity=".08"
+        />
+        <rect
+          x="56"
+          y="331.6"
+          width="104"
+          height="4.4"
+          fill={SHADE}
+          opacity=".14"
+        />
+        {/* ventanales industriales de varios paños */}
+        {[62, 80, 98, 116].map((x, i) => (
+          <g key={x}>
+            <rect
+              x={x - 1}
+              y="303.4"
+              width="14"
+              height="1.6"
+              rx=".5"
+              fill={SHADE}
+              opacity=".18"
+            />
+            <rect x={x} y="305" width="12" height="13" rx=".8" fill="#f2dcb8" />
+            <rect
+              x={x}
+              y="305"
+              width="12"
+              height="3.8"
+              rx=".8"
+              fill="#fff"
+              opacity=".28"
+            />
+            <rect
+              x={x + (i % 2 ? 4.3 : 8.4)}
+              y={i % 2 ? 309.7 : 314.1}
+              width="3.5"
+              height="3.8"
+              fill={SHADE}
+              opacity=".12"
+            />
+            <path
+              d={`M${x + 3.6} 305 h.7 v13 h-.7Z M${x + 7.7} 305 h.7 v13 h-.7Z M${x} 309 h12 v.7 h-12Z M${x} 313.4 h12 v.7 h-12Z`}
+              fill="#b5694c"
+            />
+            <rect
+              x={x - 1}
+              y="318"
+              width="14"
+              height="1.6"
+              rx=".5"
+              fill="#8f4f3a"
+            />
+          </g>
+        ))}
+        {/* portón enrollable en el costado */}
+        <rect
+          x="139.4"
+          y="312.2"
+          width="17.2"
+          height="1.8"
+          rx=".5"
+          fill="#8f4f3a"
+        />
+        <rect x="140.6" y="314" width="14.8" height="22" fill="#7d8b96" />
+        <path
+          d="M140.6 317 h14.8 v.7 h-14.8Z M140.6 320.4 h14.8 v.7 h-14.8Z M140.6 323.8 h14.8 v.7 h-14.8Z M140.6 327.2 h14.8 v.7 h-14.8Z M140.6 330.6 h14.8 v.7 h-14.8Z"
+          fill={SHADE}
+          opacity=".18"
         />
         <path
           d="M136 336 V289.7 L144.6 283 Q146 282 146 283.8 V296 H160 V336Z"
           fill="#000"
           opacity=".12"
         />
-        {[64, 82, 100, 118].map((x) => (
-          <rect
-            key={x}
-            x={x}
-            y="308"
-            width="10"
-            height="8"
-            rx="1"
-            fill="#f2dcb8"
-            opacity=".9"
-          />
-        ))}
-        {/* chimeneas cónicas con remate */}
+        {/* chimeneas cónicas con base, anillos y remate */}
+        <path d="M75.2 296 L75.6 291.4 H90.4 L90.8 296Z" fill="#8f4f3a" />
         <path d="M76.6 296 L78.4 245 H87.6 L89.4 296Z" fill="#9f5a41" />
         <path
           d="M77.2 245.6 V243.4 Q77.2 242 78.6 242 H87.4 Q88.8 242 88.8 243.4 V245.6Z"
           fill="#8f4f3a"
         />
         <path d="M78.1 252 H87.9 L88 256 H78Z" fill="#efdcbc" />
+        <path d="M77.7 266 H88.3 L88.4 268.6 H77.6Z" fill="#efdcbc" />
+        <path
+          d="M77.3 278 H88.7 L88.75 279.4 H77.25Z"
+          fill={SHADE}
+          opacity=".16"
+        />
         <path d="M83.4 245 H87.6 L89.4 296 H83.4Z" fill="#000" opacity=".14" />
+        <path d="M111.4 296 L111.8 291.4 H125.2 L125.6 296Z" fill="#8f4f3a" />
         <path d="M112.8 296 L114.4 257 H122.6 L124.2 296Z" fill="#9f5a41" />
         <path
           d="M113.2 257.6 V255.4 Q113.2 254 114.6 254 H122.4 Q123.8 254 123.8 255.4 V257.6Z"
           fill="#8f4f3a"
         />
         <path d="M114.2 263 H122.8 L122.9 267 H114.1Z" fill="#efdcbc" />
+        <path d="M113.7 276 H123.3 L123.4 278.6 H113.6Z" fill="#efdcbc" />
         <path
           d="M118.8 257 H122.6 L124.2 296 H118.8Z"
           fill="#000"
           opacity=".14"
         />
+        {/* chimenea metálica delgada */}
+        <rect x="150.4" y="268" width="3.4" height="28" fill="#7d8b96" />
+        <rect
+          x="152.2"
+          y="268"
+          width="1.6"
+          height="28"
+          fill={SHADE}
+          opacity=".16"
+        />
+        <rect x="149.6" y="266.4" width="5" height="2" rx=".6" fill="#5b524c" />
+        <rect
+          x="150.4"
+          y="281"
+          width="3.4"
+          height="1"
+          fill={SHADE}
+          opacity=".2"
+        />
         <Smoke x={84} y={236} r={7} />
         <Smoke x={119} y={248} r={6} />
-        {/* tanques */}
+        <Smoke x={152} y={260} r={3.4} tone="#a8a19a" />
+        {/* tanques sobre zócalo, con zunchos, escalera y tuberías */}
+        <rect x="163.6" y="334.2" width="38.8" height="1.8" fill="#7d8b96" />
+        <path d="M160 304 H174.8 V309.4 H173.2 V305.6 H160Z" fill="#7d8b96" />
         <path
-          d="M165.6 336 V316 Q165.6 308.6 174 308.6 Q182.4 308.6 182.4 316 V336Z"
+          d="M160 321 H166 V322.8 H160Z M182 324 H186 V325.8 H182Z"
+          fill="#7d8b96"
+        />
+        <path
+          d="M165.6 334.4 V316 Q165.6 308.6 174 308.6 Q182.4 308.6 182.4 316 V334.4Z"
           fill="#c7ced3"
         />
         <path
-          d="M176.4 309.2 Q182.4 310.4 182.4 316 V336 H176.4Z"
+          d="M165.6 318 h16.8 v1 h-16.8Z M165.6 326.4 h16.8 v1 h-16.8Z"
+          fill={SHADE}
+          opacity=".12"
+        />
+        <path
+          d="M176.4 309.2 Q182.4 310.4 182.4 316 V334.4 H176.4Z"
           fill="#000"
           opacity=".1"
         />
         <path
-          d="M185.6 336 V321 Q185.6 314.6 193 314.6 Q200.4 314.6 200.4 321 V336Z"
+          d="M167.6 312.4 h.7 v22 h-.7Z M170.5 310.6 h.7 v23.8 h-.7Z M167.6 315 h3.6 v.6 h-3.6Z M167.6 318.6 h3.6 v.6 h-3.6Z M167.6 322.2 h3.6 v.6 h-3.6Z M167.6 325.8 h3.6 v.6 h-3.6Z M167.6 329.4 h3.6 v.6 h-3.6Z"
+          fill="#7d8b96"
+        />
+        <path
+          d="M185.6 334.4 V321 Q185.6 314.6 193 314.6 Q200.4 314.6 200.4 321 V334.4Z"
           fill="#d4dade"
+        />
+        <path
+          d="M185.6 323 h14.8 v1 h-14.8Z M185.6 329.6 h14.8 v1 h-14.8Z"
+          fill={SHADE}
+          opacity=".1"
+        />
+        <path
+          d="M195.2 315.2 Q200.4 316.6 200.4 321 V334.4 H195.2Z"
+          fill="#000"
+          opacity=".08"
+        />
+        {/* cajas junto a los tanques */}
+        <ellipse
+          cx="214"
+          cy="336.6"
+          rx="10"
+          ry="1.4"
+          fill={SHADE}
+          opacity=".12"
+        />
+        <rect
+          x="206"
+          y="328.6"
+          width="8.4"
+          height="7.4"
+          rx=".5"
+          fill="#d9a960"
+        />
+        <rect
+          x="211"
+          y="328.6"
+          width="3.4"
+          height="7.4"
+          rx=".5"
+          fill={SHADE}
+          opacity=".12"
+        />
+        <rect
+          x="206"
+          y="328.6"
+          width="8.4"
+          height="1.2"
+          rx=".5"
+          fill="#fff"
+          opacity=".22"
+        />
+        <rect x="215.2" y="331" width="6" height="5" rx=".5" fill="#c98d68" />
+        <rect
+          x="218.6"
+          y="331"
+          width="2.6"
+          height="5"
+          rx=".5"
+          fill={SHADE}
+          opacity=".12"
         />
 
         {/* carretera como banda plana con marcas centrales; sube angostándose
@@ -1177,20 +1484,63 @@ export function ExposomeScene({ id, active, label }: Props) {
         <Truck x={42} y={394} />
         <Car x={118} y={403} color="#5f8f7a" flip />
         <Bus x={196} y={400} />
-        {/* postes y cables */}
+        {/* postes: fuste con sombra, dos crucetas, aisladores y cables con
+            catenaria */}
+        <path
+          d="M19.4 339.6 Q82 353 145.4 339.6 Q215 354 285.4 339.6 M30.6 339.6 Q93 351.6 156.6 339.6 Q226 352.6 296.6 339.6"
+          stroke="#6b5a4a"
+          strokeWidth=".6"
+          fill="none"
+          opacity=".65"
+        />
+        <path
+          d="M25 347.2 Q88 358.6 151 347.2 Q220 359.6 291 347.2"
+          stroke="#6b5a4a"
+          strokeWidth=".5"
+          fill="none"
+          opacity=".45"
+        />
         {[24, 150, 290].map((x) => (
           <g key={x}>
-            <rect x={x} y="338" width="2" height="40" fill="#7a5a44" />
-            <rect x={x - 5} y="342" width="12" height="1.6" fill="#7a5a44" />
+            <ellipse
+              cx={x + 2.6}
+              cy="378.2"
+              rx="5.4"
+              ry="1.1"
+              fill={SHADE}
+              opacity=".14"
+            />
+            <path
+              d={`M${x - 0.3} 378 L${x + 0.1} 336.4 H${x + 1.9} L${x + 2.3} 378Z`}
+              fill="#7a5a44"
+            />
+            <path
+              d={`M${x + 1} 336.4 H${x + 1.9} L${x + 2.3} 378 H${x + 1}Z`}
+              fill={SHADE}
+              opacity=".16"
+            />
+            <rect
+              x={x - 6}
+              y="341"
+              width="14"
+              height="1.5"
+              rx=".5"
+              fill="#6b4c3a"
+            />
+            <rect
+              x={x - 3.4}
+              y="347"
+              width="8.8"
+              height="1.3"
+              rx=".5"
+              fill="#6b4c3a"
+            />
+            <path
+              d={`M${x - 5.2} 341 v-1.6 h1.2 v1.6Z M${x + 6} 341 v-1.6 h1.2 v1.6Z`}
+              fill="#c7ced3"
+            />
           </g>
         ))}
-        <path
-          d="M25 343 Q88 356 151 343 Q220 356 291 343"
-          stroke="#6b5a4a"
-          strokeWidth=".7"
-          fill="none"
-          opacity=".6"
-        />
 
         {pm.map(([x, y, r, c]) => (
           <circle
@@ -1236,7 +1586,7 @@ export function ExposomeScene({ id, active, label }: Props) {
             fill="#3e3632"
           />
         </g>
-        <Person x={446} y={496} s={0.95} kind="woman" shirt="#b85a48" flip />
+        <Person x={445} y={495} s={0.8} kind="woman" shirt="#b85a48" flip />
 
         {/* vivienda 2: cocina limpia (gas) y luz */}
         <House x={472} y={490} w={56} roof="#8a9aa8" tin />
@@ -1663,63 +2013,251 @@ export function ExposomeScene({ id, active, label }: Props) {
       {/* Salud de la población: centro de salud, personas y pulmones */}
       <g className="dim dim3">
         <ellipse cx="170" cy="566" rx="150" ry="24" fill="#ecdcbc" />
-        {/* centro de salud */}
-        <ellipse cx="128" cy="558" rx="74" ry="4" fill="#000" opacity=".12" />
-        <rect x="62" y="506" width="132" height="50" fill="#f7f3ea" />
-        <rect
-          x="162"
-          y="506"
-          width="32"
-          height="50"
-          fill="#000"
-          opacity=".06"
-        />
-        <path
-          d="M54.6 500 Q54.6 497.6 57 497.6 H199 Q201.4 497.6 201.4 500 V505 Q201.4 507 199.4 507 H56.6 Q54.6 507 54.6 505Z"
-          fill="#5f8f7a"
-        />
-        <path
-          d="M54.6 504 H201.4 V505 Q201.4 507 199.4 507 H56.6 Q54.6 507 54.6 505Z"
-          fill="#000"
-          opacity=".12"
-        />
-        <path
-          d="M114 556 V527 Q114 524 117 524 H133 Q136 524 136 527 V556Z"
-          fill="#bcd6d6"
-        />
-        <rect x="114" y="524" width="22" height="8" fill="#fff" opacity=".35" />
-        {[74, 146].map((x) => (
+        {/* centro de salud: bloque central más alto con cruz y marquesina,
+            dos alas de dos plantas, equipos en la azotea y ambulancia */}
+        <ellipse cx="130" cy="558" rx="82" ry="4.2" fill="#000" opacity=".12" />
+        {[58, 146].map((x) => (
           <g key={x}>
+            <rect x={x} y="514" width="54" height="42" fill="#f7f3ea" />
             <rect
-              x={x}
-              y="518"
-              width="26"
-              height="16"
-              rx="1.5"
-              fill="#a9c6d2"
+              x={x - 2.6}
+              y="508.6"
+              width="59.2"
+              height="6"
+              rx="1.6"
+              fill="#5f8f7a"
+            />
+            <rect
+              x={x - 2.6}
+              y="512.4"
+              width="59.2"
+              height="2.2"
+              rx="1"
+              fill={SHADE}
+              opacity=".12"
             />
             <rect
               x={x}
-              y="518"
-              width="26"
-              height="5"
-              fill="#fff"
-              opacity=".3"
+              y="514.6"
+              width="54"
+              height="1.6"
+              fill={SHADE}
+              opacity=".08"
             />
+            <rect
+              x={x}
+              y="534.2"
+              width="54"
+              height="1.2"
+              fill="#5f8f7a"
+              opacity=".55"
+            />
+            <rect
+              x={x}
+              y="551.6"
+              width="54"
+              height="4.4"
+              fill={SHADE}
+              opacity=".08"
+            />
+            {[6, 21.5, 37].flatMap((dx) =>
+              [519.4, 539.4].map((wy) => (
+                <g key={dx + "-" + wy}>
+                  <rect
+                    x={x + dx}
+                    y={wy}
+                    width="11"
+                    height="9.4"
+                    rx=".9"
+                    fill="#a9c6d2"
+                  />
+                  <rect
+                    x={x + dx}
+                    y={wy}
+                    width="11"
+                    height="3"
+                    rx=".9"
+                    fill="#fff"
+                    opacity=".3"
+                  />
+                  <rect
+                    x={x + dx + 5.1}
+                    y={wy}
+                    width=".8"
+                    height="9.4"
+                    fill="#f7f3ea"
+                  />
+                  <rect
+                    x={x + dx - 0.8}
+                    y={wy + 9.4}
+                    width="12.6"
+                    height="1.3"
+                    rx=".4"
+                    fill={SHADE}
+                    opacity=".16"
+                  />
+                </g>
+              )),
+            )}
           </g>
         ))}
-        {/* cartel con cruz */}
-        <rect x="121" y="470" width="6" height="28" fill="#8a9aa8" />
-        <rect x="108" y="456" width="32" height="24" rx="5" fill="#fbf7ef" />
+        {/* sombras propias del ala derecha */}
+        <rect
+          x="150"
+          y="514.6"
+          width="6"
+          height="41.4"
+          fill={SHADE}
+          opacity=".06"
+        />
+        <rect
+          x="188"
+          y="514"
+          width="12"
+          height="42"
+          fill={SHADE}
+          opacity=".06"
+        />
+        {/* equipos en las azoteas */}
+        <rect x="66" y="503.6" width="10" height="5" rx=".8" fill="#c7ced3" />
+        <rect
+          x="71.6"
+          y="503.6"
+          width="4.4"
+          height="5"
+          rx=".8"
+          fill={SHADE}
+          opacity=".12"
+        />
+        <rect x="80" y="505" width="6" height="3.6" rx=".7" fill="#d4dade" />
         <path
+          d="M176 508.6 V503.2 Q176 500.6 178.6 500.6 H185.4 Q188 500.6 188 503.2 V508.6Z"
+          fill="#7fa6bf"
+        />
+        <path
+          d="M183 500.6 H185.4 Q188 500.6 188 503.2 V508.6 H183Z"
+          fill={SHADE}
+          opacity=".12"
+        />
+        {/* bloque central */}
+        <rect x="108" y="494" width="42" height="62" fill="#fbf7ef" />
+        <rect
+          x="140"
+          y="494"
+          width="10"
+          height="62"
+          fill={SHADE}
+          opacity=".06"
+        />
+        <rect
+          x="105.4"
+          y="488.6"
+          width="47.2"
+          height="6"
+          rx="1.6"
+          fill="#5f8f7a"
+        />
+        <rect
+          x="105.4"
+          y="492.4"
+          width="47.2"
+          height="2.2"
+          rx="1"
+          fill={SHADE}
+          opacity=".12"
+        />
+        <rect
+          x="108"
+          y="494.6"
+          width="42"
+          height="1.6"
+          fill={SHADE}
+          opacity=".08"
+        />
+        {/* asta con banderín */}
+        <rect x="128.4" y="474" width="1.2" height="14.6" fill="#8a9aa8" />
+        <path d="M129.6 475 H139 L136.8 478 L139 481 H129.6Z" fill="#5f8f7a" />
+        {/* cruz sobre un disco claro */}
+        <circle cx="129" cy="507.6" r="9.6" fill="#f1e7d6" />
+        <path
+          transform="translate(47.78 201.06) scale(.655)"
           d="M122 460 H126 Q127 460 127 461 V465 H131 Q132 465 132 466 V470 Q132 471 131 471 H127 V475 Q127 476 126 476 H122 Q121 476 121 475 V471 H117 Q116 471 116 470 V466 Q116 465 117 465 H121 V461 Q121 460 122 460Z"
           fill="#c9503a"
         />
+        {/* ventana corrida sobre la entrada */}
+        <rect x="114" y="521" width="30" height="6.4" rx=".9" fill="#a9c6d2" />
+        <rect
+          x="114"
+          y="521"
+          width="30"
+          height="2.2"
+          rx=".9"
+          fill="#fff"
+          opacity=".3"
+        />
+        <path
+          d="M121.2 521 h.8 v6.4 h-.8Z M128.6 521 h.8 v6.4 h-.8Z M136 521 h.8 v6.4 h-.8Z"
+          fill="#fbf7ef"
+        />
+        {/* puerta de vidrio de dos hojas */}
+        <path
+          d="M117 556 V538.4 Q117 537 118.4 537 H139.6 Q141 537 141 538.4 V556Z"
+          fill="#bcd6d6"
+        />
+        <rect
+          x="117"
+          y="537"
+          width="24"
+          height="5"
+          rx="1"
+          fill="#fff"
+          opacity=".35"
+        />
+        <rect x="128.6" y="537" width=".8" height="19" fill="#fbf7ef" />
+        <path
+          d="M126.6 546 h.8 v3.4 h-.8Z M130.6 546 h.8 v3.4 h-.8Z"
+          fill="#6f8796"
+        />
+        {/* marquesina sobre dos apoyos */}
+        <rect
+          x="108"
+          y="534.4"
+          width="42"
+          height="2"
+          fill={SHADE}
+          opacity=".1"
+        />
+        <rect x="109.4" y="534" width="1.6" height="22" fill="#8a9aa8" />
+        <rect x="147" y="534" width="1.6" height="22" fill="#8a9aa8" />
+        <rect x="105" y="530.4" width="48" height="4" rx="1.2" fill="#5f8f7a" />
+        <rect
+          x="105"
+          y="532.8"
+          width="48"
+          height="1.6"
+          rx=".8"
+          fill={SHADE}
+          opacity=".14"
+        />
+        {/* gradas de la entrada */}
+        <rect x="112" y="555.2" width="34" height="2" rx=".5" fill="#e6dccb" />
+        <rect x="109" y="557" width="40" height="2.2" rx=".5" fill="#d9ccb4" />
+        {/* arbustos al pie de las alas */}
+        <path
+          d="M60 556.4 Q59.4 551.6 64 551.4 Q66 548.6 70 550.6 Q74.6 549.8 75 554 Q79.4 553.4 79.6 556.4Z M182 556.4 Q181.6 552.4 185.6 552 Q187.6 549.4 191.4 551.2 Q195.6 550.6 196 554.4 Q199.4 554 199.6 556.4Z"
+          fill="#6f9462"
+        />
+        <path
+          d="M70 550.6 Q74.6 549.8 75 554 Q79.4 553.4 79.6 556.4 H71.6 Q73.4 553.4 70 550.6Z M191.4 551.2 Q195.6 550.6 196 554.4 Q199.4 554 199.6 556.4 H192.8 Q194.2 553.6 191.4 551.2Z"
+          fill={SHADE}
+          opacity=".12"
+        />
+        <Ambulance x={84} y={574} />
 
-        <Person x={210} y={560} kind="nurse" shirt="#f7f4ee" />
-        <Person x={230} y={562} kind="woman" shirt="#c56a54" />
-        <Person x={244} y={563} kind="child" shirt="#d9a441" />
-        <Person x={264} y={562} shirt="#4f7f9a" flip />
+        <Person x={212} y={561} s={0.88} kind="nurse" shirt="#f7f4ee" />
+        <Person x={231} y={563} s={0.88} kind="woman" shirt="#c56a54" />
+        <Person x={244} y={564} s={0.88} kind="child" shirt="#d9a441" />
+        <Person x={263} y={563} s={0.88} shirt="#4f7f9a" flip />
 
         {/* burbuja con pulmones: el órgano que afecta la tuberculosis */}
         <path
