@@ -1692,7 +1692,7 @@ main#contenido .about-strip h2 {
   color: #5f564c;
   font: inherit;
 }
-.expo-steps button span {
+.expo-steps button > span {
   display: grid;
   place-items: center;
   width: 1.6rem;
@@ -1708,16 +1708,16 @@ main#contenido .about-strip h2 {
     background 0.3s,
     color 0.3s;
 }
-.expo-steps button[data-done="true"] span,
-.expo-steps button[aria-current="step"] span {
+.expo-steps button[data-done="true"] > span,
+.expo-steps button[aria-current="step"] > span {
   background: var(--c);
   color: #fffdf8;
 }
-.expo-steps button[aria-current="step"] span {
+.expo-steps button[aria-current="step"] > span {
   transform: scale(1.18);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent);
 }
-.expo-steps button:hover span {
+.expo-steps button:hover > span {
   transform: scale(1.12);
 }
 .expo-steps button:focus-visible {
@@ -1751,7 +1751,7 @@ main#contenido .about-strip h2 {
 }
 @media (prefers-reduced-motion: reduce) {
   .expo-steps::after,
-  .expo-steps button span {
+  .expo-steps button > span {
     transition: none;
   }
 }

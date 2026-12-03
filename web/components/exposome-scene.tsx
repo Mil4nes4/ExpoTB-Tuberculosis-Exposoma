@@ -38,7 +38,9 @@ const SHADE = "#000";
 
 type PersonKind = "man" | "woman" | "child" | "nurse";
 
-// Persona sin rostro. (x, y) es el punto de los pies.
+// Persona sin rostro. (x, y) es el punto de los pies. Cada prenda es una
+// sola silueta (hombros, brazos y manos unidos al torso) para que la figura
+// se lea completa sin contornos.
 function Person({
   x,
   y,
@@ -58,6 +60,22 @@ function Person({
   const hair = "#3a2a22";
   const k = kind === "child" ? 0.7 : 1;
   const coat = kind === "nurse" ? "#f7f4ee" : shirt;
+  // Torso con brazos: hombros redondeados y brazos que se separan un poco.
+  const torso =
+    kind === "woman"
+      ? "M-2.2 -22 Q-4.9 -21.8 -5.7 -19.5 L-6.9 -13.2 Q-7.1 -11.7 -5.8 -11.5 Q-4.7 -11.4 -4.5 -12.7 L-4.1 -15.6 L-4.5 -13.9 H4.5 L4.1 -15.6 L4.5 -12.7 Q4.7 -11.4 5.8 -11.5 Q7.1 -11.7 6.9 -13.2 L5.7 -19.5 Q4.9 -21.8 2.2 -22Z"
+      : kind === "nurse"
+        ? "M-2.4 -21.6 Q-5.2 -21.4 -6.2 -19.2 L-7.4 -12.4 Q-7.6 -10.6 -6.2 -10.4 Q-5 -10.3 -4.8 -11.8 L-4.5 -14.6 L-5.4 -6.8 Q-5.5 -6 -4.7 -6 H4.7 Q5.5 -6 5.4 -6.8 L4.5 -14.6 L4.8 -11.8 Q5 -10.3 6.2 -10.4 Q7.6 -10.6 7.4 -12.4 L6.2 -19.2 Q5.2 -21.4 2.4 -21.6Z"
+        : "M-2.4 -21.6 Q-5.2 -21.4 -6.2 -19.2 L-7.4 -12.4 Q-7.6 -10.6 -6.2 -10.4 Q-5 -10.3 -4.8 -11.8 L-4.4 -15.4 L-4.6 -9.7 Q-4.6 -9 -3.9 -9 H3.9 Q4.6 -9 4.6 -9.7 L4.4 -15.4 L4.8 -11.8 Q5 -10.3 6.2 -10.4 Q7.6 -10.6 7.4 -12.4 L6.2 -19.2 Q5.2 -21.4 2.4 -21.6Z";
+  // Mitad derecha del torso, en sombra.
+  const torsoShade =
+    kind === "woman"
+      ? "M.4 -22 H2.2 Q4.9 -21.8 5.7 -19.5 L6.9 -13.2 Q7.1 -11.7 5.8 -11.5 Q4.7 -11.4 4.5 -12.7 L4.1 -15.6 L4.5 -13.9 H.4Z"
+      : kind === "nurse"
+        ? "M.4 -21.6 H2.4 Q5.2 -21.4 6.2 -19.2 L7.4 -12.4 Q7.6 -10.6 6.2 -10.4 Q5 -10.3 4.8 -11.8 L4.5 -14.6 L5.4 -6.8 Q5.5 -6 4.7 -6 H.4Z"
+        : "M.4 -21.6 H2.4 Q5.2 -21.4 6.2 -19.2 L7.4 -12.4 Q7.6 -10.6 6.2 -10.4 Q5 -10.3 4.8 -11.8 L4.4 -15.4 L4.6 -9.7 Q4.6 -9 3.9 -9 H.4Z";
+  const handY = kind === "woman" ? -11.4 : -10.3;
+  const handX = kind === "woman" ? 6.3 : 6.8;
   return (
     <g
       transform={`translate(${x} ${y}) scale(${(flip ? -s : s) * k} ${s * k})`}
@@ -65,86 +83,94 @@ function Person({
       <ellipse cy="0.6" rx="7.5" ry="1.7" fill={SHADE} opacity=".12" />
       {kind === "woman" ? (
         <>
-          <rect x="-2.4" y="-5" width="2" height="5" rx="1" fill={skin} />
-          <rect x=".5" y="-5" width="2" height="5" rx="1" fill={skin} />
-          <path d="M-5.5 -14 H5.5 L8 -4 H-8Z" fill={shirt} />
-          <path d="M1 -14 H5.5 L8 -4 H2Z" fill={SHADE} opacity=".12" />
+          {/* piernas que asoman bajo la pollera */}
           <path
-            d="M-4.6 -14 Q-5 -21 -2.4 -22 H2.4 Q5 -21 4.6 -14Z"
-            fill="#c9785f"
+            d="M-2.6 -4 H-.6 L-.8 -.5 Q-.9 0 -1.5 0 H-2.6 Q-3.3 0 -3.1 -.7Z M.6 -4 H2.6 L3.1 -.7 Q3.3 0 2.6 0 H1.5 Q.9 0 .8 -.5Z"
+            fill={skin}
+          />
+          {/* pollera acampanada con ruedo curvo */}
+          <path
+            d="M-4.3 -14.4 Q-5.6 -9.2 -7.9 -4.9 Q-8.4 -3.8 -7.2 -3.5 Q0 -2.5 7.2 -3.5 Q8.4 -3.8 7.9 -4.9 Q5.6 -9.2 4.3 -14.4Z"
+            fill={shirt}
+          />
+          <path
+            d="M.6 -14.4 H4.3 Q5.6 -9.2 7.9 -4.9 Q8.4 -3.8 7.2 -3.5 Q4.6 -3.1 1.8 -3Z"
+            fill={SHADE}
+            opacity=".12"
           />
         </>
       ) : (
         <>
-          <rect
-            x="-3.4"
-            y="-10"
-            width="3"
-            height="10"
-            rx="1.4"
-            fill="#4b423c"
-          />
-          <rect x=".4" y="-10" width="3" height="10" rx="1.4" fill="#3d3530" />
+          {/* pantalón: dos piernas unidas en la cadera, algo cónicas */}
           <path
-            d="M-4.8 -9 Q-5.4 -20 -2.6 -21.5 H2.6 Q5.4 -20 4.8 -9Z"
-            fill={coat}
+            d={
+              kind === "nurse"
+                ? "M-3.6 -7 L-3.4 -1.1 Q-3.4 0 -2.3 0 H-1 Q-.4 0 -.4 -.6 L-.1 -6 H.1 L.4 -.6 Q.4 0 1 0 H2.3 Q3.4 0 3.4 -1.1 L3.6 -7Z"
+                : "M-3.7 -10.2 L-3.4 -1.1 Q-3.4 0 -2.3 0 H-1 Q-.4 0 -.4 -.6 L-.1 -7.4 H.1 L.4 -.6 Q.4 0 1 0 H2.3 Q3.4 0 3.4 -1.1 L3.7 -10.2Z"
+            }
+            fill={kind === "nurse" ? "#6f8aa0" : "#4b423c"}
+          />
+          <path
+            d={
+              kind === "nurse"
+                ? "M.1 -6 L.4 -.6 Q.4 0 1 0 H2.3 Q3.4 0 3.4 -1.1 L3.6 -7 H.1Z"
+                : "M.1 -7.4 L.4 -.6 Q.4 0 1 0 H2.3 Q3.4 0 3.4 -1.1 L3.7 -10.2 H.1Z"
+            }
+            fill={SHADE}
+            opacity=".18"
           />
         </>
       )}
-      <path
-        d={
-          kind === "woman"
-            ? "M.5 -22 H2.4 Q5 -21 4.6 -14 H.5Z"
-            : "M.5 -21.5 H2.6 Q5.4 -20 4.8 -9 H.5Z"
-        }
-        fill={SHADE}
-        opacity=".13"
-      />
-      {/* brazos: cápsulas del mismo tono, un poco más oscuras */}
-      <rect x="-7.2" y="-20" width="2.6" height="10" rx="1.3" fill={coat} />
-      <rect
-        x="-7.2"
-        y="-20"
-        width="2.6"
-        height="10"
-        rx="1.3"
-        fill={SHADE}
-        opacity=".1"
-      />
-      <rect x="4.6" y="-20" width="2.6" height="10" rx="1.3" fill={coat} />
-      <rect
-        x="4.6"
-        y="-20"
-        width="2.6"
-        height="10"
-        rx="1.3"
-        fill={SHADE}
-        opacity=".2"
-      />
-      <circle cy="-26" r="4.2" fill={skin} />
-      <path d="M0 -30.2 A4.2 4.2 0 0 1 0 -21.8Z" fill={SHADE} opacity=".1" />
+      <path d={torso} fill={coat} />
+      <path d={torsoShade} fill={SHADE} opacity=".13" />
+      {/* manos y cuello */}
+      <circle cx={-handX} cy={handY} r="1.25" fill={skin} />
+      <circle cx={handX} cy={handY} r="1.25" fill={skin} />
+      <path d="M-1.2 -23.4 H1.2 V-21.4 Q0 -20.8 -1.2 -21.4Z" fill={skin} />
+      {/* cabeza ligeramente ovalada */}
+      <ellipse cy="-26.4" rx="3.9" ry="4.3" fill={skin} />
+      <path d="M0 -30.7 A3.9 4.3 0 0 1 0 -22.1Z" fill={SHADE} opacity=".1" />
       {kind === "nurse" ? (
-        <path d="M-4.4 -27 a4.4 4.4 0 0 1 8.8 0Z" fill="#f7f4ee" />
+        <>
+          <path
+            d="M-4 -27.2 Q-4.3 -31.2 0 -31.3 Q4.3 -31.2 4 -27.2 Q3.2 -28.8 0 -29 Q-3.2 -28.8 -4 -27.2Z"
+            fill={hair}
+          />
+          <path
+            d="M-3.4 -29.6 Q-3.2 -32.6 0 -32.7 Q3.2 -32.6 3.4 -29.6 Q0 -30.4 -3.4 -29.6Z"
+            fill="#f7f4ee"
+          />
+        </>
       ) : kind === "woman" ? (
         <>
-          <path d="M-4.3 -26.4 a4.3 4.3 0 0 1 8.6 0Z" fill={hair} />
-          <ellipse cy="-29.6" rx="5.6" ry="1.3" fill="#5d4034" />
-          <path d="M-2.8 -29.6 a2.8 2.6 0 0 1 5.6 0Z" fill="#6f4c3d" />
+          {/* cabello recogido y sombrero de copa baja */}
+          <path
+            d="M-4.1 -26.2 Q-4.4 -30.6 0 -30.8 Q4.4 -30.6 4.1 -26.2 Q4.6 -23.4 3.4 -21.6 Q3.6 -25.4 2.6 -27.6 Q0 -28.8 -2.6 -27.6 Q-3.6 -25.4 -3.4 -21.6 Q-4.6 -23.4 -4.1 -26.2Z"
+            fill={hair}
+          />
+          <path
+            d="M-5.8 -29.4 Q-5.8 -30.5 -3 -30.6 Q-3.2 -33.6 0 -33.8 Q3.2 -33.6 3 -30.6 Q5.8 -30.5 5.8 -29.4 Q0 -28.4 -5.8 -29.4Z"
+            fill="#5d4034"
+          />
         </>
       ) : (
-        <path d="M-4.3 -26.4 a4.3 4.3 0 0 1 8.6 0Z" fill={hair} />
+        <path
+          d="M-4 -26.4 Q-4.4 -30.9 0 -31 Q4.4 -30.9 4 -26.4 Q3.6 -28.4 0 -28.7 Q-3.6 -28.4 -4 -26.4Z"
+          fill={hair}
+        />
       )}
       {kind === "nurse" && (
-        <>
-          <rect x="-.5" y="-18" width="1" height="3.4" fill="#c4563f" />
-          <rect x="-1.7" y="-16.8" width="3.4" height="1" fill="#c4563f" />
-        </>
+        <path
+          d="M-.5 -18 H.5 V-16.8 H1.7 V-15.8 H.5 V-14.6 H-.5 V-15.8 H-1.7 V-16.8 H-.5Z"
+          fill="#c4563f"
+        />
       )}
     </g>
   );
 }
 
-// Árbol: copa de dos círculos con sombra a la derecha y tronco.
+// Árbol: copa de borde ondulado en una sola forma, tronco que se abre en
+// dos ramas y sombra a la derecha.
 function Tree({
   x,
   y,
@@ -159,15 +185,20 @@ function Tree({
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <ellipse cy="1" rx="12" ry="2.4" fill={SHADE} opacity=".12" />
-      <rect x="-1.8" y="-14" width="3.6" height="15" rx="1.4" fill="#7a5038" />
-      <circle cx="-4" cy="-20" r="9" fill={tone} />
-      <circle cx="5" cy="-24" r="10" fill={tone} />
       <path
-        d="M5 -34 A10 10 0 0 1 5 -14 A12 12 0 0 0 5 -34Z"
+        d="M-1.7 1 L-1.1 -9.6 Q-3.4 -12.6 -5.4 -14.6 L-4.4 -15.6 Q-2.2 -13.8 -.7 -12 L-.5 -16 H1 L1.2 -11.2 Q2.9 -13.4 4.8 -15 L5.7 -14.1 Q3.4 -11.8 1.7 -9.2 L2.1 1Z"
+        fill="#7a5038"
+      />
+      <path
+        d="M-12.6 -20.6 Q-13.6 -26.8 -8.4 -29.2 Q-6.8 -35.2 .2 -34.8 Q5.4 -38.4 10.4 -33.6 Q15.6 -31.4 14.8 -25.6 Q16.8 -19.8 11.6 -16.2 Q7.8 -12 2.2 -14.4 Q-3 -11.6 -7.6 -14.6 Q-12.8 -15.2 -12.6 -20.6Z"
+        fill={tone}
+      />
+      <path
+        d="M3.2 -35.8 Q5.6 -38.4 10.4 -33.6 Q15.6 -31.4 14.8 -25.6 Q16.8 -19.8 11.6 -16.2 Q7.8 -12 2.2 -14.4 Q9.4 -18.2 9.2 -25.4 Q9 -31.6 3.2 -35.8Z"
         fill={SHADE}
         opacity=".14"
       />
-      <circle cx="-6" cy="-23" r="3.4" fill="#fff" opacity=".12" />
+      <ellipse cx="-6" cy="-24" rx="3.6" ry="2.8" fill="#fff" opacity=".12" />
     </g>
   );
 }
@@ -193,6 +224,9 @@ function House({
   tin?: boolean;
 }) {
   const top = y - h;
+  const peak = top - w * 0.42;
+  // Techo a dos aguas con alero a cada lado y cumbrera apenas redondeada.
+  const roofPath = `M${x - 7} ${top + 1.4} L${x + w / 2 - 2.6} ${peak + 0.9} Q${x + w / 2} ${peak - 0.4} ${x + w / 2 + 2.6} ${peak + 0.9} L${x + w + 7} ${top + 1.4} Q${x + w + 7.6} ${top + 3.4} ${x + w + 5.6} ${top + 3.4} H${x - 5.6} Q${x - 7.6} ${top + 3.4} ${x - 7} ${top + 1.4}Z`;
   return (
     <g>
       <ellipse
@@ -212,29 +246,23 @@ function House({
         fill={SHADE}
         opacity=".08"
       />
+      <path d={roofPath} fill={roof} />
       <path
-        d={`M${x - 6} ${top + 1} L${x + w / 2} ${top - w * 0.42} L${x + w + 6} ${top + 1}Z`}
-        fill={roof}
-      />
-      <path
-        d={`M${x + w / 2} ${top - w * 0.42} L${x + w + 6} ${top + 1} L${x + w / 2} ${top + 1}Z`}
+        d={`M${x + w / 2} ${peak + 0.6} Q${x + w / 2 + 1.4} ${peak} ${x + w / 2 + 2.6} ${peak + 0.9} L${x + w + 7} ${top + 1.4} Q${x + w + 7.6} ${top + 3.4} ${x + w + 5.6} ${top + 3.4} H${x + w / 2}Z`}
         fill={SHADE}
         opacity=".16"
       />
-      {tin && (
-        <path
-          d={`M${x - 6} ${top + 1} L${x + w / 2} ${top - w * 0.42} L${x + w + 6} ${top + 1}Z`}
-          fill="#fff"
-          opacity=".08"
-        />
-      )}
-      <rect x={x} y={top} width={w} height="2.4" fill={SHADE} opacity=".1" />
+      {tin && <path d={roofPath} fill="#fff" opacity=".08" />}
       <rect
-        x={x + w * 0.16}
-        y={y - 16}
-        width="9"
-        height="16"
-        rx="1"
+        x={x}
+        y={top + 3.4}
+        width={w}
+        height="2.4"
+        fill={SHADE}
+        opacity=".1"
+      />
+      <path
+        d={`M${x + w * 0.16} ${y} V${y - 11.5} Q${x + w * 0.16} ${y - 16} ${x + w * 0.16 + 4.5} ${y - 16} Q${x + w * 0.16 + 9} ${y - 16} ${x + w * 0.16 + 9} ${y - 11.5} V${y}Z`}
         fill={door}
       />
       <rect
@@ -282,8 +310,19 @@ function Block({
   const cells: [number, number][] = [];
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) cells.push([r, c]);
+  // Remate de la azotea: pretil de puntas redondeadas y, según el edificio,
+  // caseta de escalera o tanque de agua, para variar la silueta del barrio.
+  const parapet = `M${x - 1} ${top} V${top - 1.6} Q${x - 1} ${top - 2.4} ${x - 0.2} ${top - 2.4} H${x + w + 0.2} Q${x + w + 1} ${top - 2.4} ${x + w + 1} ${top - 1.6} V${top}Z`;
+  const hut = w * 0.34;
+  const feature =
+    seed % 3 === 0
+      ? ` M${x + 3} ${top - 2} V${top - 7.4} Q${x + 3} ${top - 8.4} ${x + 4} ${top - 8.4} H${x + 3 + hut} Q${x + 4 + hut} ${top - 8.4} ${x + 4 + hut} ${top - 7.4} V${top - 2}Z`
+      : seed % 3 === 1
+        ? ` M${x + w - 10} ${top - 2} V${top - 4.6} H${x + w - 9} V${top - 2}Z M${x + w - 5} ${top - 2} V${top - 4.6} H${x + w - 4} V${top - 2}Z M${x + w - 11} ${top - 4.2} V${top - 8.6} Q${x + w - 11} ${top - 9.8} ${x + w - 9.8} ${top - 9.8} H${x + w - 4.2} Q${x + w - 3} ${top - 9.8} ${x + w - 3} ${top - 8.6} V${top - 4.2}Z`
+        : "";
   return (
     <g>
+      <path d={parapet + feature} fill={fill} />
       <rect x={x} y={top} width={w} height={h} fill={fill} />
       <rect
         x={x + w - Math.max(4, w * 0.22)}
@@ -293,14 +332,7 @@ function Block({
         fill={SHADE}
         opacity=".12"
       />
-      <rect
-        x={x - 1}
-        y={top - 2}
-        width={w + 2}
-        height="2.4"
-        fill={SHADE}
-        opacity=".14"
-      />
+      <path d={parapet + feature} fill={SHADE} opacity=".14" />
       {cells.map(([r, c]) => (
         <rect
           key={r + "-" + c}
@@ -350,16 +382,14 @@ function Cloud({
 }) {
   return (
     <g className={"cloud " + cls}>
-      <g transform={`translate(${x} ${y}) scale(${s})`} fill="#fffaf1">
-        <rect x="-26" y="-4" width="56" height="12" rx="6" />
-        <circle cx="-8" cy="-4" r="9" />
-        <circle cx="8" cy="-8" r="11" />
-        <rect
-          x="-26"
-          y="4"
-          width="56"
-          height="4"
-          rx="2"
+      <g transform={`translate(${x} ${y}) scale(${s})`}>
+        {/* nube de una sola forma: lomos redondeados y base plana */}
+        <path
+          d="M-20 8 Q-27.4 8 -26.4 1.4 Q-25.2 -3.6 -18.8 -3 Q-17.4 -11.8 -7.8 -10.8 Q-2.8 -19.8 7.6 -18.6 Q17.6 -17.2 18.8 -7.8 Q28.8 -8 30.2 .4 Q30.8 8 23 8Z"
+          fill="#fffaf1"
+        />
+        <path
+          d="M-25.6 4 Q-24.6 7.8 -20 8 H23 Q28.8 8 30.2 3.6 Q28 5.4 23 5.6 H-20 Q-23.8 5.6 -25.6 4Z"
           fill={SHADE}
           opacity=".05"
         />
@@ -534,7 +564,7 @@ export function ExposomeScene({ id, active, label }: Props) {
         {/* antena en la cima */}
         <rect x="618" y="128" width="3" height="40" fill="#7d8b96" />
         <circle cx="619.5" cy="126" r="3" fill="#d9573f" />
-        <Person x={456} y={341} s={0.8} kind="woman" shirt="#c56a54" />
+        <Person x={624} y={281} s={0.8} kind="woman" shirt="#c56a54" />
         <Person x={552} y={302} s={0.75} shirt="#4f7f9a" flip />
       </g>
 
@@ -570,14 +600,11 @@ export function ExposomeScene({ id, active, label }: Props) {
         {/* fábrica de ladrillo con techo de dientes de sierra */}
         <rect x="56" y="296" width="104" height="40" fill="#b5694c" />
         <path
-          d="M56 296 L74 282 V296 L92 282 V296 L110 282 V296 L128 282 V296 L146 282 V296 L160 296Z"
+          d="M55 297 L72.6 283 Q74 282 74 283.8 V296 L90.6 283 Q92 282 92 283.8 V296 L108.6 283 Q110 282 110 283.8 V296 L126.6 283 Q128 282 128 283.8 V296 L144.6 283 Q146 282 146 283.8 V296 H161 V297.6 H55Z"
           fill="#8f4f3a"
         />
-        <rect
-          x="136"
-          y="282"
-          width="24"
-          height="54"
+        <path
+          d="M136 336 V289.7 L144.6 283 Q146 282 146 283.8 V296 H160 V336Z"
           fill="#000"
           opacity=".12"
         />
@@ -593,26 +620,37 @@ export function ExposomeScene({ id, active, label }: Props) {
             opacity=".9"
           />
         ))}
-        <rect x="78" y="244" width="10" height="52" fill="#9f5a41" />
-        <rect x="78" y="252" width="10" height="4" fill="#efdcbc" />
-        <rect x="84" y="244" width="4" height="52" fill="#000" opacity=".14" />
-        <rect x="114" y="256" width="9" height="40" fill="#9f5a41" />
-        <rect x="114" y="263" width="9" height="4" fill="#efdcbc" />
-        <rect x="119" y="256" width="4" height="40" fill="#000" opacity=".14" />
+        {/* chimeneas cónicas con remate */}
+        <path d="M76.6 296 L78.4 245 H87.6 L89.4 296Z" fill="#9f5a41" />
+        <path
+          d="M77.2 245.6 V243.4 Q77.2 242 78.6 242 H87.4 Q88.8 242 88.8 243.4 V245.6Z"
+          fill="#8f4f3a"
+        />
+        <path d="M78.1 252 H87.9 L88 256 H78Z" fill="#efdcbc" />
+        <path d="M83.4 245 H87.6 L89.4 296 H83.4Z" fill="#000" opacity=".14" />
+        <path d="M112.8 296 L114.4 257 H122.6 L124.2 296Z" fill="#9f5a41" />
+        <path
+          d="M113.2 257.6 V255.4 Q113.2 254 114.6 254 H122.4 Q123.8 254 123.8 255.4 V257.6Z"
+          fill="#8f4f3a"
+        />
+        <path d="M114.2 263 H122.8 L122.9 267 H114.1Z" fill="#efdcbc" />
+        <path d="M118.8 257 H122.6 L124.2 296 H118.8Z" fill="#000" opacity=".14" />
         <Smoke x={84} y={236} r={7} />
         <Smoke x={119} y={248} r={6} />
         {/* tanques */}
-        <rect x="166" y="310" width="16" height="26" rx="5" fill="#c7ced3" />
-        <rect
-          x="176"
-          y="310"
-          width="6"
-          height="26"
-          rx="3"
+        <path
+          d="M165.6 336 V316 Q165.6 308.6 174 308.6 Q182.4 308.6 182.4 316 V336Z"
+          fill="#c7ced3"
+        />
+        <path
+          d="M176.4 309.2 Q182.4 310.4 182.4 316 V336 H176.4Z"
           fill="#000"
           opacity=".1"
         />
-        <rect x="186" y="316" width="14" height="20" rx="5" fill="#d4dade" />
+        <path
+          d="M185.6 336 V321 Q185.6 314.6 193 314.6 Q200.4 314.6 200.4 321 V336Z"
+          fill="#d4dade"
+        />
 
         {/* carretera como banda plana con marcas centrales */}
         <path
@@ -629,38 +667,40 @@ export function ExposomeScene({ id, active, label }: Props) {
         {/* camión */}
         <g transform="translate(42 393)">
           <ellipse cy="5" rx="20" ry="2" fill="#000" opacity=".14" />
-          <rect
-            x="-18"
-            y="-13"
-            width="24"
-            height="13"
-            rx="1.5"
+          <path
+            d="M-18 0 V-11.4 Q-18 -13 -16.4 -13 H4.4 Q6 -13 6 -11.4 V0Z"
             fill="#d9a960"
           />
-          <rect
-            x="-18"
-            y="-13"
-            width="24"
-            height="4"
+          <path
+            d="M-18 -9 V-11.4 Q-18 -13 -16.4 -13 H4.4 Q6 -13 6 -11.4 V-9Z"
             fill="#fff"
             opacity=".18"
           />
-          <rect x="7" y="-10" width="11" height="10" rx="2" fill="#c7613d" />
-          <rect x="11" y="-8" width="5" height="4" rx="1" fill="#cfe0ea" />
+          <path
+            d="M6.6 0 V-8.6 Q6.6 -10.2 8.2 -10.2 H13 Q14.4 -10.2 15.1 -9 L17.7 -4.6 Q18.4 -3.5 18.4 -2.2 V0Z"
+            fill="#c7613d"
+          />
+          <path
+            d="M11 -8.6 H13.1 Q13.8 -8.6 14.2 -7.9 L15.8 -5 H11Z"
+            fill="#cfe0ea"
+          />
           <circle cx="-11" cy="1" r="3" fill="#3a3532" />
           <circle cx="12" cy="1" r="3" fill="#3a3532" />
         </g>
         {/* bus */}
         <g transform="translate(196 400)">
           <ellipse cy="5" rx="22" ry="2" fill="#000" opacity=".14" />
-          <rect x="-20" y="-14" width="40" height="15" rx="3" fill="#3f6f96" />
-          <rect x="-17" y="-11" width="34" height="5" rx="1" fill="#cfe0ea" />
-          <rect
-            x="8"
-            y="-14"
-            width="12"
-            height="15"
-            rx="3"
+          <path
+            d="M-20 1 V-11.4 Q-20 -14 -17.4 -14 H14.6 Q18.6 -14 19.6 -10.4 L21 -4.4 Q21.4 -2.6 21.4 -1 V1Z"
+            fill="#3f6f96"
+          />
+          <path
+            d="M-17 -6 V-10 Q-17 -11 -16 -11 H15.6 Q17.2 -11 17.6 -9.4 L18.4 -6Z"
+            fill="#cfe0ea"
+          />
+          <path d="M-6 -11 H-4.8 V-6 H-6Z M5 -11 H6.2 V-6 H5Z" fill="#3f6f96" />
+          <path
+            d="M8 1 V-14 H14.6 Q18.6 -14 19.6 -10.4 L21 -4.4 Q21.4 -2.6 21.4 -1 V1Z"
             fill="#000"
             opacity=".12"
           />
@@ -706,8 +746,12 @@ export function ExposomeScene({ id, active, label }: Props) {
         />
         {/* vivienda 1: fogón de leña con humo */}
         <House x={344} y={490} w={58} />
-        <rect x="388" y="432" width="8" height="21" fill="#8f4f3a" />
-        <rect x="392" y="432" width="4" height="21" fill="#000" opacity=".14" />
+        <path d="M387.6 453 L388.4 433 H395.6 L396.4 453Z" fill="#8f4f3a" />
+        <path
+          d="M387.2 433.6 V431.6 Q387.2 430.4 388.4 430.4 H395.6 Q396.8 430.4 396.8 431.6 V433.6Z"
+          fill="#7a4232"
+        />
+        <path d="M392 433 H395.6 L396.4 453 H392Z" fill="#000" opacity=".14" />
         <Smoke x={392} y={422} r={6} tone="#7f7771" />
         <Smoke x={430} y={474} r={5} tone="#8f8781" />
         <g transform="translate(428 494)">
@@ -719,7 +763,10 @@ export function ExposomeScene({ id, active, label }: Props) {
             d="M-4 -2 Q-2 -10 1 -12 Q1 -6 4 -2Z"
             fill="#e7853f"
           />
-          <path d="M-7 -9 H7 V-5 Q7 -2 4 -2 H-4 Q-7 -2 -7 -5Z" fill="#3e3632" />
+          <path
+            d="M-7 -9.4 H7 Q7.6 -9.4 7.6 -8.8 V-8.4 H8.6 Q9.4 -8.4 9.4 -7.6 Q9.4 -6.8 8.6 -6.8 H7.4 Q7 -2 3.6 -2 H-3.6 Q-7 -2 -7.4 -6.8 H-8.6 Q-9.4 -6.8 -9.4 -7.6 Q-9.4 -8.4 -8.6 -8.4 H-7.6 V-8.8 Q-7.6 -9.4 -7 -9.4Z"
+            fill="#3e3632"
+          />
         </g>
         <Person x={446} y={496} s={0.95} kind="woman" shirt="#b85a48" flip />
 
@@ -740,11 +787,23 @@ export function ExposomeScene({ id, active, label }: Props) {
         {/* vivienda 3: tanque elevado y caseta de saneamiento */}
         <rect x="560" y="470" width="20" height="20" fill="#e3cfab" />
         <rect x="574" y="470" width="6" height="20" fill="#000" opacity=".1" />
-        <path d="M557 471 H583 L580 465 H560Z" fill="#8a9aa8" />
-        <rect x="566" y="476" width="7" height="14" rx="1" fill="#8a5a40" />
-        <rect x="600" y="440" width="2.2" height="50" fill="#6f8796" />
-        <rect x="618" y="440" width="2.2" height="50" fill="#6f8796" />
-        <rect x="596" y="424" width="28" height="18" rx="4" fill="#7fa6bf" />
+        <path
+          d="M556.4 471.4 Q556 472.4 557.2 472.4 H583 Q584.2 472.4 583.6 471.2 L580.6 465.4 Q580.2 464.6 579.2 464.6 H560.6 Q559.6 464.6 559.2 465.4Z"
+          fill="#8a9aa8"
+        />
+        <path
+          d="M566 490 V479.4 Q566 476 569.5 476 Q573 476 573 479.4 V490Z"
+          fill="#8a5a40"
+        />
+        <path
+          d="M601.4 441 H603.6 L599.4 490 H597.2Z M616.4 441 H618.6 L622.8 490 H620.6Z"
+          fill="#6f8796"
+        />
+        <path d="M600 466 H620 V467.8 H600Z" fill="#6f8796" />
+        <path
+          d="M596 441 V428.4 Q596 424 600.4 424 H619.6 Q624 424 624 428.4 V441 Q624 442.6 622.4 442.6 H597.6 Q596 442.6 596 441Z"
+          fill="#7fa6bf"
+        />
         <rect
           x="612"
           y="424"
@@ -1147,9 +1206,19 @@ export function ExposomeScene({ id, active, label }: Props) {
           fill="#000"
           opacity=".06"
         />
-        <rect x="56" y="498" width="144" height="9" rx="2" fill="#5f8f7a" />
-        <rect x="56" y="504" width="144" height="3" fill="#000" opacity=".12" />
-        <rect x="114" y="524" width="22" height="32" rx="1.5" fill="#bcd6d6" />
+        <path
+          d="M54.6 500 Q54.6 497.6 57 497.6 H199 Q201.4 497.6 201.4 500 V505 Q201.4 507 199.4 507 H56.6 Q54.6 507 54.6 505Z"
+          fill="#5f8f7a"
+        />
+        <path
+          d="M54.6 504 H201.4 V505 Q201.4 507 199.4 507 H56.6 Q54.6 507 54.6 505Z"
+          fill="#000"
+          opacity=".12"
+        />
+        <path
+          d="M114 556 V527 Q114 524 117 524 H133 Q136 524 136 527 V556Z"
+          fill="#bcd6d6"
+        />
         <rect x="114" y="524" width="22" height="8" fill="#fff" opacity=".35" />
         {[74, 146].map((x) => (
           <g key={x}>
@@ -1174,8 +1243,10 @@ export function ExposomeScene({ id, active, label }: Props) {
         {/* cartel con cruz */}
         <rect x="121" y="470" width="6" height="28" fill="#8a9aa8" />
         <rect x="108" y="456" width="32" height="24" rx="5" fill="#fbf7ef" />
-        <rect x="121" y="460" width="6" height="16" rx="1" fill="#c9503a" />
-        <rect x="116" y="465" width="16" height="6" rx="1" fill="#c9503a" />
+        <path
+          d="M122 460 H126 Q127 460 127 461 V465 H131 Q132 465 132 466 V470 Q132 471 131 471 H127 V475 Q127 476 126 476 H122 Q121 476 121 475 V471 H117 Q116 471 116 470 V466 Q116 465 117 465 H121 V461 Q121 460 122 460Z"
+          fill="#c9503a"
+        />
 
         <Person x={210} y={560} kind="nurse" shirt="#f7f4ee" />
         <Person x={230} y={562} kind="woman" shirt="#c56a54" />
@@ -1183,13 +1254,9 @@ export function ExposomeScene({ id, active, label }: Props) {
         <Person x={264} y={562} shirt="#4f7f9a" flip />
 
         {/* burbuja con pulmones: el órgano que afecta la tuberculosis */}
-        <circle cx="262" cy="490" r="24" fill="#fbf4e8" />
-        <path d="M254 512 L262 524 L268 511Z" fill="#fbf4e8" />
         <path
-          d="M262 478 V490"
-          stroke="#b5513f"
-          strokeWidth="2"
-          strokeLinecap="round"
+          d="M254.2 512.7 A24 24 0 1 1 268.4 513.1 L263.4 522.8 Q262.3 524.8 261.1 522.8Z"
+          fill="#fbf4e8"
         />
         <path
           d="M259 487 Q251 480 248 488 Q244 500 250 505 Q256 507 259 501Z"
@@ -1205,11 +1272,8 @@ export function ExposomeScene({ id, active, label }: Props) {
           opacity=".1"
         />
         <path
-          d="M262 490 Q258 492 256 496 M262 490 Q266 492 268 496"
-          stroke="#b5513f"
-          strokeWidth="1.4"
-          fill="none"
-          strokeLinecap="round"
+          d="M261 478 Q261 477 262 477 Q263 477 263 478 V489.2 Q263 490 263.8 490.6 Q266.8 492.6 268.6 495.4 Q269 496.4 268.2 496.8 Q267.4 497.2 266.9 496.4 Q265 493.6 262 491.8 Q259 493.6 257.1 496.4 Q256.6 497.2 255.8 496.8 Q255 496.4 255.4 495.4 Q257.2 492.6 260.2 490.6 Q261 490 261 489.2Z"
+          fill="#b5513f"
         />
 
         <Tree x={30} y={548} s={1.1} tone="#5a8460" />
@@ -1217,16 +1281,9 @@ export function ExposomeScene({ id, active, label }: Props) {
       </g>
 
       {/* aves lejanas */}
-      <g
-        className="bird"
-        stroke="#7a6a5a"
-        strokeWidth="1.3"
-        fill="none"
-        strokeLinecap="round"
-        opacity=".7"
-      >
-        <path d="M240 150 q5 -6 10 0 q5 -6 10 0" />
-        <path d="M276 168 q4 -5 8 0 q4 -5 8 0" />
+      <g className="bird" fill="#7a6a5a" opacity=".7">
+        <path d="M239.4 150.4 Q244.6 143.2 250 148.8 Q255.4 143.2 260.6 150.4 Q255.6 147.4 250.6 151.6 Q250 152.2 249.4 151.6 Q244.4 147.4 239.4 150.4Z" />
+        <path d="M275.5 168.3 Q279.6 162.4 284 167 Q288.4 162.4 292.5 168.3 Q288.5 165.8 284.5 169.3 Q284 169.8 283.5 169.3 Q279.5 165.8 275.5 168.3Z" />
       </g>
     </svg>
   );

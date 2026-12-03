@@ -6,7 +6,6 @@ import "../app/menu-arte.css";
 const INK = "#2b2520";
 const CREAM = "#fbf3e2";
 const PAPER = "#fffdf8";
-const LINE = "#e3d3b6";
 const EXT = ["#5b6b7a", "#3f4c58"]; // externa
 const HOG = ["#b24a2a", "#8c3920"]; // hogar
 const SOC = ["#c99a3b", "#9d7524"]; // social
@@ -171,51 +170,30 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
               <use href={`#${u}na-asi`} />
             </g>
           </g>
-          <circle
-            cx="78"
-            cy="62"
-            r="48"
-            fill="none"
-            stroke={INK}
-            strokeWidth="2"
-          />
           {/* pin sobre un país */}
           <g className="na-pin">
             <path
               d="M105 78C99 70 97 66 97 61A8 8 0 0 1 113 61C113 66 111 70 105 78Z"
               fill={INK}
-              stroke={CREAM}
-              strokeWidth="1.5"
-              strokeLinejoin="round"
             />
             <circle cx="105" cy="61" r="3" fill={CREAM} />
           </g>
           {/* lupa */}
           <g className="na-lupa">
             <path
-              d="M44 99L34 110"
-              stroke={INK}
-              strokeWidth="5"
-              strokeLinecap="round"
+              d="M42.6 97.2 L46.4 100.8 L36.6 111.6 Q34.6 113.6 32.6 111.7 Q30.7 109.8 32.6 107.8Z"
+              fill={INK}
             />
-            <circle cx="52" cy="91" r="13" fill={PAPER} stroke={INK} strokeWidth="3" />
+            <circle cx="52" cy="91" r="14.5" fill={INK} />
+            <circle cx="52" cy="91" r="11.5" fill={PAPER} />
+            <path d="M45 94L48.5 87L55.5 85.5L59 90.5L55.5 97L48.5 98Z" fill="#b24a2a" />
             <path
-              d="M44 94L48 86L56 84L60 90L56 98L48 99Z"
-              fill="#b24a2a"
-              stroke={PAPER}
-              strokeWidth="1"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M42 88A11 11 0 0 1 50 80"
-              fill="none"
-              stroke="#d3e1e6"
-              strokeWidth="2"
-              strokeLinecap="round"
+              d="M42.2 88.6 A10 10 0 0 1 49.4 81.4 A8.6 8.6 0 0 0 44 88.8 Q43 89.6 42.2 88.6Z"
+              fill="#d3e1e6"
             />
           </g>
           {/* leyenda y ranking */}
-          <rect x="134" y="14" width="58" height="52" rx="6" fill={PAPER} stroke={LINE} />
+          <rect x="134" y="14" width="58" height="52" rx="6" fill={PAPER} />
           <rect x="140" y="20" width="26" height="3" rx="1.5" fill={INK} />
           {SCALE.map((c, i) => (
             <g key={c}>
@@ -230,7 +208,7 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
               />
             </g>
           ))}
-          <rect x="134" y="74" width="58" height="32" rx="6" fill={PAPER} stroke={LINE} />
+          <rect x="134" y="74" width="58" height="32" rx="6" fill={PAPER} />
           {[
             [40, SCALE[4]],
             [32, SCALE[3]],
@@ -285,28 +263,22 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
               key={c}
               d={`M${P[i]![0]!} ${P[i]![1]!}A50 50 0 0 1 ${P[i + 1]![0]!} ${P[i + 1]![1]!}L${Q[i + 1]![0]!} ${Q[i + 1]![1]!}A36 36 0 0 0 ${Q[i]![0]!} ${Q[i]![1]!}Z`}
               fill={c}
-              stroke={CREAM}
-              strokeWidth="1.6"
-              strokeLinejoin="round"
             />
           ))}
           <path
-            d="M39.3 33.3A57 57 0 0 1 81.9 23.9"
-            fill="none"
-            stroke={INK}
-            strokeWidth="3"
-            strokeLinecap="round"
+            d="M38.5 32.1A58.5 58.5 0 0 1 82.2 22.4A1.5 1.5 0 0 1 81.6 25.4A55.5 55.5 0 0 0 40.1 34.5A1.5 1.5 0 0 1 38.5 32.1Z"
+            fill={INK}
           />
           <g className="na-aguja">
             <path d="M72 34L76.5 80H67.5Z" fill={INK} />
             <circle cx="72" cy="80" r="8" fill={INK} />
             <circle cx="72" cy="80" r="3" fill={CREAM} />
           </g>
-          <rect x="32" y="94" width="80" height="14" rx="7" fill={PAPER} stroke={LINE} />
+          <rect x="32" y="94" width="80" height="14" rx="7" fill={PAPER} />
           <rect x="37" y="98" width="30" height="6" rx="3" fill="#d9732f" />
           <rect x="70" y="99" width="32" height="4" rx="2" fill="#d8c9ac" />
           {/* deslizadores */}
-          <rect x="130" y="14" width="62" height="92" rx="6" fill={PAPER} stroke={LINE} />
+          <rect x="130" y="14" width="62" height="92" rx="6" fill={PAPER} />
           {sliders.map((s) => (
             <g key={s.y} className="na-slider" style={{ ["--k" as string]: s.k }}>
               <rect x="138" y={s.y - 10} width={14 + s.y / 8} height="3" rx="1.5" fill="#d8c9ac" />
@@ -314,7 +286,7 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
               <rect x="138" y={s.y} width={s.k - 138} height="5" rx="2.5" fill={s.c[0]} />
               <g className="na-knob">
                 <circle cx={s.k + 1.5} cy={s.y + 4.5} r="6.5" fill={s.c[1]} />
-                <circle cx={s.k} cy={s.y + 2.5} r="6.5" fill={PAPER} stroke={INK} strokeWidth="1.6" />
+                <circle cx={s.k} cy={s.y + 2.5} r="6.5" fill={PAPER} />
               </g>
             </g>
           ))}
@@ -339,8 +311,8 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
           {fondo}
           <path d="M0 108H200V120H0Z" fill="#f1e4cc" />
           {/* barras por modelo, la mejor (menor error) con corona */}
-          <rect x="8" y="10" width="112" height="98" rx="6" fill={PAPER} stroke={LINE} />
-          <path d="M20 18V100" stroke={INK} strokeWidth="1.6" />
+          <rect x="8" y="10" width="112" height="98" rx="6" fill={PAPER} />
+          <rect x="19.2" y="18" width="1.6" height="82" rx=".8" fill={INK} />
           {filas.map((f, i) => (
             <g key={i} className="na-fila">
               <path
@@ -357,17 +329,14 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
             <path
               d="M70 34L69 22L75 27L80 19L85 27L91 22L90 34Z"
               fill="#d9a441"
-              stroke="#9d7524"
-              strokeWidth="1"
-              strokeLinejoin="round"
             />
             <path d="M69 34H90V37H69Z" fill="#9d7524" />
-            <circle cx="80" cy="19" r="1.8" fill="#d9a441" stroke="#9d7524" strokeWidth="0.8" />
+            <circle cx="80" cy="18.6" r="2" fill="#d9a441" />
           </g>
           {/* tres pruebas */}
           {pruebas.map((p, i) => (
             <g key={p.nombre}>
-              <rect x="128" y={p.y} width="64" height="28" rx="6" fill={PAPER} stroke={LINE} />
+              <rect x="128" y={p.y} width="64" height="28" rx="6" fill={PAPER} />
               {i === 0 && (
                 <g>
                   {[
@@ -393,10 +362,7 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
                     width="8"
                     height="8"
                     rx="2"
-                    fill={CREAM}
-                    stroke={HOG[0]}
-                    strokeWidth="1.6"
-                    strokeDasharray="2.4 1.6"
+                    fill="#efc3b0"
                   />
                 </g>
               )}
@@ -420,7 +386,7 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
         <svg {...common}>
           {fondo}
           <path d="M0 108H200V120H0Z" fill="#f1e4cc" />
-          <rect x="8" y="8" width="132" height="100" rx="6" fill={PAPER} stroke={LINE} />
+          <rect x="8" y="8" width="132" height="100" rx="6" fill={PAPER} />
           {/* valor base */}
           <path
             d="M14 70H134"
@@ -441,10 +407,10 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
           <Flecha x={100} from={50} to={26} c={BIO} />
           <path d="M121 26H137V100H121Z" fill="#7d2f1c" />
           <path d="M129 26H137V100H129Z" fill="#5c2113" />
-          <path d="M12 100H138" stroke={INK} strokeWidth="1.6" />
+          <rect x="12" y="99.2" width="126" height="1.6" rx=".8" fill={INK} />
           {/* barras divergentes */}
-          <rect x="146" y="8" width="46" height="100" rx="6" fill={PAPER} stroke={LINE} />
-          <path d="M169 14V102" stroke={INK} strokeWidth="1.4" />
+          <rect x="146" y="8" width="46" height="100" rx="6" fill={PAPER} />
+          <rect x="168.3" y="14" width="1.4" height="88" rx=".7" fill={INK} />
           <Divergente axis={169} y={20} w={17} dir={1} c={HOG} />
           <Divergente axis={169} y={40} w={14} dir={-1} c={EXT} />
           <Divergente axis={169} y={60} w={9} dir={1} c={SOC} />
@@ -476,13 +442,10 @@ export function NavArt({ kind }: { kind: NavItem["art"] }) {
                 <path d={borde} fill={d.c[1]} />
               </g>
             ))}
-            <circle r="17" fill={PAPER} stroke={INK} strokeWidth="2" />
+            <circle r="17" fill={PAPER} />
             <path
-              d="M-9 4L0 -6L9 4V10H-9Z"
-              fill="#f1e4cc"
-              stroke={INK}
-              strokeWidth="1.4"
-              strokeLinejoin="round"
+              d="M-10 4.2Q-10.6 3.4 -9.8 2.6L-1 -6.4Q0 -7.3 1 -6.4L9.8 2.6Q10.6 3.4 10 4.2H8.6V10H-8.6V4.2Z"
+              fill="#e9d6b4"
             />
             <circle cx="0" cy="-1.5" r="2.6" fill={HOG[0]} />
             <path d="M-3.5 10V5.5A3.5 3.5 0 0 1 3.5 5.5V10Z" fill={HOG[0]} />

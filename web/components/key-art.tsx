@@ -31,26 +31,17 @@ function Lungs() {
     <g>
       <ellipse cx="160" cy="112" rx="64" ry="4" fill="#000" opacity=".1" />
       <path
-        d="M160 18 v40 M160 58 c-8 6 -14 10 -22 12 M160 58 c8 6 14 10 22 12"
-        stroke="#b24a2a"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-        fill="none"
+        d="M157.8 18 Q157.8 15.8 160 15.8 Q162.2 15.8 162.2 18 V56.4 Q162.2 57.6 163.4 58.4 Q170 63.2 182.6 67.8 Q185 68.8 184.2 70.6 Q183.4 72.4 181.2 71.6 Q168 67.4 160 61.4 Q152 67.4 138.8 71.6 Q136.6 72.4 135.8 70.6 Q135 68.8 137.4 67.8 Q150 63.2 156.6 58.4 Q157.8 57.6 157.8 56.4Z"
+        fill="#b24a2a"
       />
-      <path d="M156 18 v40" stroke="#fff" strokeWidth="1" opacity=".35" strokeLinecap="round" />
+      <path d="M158.6 19 V54" stroke="#fff" strokeWidth="1" opacity=".35" strokeLinecap="round" />
       <path
         d="M134 38 c-18 2 -34 30 -38 58 c-2 15 9 19 24 15 c11 -3 20 -11 20 -24 z"
         fill="#ec9f84"
-        stroke="#b24a2a"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
       />
       <path
         d="M186 38 c18 2 34 30 38 58 c2 15 -9 19 -24 15 c-11 -3 -20 -11 -20 -24 z"
         fill="#ec9f84"
-        stroke="#b24a2a"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
       />
       <g stroke="#b24a2a" strokeWidth="1.5" strokeLinecap="round" fill="none" opacity=".55">
         <path d="M130 62 q-8 12 -10 28 M124 54 q-10 10 -14 24 M130 78 q-4 8 -4 18 M120 90 l-8 4" />
@@ -100,7 +91,7 @@ function Coin({ x, y }: { x: number; y: number }) {
   return (
     <g>
       <ellipse cx={x} cy={y + 2} rx="11" ry="4" fill="#8a6416" />
-      <ellipse cx={x} cy={y} rx="11" ry="4" fill="#d9a441" stroke="#8a6416" />
+      <ellipse cx={x} cy={y} rx="11" ry="4" fill="#d9a441" />
       <ellipse cx={x} cy={y - 0.5} rx="7" ry="2" fill="#f1c34f" opacity=".7" />
     </g>
   );
@@ -113,9 +104,9 @@ function Gap() {
       {/* ingreso bajo: choza y pocas monedas */}
       <g transform="translate(30 60)">
         <ellipse cx="26" cy="42" rx="34" ry="3" fill="#000" opacity=".15" />
-        <rect y="14" width="46" height="28" fill="#e8cfa5" stroke="#4a2f22" strokeWidth=".9" strokeLinejoin="round" />
+        <rect y="14" width="46" height="28" fill="#e8cfa5" />
         <rect x="38" y="14" width="8" height="28" fill="#000" opacity=".1" />
-        <path d="M-6 16 L23 -6 L52 16z" fill="#b9532b" stroke="#4a2f22" strokeWidth=".9" strokeLinejoin="round" />
+        <path d="M-6 16 L23 -6 L52 16z" fill="#b9532b" />
         <path d="M-6 16 L23 -6 L52 16z" fill="url(#ka-teja)" />
         <rect x="19" y="26" width="10" height="16" fill="#8b5a43" />
         <rect x="5" y="22" width="8" height="8" fill="#9ec3d4" />
@@ -125,12 +116,12 @@ function Gap() {
       {/* ingreso alto: edificios y más monedas */}
       <g transform="translate(206 16)">
         <ellipse cx="50" cy="88" rx="56" ry="3" fill="#000" opacity=".15" />
-        <rect x="0" y="22" width="30" height="66" fill="#7f98ae" stroke="#3b4a58" strokeWidth=".8" />
-        <rect x="34" y="6" width="34" height="82" fill="#6f8aa0" stroke="#3b4a58" strokeWidth=".8" />
-        <rect x="72" y="32" width="26" height="56" fill="#8fa6b8" stroke="#3b4a58" strokeWidth=".8" />
+        <rect x="0" y="22" width="30" height="66" fill="#7f98ae" />
+        <rect x="34" y="6" width="34" height="82" fill="#6f8aa0" />
+        <rect x="72" y="32" width="26" height="56" fill="#8fa6b8" />
         <rect x="34" y="6" width="2" height="82" fill="#fff" opacity=".25" />
         <rect x="64" y="6" width="4" height="82" fill="#000" opacity=".14" />
-        <path d="M51 6 v-8" stroke="#5a6772" strokeWidth="1.5" />
+        <rect x="50.25" y="-2" width="1.5" height="8" fill="#5a6772" />
         <circle cx="51" cy="-2" r="1.6" fill="#d9573f" />
         <g fill="#f5e6c0">
           {[0, 1, 2, 3, 4, 5].map((row) => (
@@ -170,11 +161,11 @@ function Hearth() {
       {/* cocina con leña */}
       <g transform="translate(30 38)">
         <ellipse cx="38" cy="68" rx="48" ry="3.5" fill="#000" opacity=".15" />
-        <rect y="22" width="70" height="46" fill="#e8cfa5" stroke="#4a2f22" strokeWidth=".9" strokeLinejoin="round" />
+        <rect y="22" width="70" height="46" fill="#e8cfa5" />
         <rect x="62" y="22" width="8" height="46" fill="#000" opacity=".1" />
         <rect x="52" y="0" width="9" height="26" fill="#8b5a43" />
         <rect x="50" y="-2" width="13" height="3" fill="#6e4636" />
-        <path d="M-6 24 L35 -8 L76 24z" fill="#b9532b" stroke="#4a2f22" strokeWidth=".9" strokeLinejoin="round" />
+        <path d="M-6 24 L35 -8 L76 24z" fill="#b9532b" />
         <path d="M-6 24 L35 -8 L76 24z" fill="url(#ka-teja)" />
         <path d="M35 -8 L76 24 L40 24z" fill="#000" opacity=".16" />
         <rect x="26" y="40" width="16" height="28" fill="#4a3027" />
@@ -206,9 +197,9 @@ function Hearth() {
       {/* cocina limpia */}
       <g transform="translate(200 40)">
         <ellipse cx="38" cy="68" rx="48" ry="3.5" fill="#000" opacity=".15" />
-        <rect y="22" width="70" height="46" fill="#f6e8c8" stroke="#4a2f22" strokeWidth=".9" strokeLinejoin="round" />
+        <rect y="22" width="70" height="46" fill="#f6e8c8" />
         <rect x="62" y="22" width="8" height="46" fill="#000" opacity=".08" />
-        <path d="M-6 24 L35 -8 L76 24z" fill="#8e9aa4" stroke="#4a2f22" strokeWidth=".9" strokeLinejoin="round" />
+        <path d="M-6 24 L35 -8 L76 24z" fill="#8e9aa4" />
         <path d="M-6 24 L35 -8 L76 24z" fill="url(#ka-calam)" />
         <path d="M35 -8 L76 24 L40 24z" fill="#000" opacity=".14" />
         <rect x="14" y="36" width="18" height="16" fill="#cfe0d6" />
@@ -244,7 +235,7 @@ function Air() {
       <rect y="100" width="320" height="20" fill="#6f8a73" opacity=".5" />
       <g transform="translate(46 34)">
         <ellipse cx="36" cy="62" rx="52" ry="3.5" fill="#000" opacity=".18" />
-        <rect y="30" width="64" height="32" fill="#8b5a43" stroke="#4a2f22" strokeWidth=".9" strokeLinejoin="round" />
+        <rect y="30" width="64" height="32" fill="#8b5a43" />
         <path d="M0 30 V20 L16 28 V20 L32 28 V20 L48 28 V20 L64 26 V30z" fill="#6e4636" />
         <rect x="8" y="2" width="9" height="30" fill="#6e4636" />
         <rect x="8" y="12" width="9" height="4" fill="#e9dcc0" />

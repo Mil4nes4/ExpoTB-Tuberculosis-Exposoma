@@ -76,8 +76,12 @@ export function LoadState({
         <svg viewBox="0 0 96 64" aria-hidden>
           <rect x="4" y="22" width="30" height="20" rx="10" />
           <rect x="62" y="22" width="30" height="20" rx="10" />
-          <path d="M34 32h6M56 32h6" />
-          <path d="M44 24l-4 8h6l-4 8" className="spark" />
+          <rect x="33" y="30.5" width="8" height="3" rx="1.5" className="cord" />
+          <rect x="55" y="30.5" width="8" height="3" rx="1.5" className="cord" />
+          <path
+            d="M46.5 20.5 L39.2 32.6 Q38.6 33.6 39.8 33.6 H44 L41.6 43.2 Q41.4 44.2 42.1 43.4 L50.4 31.6 Q51 30.6 49.8 30.6 H45.9 L48.2 21.2 Q48.3 20 46.5 20.5Z"
+            className="spark"
+          />
           <circle cx="20" cy="32" r="3" />
           <circle cx="76" cy="32" r="3" />
         </svg>

@@ -106,19 +106,13 @@
   width: 6rem;
 }
 .state-error svg rect {
-  fill: #f2d9bd;
-  stroke: #a8412a;
-  stroke-width: 2;
+  fill: #ecc9a6;
 }
-.state-error svg path {
-  stroke: #a8412a;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  fill: none;
+.state-error svg .cord {
+  fill: #a8412a;
 }
 .state-error svg .spark {
-  stroke: #e3a93a;
-  stroke-linejoin: round;
+  fill: #e3a93a;
   animation: sk-pulse 1.4s ease-in-out infinite;
 }
 .state-error svg circle {
@@ -147,13 +141,10 @@
   width: 6.5rem;
 }
 .state-empty svg path {
-  fill: #efc27d;
-  stroke: #a8412a;
-  stroke-width: 2;
+  fill: #e9a95a;
 }
 .state-empty svg .dot {
   fill: #fffdf8;
-  stroke: #a8412a;
 }
 .state-empty svg .ground {
   fill: #e3d6bd;
@@ -164,7 +155,8 @@
 }
 .state-empty p {
   margin: 0;
-  max-width: 28ch;
+  max-width: 46ch;
+  text-align: center;
 }
 
 /* ---------- Dimensiones ---------- */
@@ -1113,5 +1105,13 @@ main#contenido .plot-card .chart-heading {
   }
   .shap-intro .shap-legend {
     width: 100%;
+  }
+}
+
+/* ---------- Exposoma: la escena acompaña la lectura en escritorio ---------- */
+@media (min-width: 900px) {
+  .expo-scroll:not([data-pinned="true"]) .expo-stage {
+    position: sticky;
+    top: 96px;
   }
 }
