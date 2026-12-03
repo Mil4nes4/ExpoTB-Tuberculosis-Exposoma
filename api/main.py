@@ -57,10 +57,16 @@ def _set(name: str) -> dict:
 app = FastAPI(title="ExpoTB API", version="0.5.0", lifespan=lifespan,
               description="Estimación de la incidencia de tuberculosis a partir de factores del exposoma. "
                           "Sirve dos modelos: «exposoma» (16 indicadores, por defecto) y «completo» (21).")
-web_origin = os.getenv("EXPOTB_WEB_ORIGIN") or "http://localhost:3000"
+def parse_origins(raw: str | None) -> list[str]:
+    """Orígenes autorizados por CORS: uno o varios separados por comas. «*» nunca se acepta."""
+    origins = [o.strip().rstrip("/") for o in (raw or "").split(",")]
+    origins = [o for o in origins if o and o != "*"]
+    return origins if raw and raw.strip() else ["http://localhost:3000"]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[web_origin] if web_origin != "*" else [],
+    allow_origins=parse_origins(os.getenv("EXPOTB_WEB_ORIGIN")),
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )

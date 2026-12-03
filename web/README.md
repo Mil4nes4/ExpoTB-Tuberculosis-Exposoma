@@ -29,7 +29,7 @@ Usa los artefactos existentes en `models/` y el conjunto `data/processed/expotb.
 | `EXPOTB_API_URL`      | `http://127.0.0.1:8000` | Origen de la API que usa el asistente. En Compose es `http://api:8000`. |
 | `DEEPSEEK_API_KEY`    | Vacío                   | Credencial exclusiva del servidor Next.js.                              |
 | `EXPOTB_CHAT_MODEL`   | `deepseek-flash`        | Identificador del modelo DeepSeek.                                      |
-| `EXPOTB_WEB_ORIGIN`   | `http://localhost:3000` | Origen exacto autorizado por CORS en FastAPI.                           |
+| `EXPOTB_WEB_ORIGIN`   | `http://localhost:3000` | Orígenes exactos autorizados por CORS en FastAPI, separados por comas.  |
 
 La plantilla `.env.example` contiene las variables de Next.js. Configura valores locales en `web/.env.local` o en el entorno del proceso. Define `EXPOTB_WEB_ORIGIN` en el proceso que ejecuta FastAPI.
 
