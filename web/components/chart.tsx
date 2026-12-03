@@ -10,6 +10,8 @@ export type ChartProps = {
   height?: number;
   world?: boolean;
   onSelect?: (name: string) => void;
+  /** Región del mapa donde se cruzan las líneas guía (código de la serie). */
+  marker?: { name: string; label?: string };
 };
 export const Chart = dynamic<ChartProps>(
   () => import("./chart-canvas").then((module) => module.ChartCanvas),

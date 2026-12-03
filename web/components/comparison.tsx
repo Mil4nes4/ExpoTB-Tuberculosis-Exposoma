@@ -21,6 +21,7 @@ import { BiasOrigin, RepeatedValidation } from "./robustness";
 import { MaterialIcon } from "./material-icon";
 import { LoadState } from "./state";
 import { Dumbbell } from "./viz";
+import { R2Lamina } from "./r2-lamina";
 import { Select, TabGroup } from "./ui/controls";
 
 const protocols = ["aleatorio", "por_pais", "temporal"] as const;
@@ -252,6 +253,7 @@ export function Comparison() {
       >
         {tab === "general" && (
           <>
+            <R2Lamina metrics={data} />
             <section>
               <h2>Visión general</h2>
               {metricSelect}

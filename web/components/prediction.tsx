@@ -34,6 +34,7 @@ import { Guide, Kpis, Note } from "./common";
 import { DimensionBadge, dimensionTone } from "./dimension-icon";
 import { LoadState } from "./state";
 import { IntervalBar } from "./viz";
+import { PeopleLens } from "./people-lens";
 import { MaterialIcon } from "./material-icon";
 import { DataTable } from "./data-table";
 import { Range, Select } from "./ui/controls";
@@ -430,6 +431,12 @@ export function Prediction() {
                   : ""}
                 . Úsalo para comparar escenarios, no como un dato observado.
               </p>
+              <PeopleLens
+                estimate={estimate}
+                low={iv?.inferior}
+                high={iv?.superior}
+                level={iv ? percentage(iv.nivel) : undefined}
+              />
               {iv && (
                 <>
                   <p>

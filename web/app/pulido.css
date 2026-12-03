@@ -1175,3 +1175,420 @@ main#contenido .plot-card .chart-heading {
     top: 96px;
   }
 }
+
+/* ---------- Mapa del Explorador: mira y líneas guía ---------- */
+/* El puntero es una cruz solo sobre el mapa (ECharts fija el cursor en línea,
+   por eso se usa !important). */
+.map-frame {
+  position: relative;
+}
+.map-frame .chart-world,
+.map-frame .chart-world * {
+  cursor: crosshair !important;
+}
+.map-cross {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.map-cross-h,
+.map-cross-v {
+  position: absolute;
+  display: block;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.map-cross-h {
+  left: 0;
+  right: 0;
+  top: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 70%, transparent);
+  transform: translateY(var(--y));
+}
+.map-cross-v {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-left: 1px dashed color-mix(in srgb, var(--ink) 70%, transparent);
+  transform: translateX(var(--x));
+}
+.map-cross-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  outline: 2px solid #fffdf8;
+  transform: translate(var(--x), var(--y));
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.map-cross-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translate(calc(var(--x) + 12px), calc(var(--y) - 26px));
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.map-cross-label[data-side="left"] {
+  transform: translate(calc(var(--x) - 100% - 12px), calc(var(--y) - 26px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-cross-h,
+  .map-cross-v,
+  .map-cross-ring,
+  .map-cross-label {
+    transition: none;
+  }
+}
+
+/* ---------- Comparación: lámina de R² de los siete modelos ---------- */
+.r2-lamina {
+  --r2-cols: minmax(8.5rem, 13rem) minmax(0, 1fr) 4.2rem;
+  margin-bottom: 1.6rem;
+}
+.r2-lamina h3 {
+  margin-top: 0.2rem;
+}
+.r2-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 0.4rem 0 1.2rem;
+}
+.r2-big {
+  display: grid;
+  gap: 0.15rem;
+}
+.r2-big strong {
+  font-family: var(--expo-serif);
+  font-size: clamp(3.2rem, 7vw, 5rem);
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+.r2-big span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.r2-plate {
+  padding: 0.9rem 1rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--expo-radius);
+  background: var(--surface);
+}
+.r2-axis,
+.r2-rows li {
+  display: grid;
+  grid-template-columns: var(--r2-cols);
+  gap: 0.8rem;
+  align-items: center;
+}
+.r2-axis {
+  height: 1.6rem;
+}
+.r2-axis-track {
+  position: relative;
+  height: 100%;
+}
+/* Las marcas del eje bajan por detrás de todas las filas. */
+.r2-axis-track i {
+  position: absolute;
+  top: 1.2rem;
+  height: calc(var(--r2-h, 322px) + 0.4rem);
+  border-left: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  pointer-events: none;
+}
+.r2-axis-track i.zero {
+  border-left: 1.5px solid var(--ink);
+}
+.r2-axis-track em,
+.r2-base em {
+  position: absolute;
+  top: -1.2rem;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.r2-base {
+  position: absolute;
+  top: 1.2rem;
+  height: calc(var(--r2-h, 322px) + 0.4rem);
+  border-left: 2px dashed var(--terra);
+  transition: left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 1;
+}
+.r2-base em {
+  top: auto;
+  bottom: -1.3rem;
+  color: var(--terra);
+}
+.r2-rows {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.r2-rows li {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 46px;
+  padding: 0 0.2rem;
+  border-radius: 8px;
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.2s;
+  cursor: default;
+}
+.r2-rows li[data-focus="true"] {
+  background: color-mix(in srgb, var(--control) 75%, transparent);
+}
+.r2-rows li:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.r2-name {
+  display: grid;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.15;
+}
+.r2-name small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.r2-track {
+  position: relative;
+  height: 16px;
+}
+.r2-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  transition:
+    left 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.r2-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.r2-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  margin: 1.6rem 0 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--primary);
+  background: color-mix(in srgb, var(--control) 55%, transparent);
+  border-radius: 0 8px 8px 0;
+}
+.r2-detail dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.r2-detail dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.r2-detail small {
+  font-weight: 400;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .r2-lamina {
+    --r2-cols: 6.6rem minmax(0, 1fr) 3.2rem;
+  }
+  .r2-name {
+    font-size: 0.8rem;
+  }
+  .r2-axis-track em {
+    font-size: 0.65rem;
+  }
+  .r2-axis-track i.minor em {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r2-rows li,
+  .r2-bar,
+  .r2-base {
+    transition: none;
+  }
+}
+
+/* ---------- Predicción: pictograma de personas con lente ---------- */
+.pp {
+  margin: 1.2rem 0 1rem;
+}
+.pp-plate {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--expo-radius);
+  background: var(--surface);
+  overflow: hidden;
+  isolation: isolate;
+}
+.pp-layer {
+  padding: 1rem 1.1rem 0.8rem;
+}
+.lente .pp-layer {
+  padding-bottom: 3.2rem;
+}
+.pp-title {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+.pp-title strong {
+  font-family: var(--expo-serif);
+  font-size: 1.6rem;
+}
+.pp-grid {
+  display: block;
+  width: min(100%, 26rem);
+  height: auto;
+  margin: 0 auto;
+}
+.pp-figure {
+  transition: fill 0.5s ease;
+}
+.pp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.88rem;
+}
+.pp-key svg {
+  display: block;
+  width: 0.7rem;
+  height: 1.4rem;
+  fill: var(--terra);
+}
+.pp-swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  margin-left: 0.5rem;
+}
+/* La lente: la capa oculta se recorta en un círculo que sigue al cursor y se
+   abre por completo con el botón. Es el único lugar de la web que la usa. */
+.lente {
+  --lx: 72%;
+  --ly: 46%;
+  --lr: 92px;
+  touch-action: pan-y;
+}
+.lente:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.lente-capa {
+  position: absolute;
+  inset: 0;
+  background: #2b2520;
+  color: #f6efe3;
+  clip-path: circle(var(--lr) at var(--lx) var(--ly));
+  transition: clip-path 0.08s linear;
+  pointer-events: none;
+}
+.lente-capa .pp-title strong {
+  color: var(--ochre);
+}
+.lente[data-open="true"] .lente-capa {
+  clip-path: circle(150% at var(--lx) var(--ly));
+  transition: clip-path 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lente-aro {
+  position: absolute;
+  z-index: 2;
+  left: var(--lx);
+  top: var(--ly);
+  width: calc(var(--lr) * 2);
+  height: calc(var(--lr) * 2);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid var(--ochre);
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.lente-aro em {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, 6px);
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: #2b2520;
+  color: #f6efe3;
+  font-size: 0.72rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+.lente[data-open="true"] .lente-aro {
+  opacity: 0;
+}
+.lente-abrir {
+  position: absolute;
+  z-index: 3;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 0;
+  background: #2b2520;
+  color: #f6efe3;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lente-abrir:focus-visible {
+  outline: 2px solid var(--ochre);
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .lente {
+    --lr: 64px;
+  }
+  .lente .pp-layer {
+    padding-bottom: 0.8rem;
+  }
+  .lente-abrir {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    display: block;
+    margin: 0 auto 0.7rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-figure,
+  .lente-capa,
+  .lente[data-open="true"] .lente-capa,
+  .lente-aro {
+    transition: none;
+  }
+}

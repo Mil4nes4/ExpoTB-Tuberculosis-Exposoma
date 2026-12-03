@@ -621,6 +621,14 @@ export function Explorer() {
                   height={478}
                   world
                   onSelect={selectCountry}
+                  marker={
+                    pais
+                      ? {
+                          name: pais,
+                          label: `${countryNames.find(([code]) => code === pais)?.[1] ?? pais} · ${profile?.value == null ? "sin datos" : number(profile.value)}`,
+                        }
+                      : undefined
+                  }
                 />
               </div>
               <ul className="map-legend" aria-label="Leyenda del mapa">
