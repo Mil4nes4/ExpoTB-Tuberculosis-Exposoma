@@ -159,7 +159,7 @@ details.dim summary .ap{font-family:var(--mono);font-size:12px;color:var(--suave
 .cifra{font-family:var(--serif);font-weight:300;font-size:clamp(75px,8vw,123px);line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .delta{font-family:var(--mono);font-size:13px;color:var(--suave);margin-top:6px;line-height:1.6}
 .sube{color:var(--sube)}.baja{color:var(--baja)}
-.rango-caja svg{height:110px}
+.rango-caja svg{height:140px}
 .ficha-cuerpo{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;min-height:0}
 .caja-c{border:1px solid var(--linea);border-radius:16px;padding:12px 16px;background:var(--vidrio);backdrop-filter:blur(10px);display:flex;flex-direction:column;min-height:0}
 .caja-c.lado{overflow-y:auto}
@@ -494,7 +494,7 @@ a{color:inherit}
   .cifra{font-size:64px}
   .delta{font-size:13px;line-height:1.5}
   .horizonte{height:30px;margin:8px 0 0}
-  .rango-caja svg{height:96px}
+  .rango-caja svg{height:110px}
   .caja-c.hp{display:block}
   .caja-c.hp .desliza{overflow:visible;margin-top:10px;flex:none}
   .cab-c{flex-wrap:wrap}
@@ -562,7 +562,7 @@ a{color:inherit}
 @media (max-width:768px) and (max-height:800px){
   #v-prediccion .cifra{font-size:52px;line-height:1}
   #v-prediccion .horizonte{height:20px;margin-top:6px}
-  #v-prediccion .rango-caja svg{height:84px}
+  #v-prediccion .rango-caja svg{height:110px}
   #v-prediccion .ficha-cab{gap:4px}
 }
 @media (max-width:380px){

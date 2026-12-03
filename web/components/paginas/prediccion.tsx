@@ -85,7 +85,7 @@ export function Prediccion() {
   // celular: la ficha queda arriba y los paneles en pestañas dentro de la hoja inferior
   const [pm, setPm] = useState<"esc" | "cas" | "mod">("esc");
   const movil = useMovil();
-  const anchoR = movil ? 340 : 520;
+  const anchoR = movil ? 340 : 440;
   // partículas: el rango probable como nube (densa junto a la estimación), la estimación y el valor real
   useFormacion(
     (m) => fPrediccion(m, r ? { el: rangoSvg.current, ancho: anchoR, alto: 110, ens: r.ensamble, inf: r.inferior, sup: r.superior, real, tapar: cifra.current } : null),
@@ -202,7 +202,7 @@ function Rango({ r, real, refV, ancho: ANCHO = 520, svgRef }: { r: { ensamble: n
   const x0 = r ? xLog(Math.max(1, r.inferior)) : 10, x1 = r ? xLog(Math.max(1, r.superior)) : 10, xe = r ? xLog(Math.max(1, r.ensamble)) : 10;
   const xr = real != null ? xLog(Math.max(1, real)) : 0;
   return (
-    <svg ref={svgRef} className="graf" viewBox={`0 0 ${ANCHO} 110`} style={{ height: 110 }} role="img" aria-label={r ? `Estimación ${fmt(r.ensamble)}, rango ${fmt(r.inferior)} a ${fmt(r.superior)}` : "Rango probable"}>
+    <svg ref={svgRef} className="graf" viewBox={`0 0 ${ANCHO} 110`} role="img" aria-label={r ? `Estimación ${fmt(r.ensamble)}, rango ${fmt(r.inferior)} a ${fmt(r.superior)}` : "Rango probable"}>
       <line x1={10} x2={ANCHO - 14} y1={78} y2={78} stroke="#4a5660" />
       {[1, 10, 100, 1000].map((t) => <g key={t}><line x1={xLog(t)} x2={xLog(t)} y1={74} y2={82} stroke="#6a747b" /><text x={xLog(t)} y={98} textAnchor="middle">{fmt(t)}</text></g>)}
       {[2, 3, 5, 20, 30, 50, 200, 300, 500].map((t) => <line key={t} x1={xLog(t)} x2={xLog(t)} y1={76} y2={80} stroke="#3a444c" />)}
