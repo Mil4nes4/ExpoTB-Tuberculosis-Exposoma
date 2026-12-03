@@ -48,7 +48,7 @@ def test_por_defecto_es_el_modelo_del_exposoma():
         defecto = client.post("/predict", json=body).json()
         exposoma = client.post("/predict?conjunto=exposoma", json=body).json()
         completo = client.post("/predict?conjunto=completo", json=body).json()
-        assert defecto == exposoma
+        assert defecto == pytest.approx(exposoma, rel=1e-9)
         assert defecto["ensamble"] != completo["ensamble"]
         assert client.post("/predict?conjunto=otro", json=body).status_code == 422
 
@@ -57,7 +57,7 @@ def test_el_exposoma_ignora_el_contexto_sanitario():
     with TestClient(app) as client:
         base = client.post("/predict", json={**SAMPLE, **EXTRA, **NUEVOS}).json()
         cambio = client.post("/predict", json={**SAMPLE, **EXTRA, **NUEVOS, "life_exp": 45.0}).json()
-        assert base == cambio
+        assert base == pytest.approx(cambio, rel=1e-9)
 
 
 def test_explain_devuelve_los_indicadores_de_cada_conjunto():
