@@ -203,7 +203,9 @@ function Tree({
   );
 }
 
-// Casa: paredes, sombra lateral, techo a dos aguas con la mitad en sombra.
+// Casa: paredes con zócalo, techo a dos aguas con alero de canto visible y
+// cumbrera, puerta con marco y escalón, ventana con cruz, alféizar y
+// postigos. Todo en planos de un tono, sin contorno.
 function House({
   x,
   y,
@@ -225,12 +227,17 @@ function House({
 }) {
   const top = y - h;
   const peak = top - w * 0.42;
+  const mid = x + w / 2;
   // Techo a dos aguas con alero a cada lado y cumbrera apenas redondeada.
-  const roofPath = `M${x - 7} ${top + 1.4} L${x + w / 2 - 2.6} ${peak + 0.9} Q${x + w / 2} ${peak - 0.4} ${x + w / 2 + 2.6} ${peak + 0.9} L${x + w + 7} ${top + 1.4} Q${x + w + 7.6} ${top + 3.4} ${x + w + 5.6} ${top + 3.4} H${x - 5.6} Q${x - 7.6} ${top + 3.4} ${x - 7} ${top + 1.4}Z`;
+  const roofPath = `M${x - 7} ${top + 1.4} L${mid - 2.6} ${peak + 0.9} Q${mid} ${peak - 0.4} ${mid + 2.6} ${peak + 0.9} L${x + w + 7} ${top + 1.4} Q${x + w + 7.6} ${top + 3.4} ${x + w + 5.6} ${top + 3.4} H${x - 5.6} Q${x - 7.6} ${top + 3.4} ${x - 7} ${top + 1.4}Z`;
+  const ridge = `M${mid - 3.6} ${peak + 1.6} Q${mid} ${peak - 2.2} ${mid + 3.6} ${peak + 1.6} Q${mid} ${peak + 0.2} ${mid - 3.6} ${peak + 1.6}Z`;
+  const dx = x + w * 0.16;
+  const wx = x + w * 0.48;
+  const wy = top + 7.5;
   return (
     <g>
       <ellipse
-        cx={x + w / 2 + 6}
+        cx={mid + 6}
         cy={y + 1}
         rx={w / 2 + 14}
         ry="3"
@@ -246,13 +253,31 @@ function House({
         fill={SHADE}
         opacity=".08"
       />
+      {/* zócalo de la pared */}
+      <rect
+        x={x}
+        y={y - 3.2}
+        width={w}
+        height="3.2"
+        fill={SHADE}
+        opacity=".1"
+      />
       <path d={roofPath} fill={roof} />
       <path
-        d={`M${x + w / 2} ${peak + 0.6} Q${x + w / 2 + 1.4} ${peak} ${x + w / 2 + 2.6} ${peak + 0.9} L${x + w + 7} ${top + 1.4} Q${x + w + 7.6} ${top + 3.4} ${x + w + 5.6} ${top + 3.4} H${x + w / 2}Z`}
+        d={`M${mid} ${peak + 0.6} Q${mid + 1.4} ${peak} ${mid + 2.6} ${peak + 0.9} L${x + w + 7} ${top + 1.4} Q${x + w + 7.6} ${top + 3.4} ${x + w + 5.6} ${top + 3.4} H${mid}Z`}
         fill={SHADE}
         opacity=".16"
       />
       {tin && <path d={roofPath} fill="#fff" opacity=".08" />}
+      {/* canto del alero y remate de la cumbrera */}
+      <path
+        d={`M${x - 7.4} ${top + 2} Q${x - 7.4} ${top + 3.4} ${x - 5.6} ${top + 3.4} H${x + w + 5.6} Q${x + w + 7.4} ${top + 3.4} ${x + w + 7.4} ${top + 2}Z`}
+        fill={SHADE}
+        opacity=".2"
+      />
+      <path d={ridge} fill={roof} />
+      <path d={ridge} fill={SHADE} opacity=".18" />
+      {/* sombra del alero sobre la pared */}
       <rect
         x={x}
         y={top + 3.4}
@@ -261,32 +286,75 @@ function House({
         fill={SHADE}
         opacity=".1"
       />
+      {/* puerta con marco, tablero partido, tirador y escalón */}
       <path
-        d={`M${x + w * 0.16} ${y} V${y - 11.5} Q${x + w * 0.16} ${y - 16} ${x + w * 0.16 + 4.5} ${y - 16} Q${x + w * 0.16 + 9} ${y - 16} ${x + w * 0.16 + 9} ${y - 11.5} V${y}Z`}
+        d={`M${dx - 1.2} ${y - 1} V${y - 11.5} Q${dx - 1.2} ${y - 17.2} ${dx + 4.5} ${y - 17.2} Q${dx + 10.2} ${y - 17.2} ${dx + 10.2} ${y - 11.5} V${y - 1}Z`}
+        fill={SHADE}
+        opacity=".12"
+      />
+      <path
+        d={`M${dx} ${y - 1} V${y - 11.5} Q${dx} ${y - 16} ${dx + 4.5} ${y - 16} Q${dx + 9} ${y - 16} ${dx + 9} ${y - 11.5} V${y - 1}Z`}
         fill={door}
       />
       <rect
-        x={x + w * 0.5}
-        y={top + 8}
-        width="11"
-        height="9"
-        rx="1"
-        fill="#a9c6d2"
+        x={dx + 4.1}
+        y={y - 15.4}
+        width=".8"
+        height="14.4"
+        fill={SHADE}
+        opacity=".18"
       />
+      <circle cx={dx + 6.6} cy={y - 7.6} r=".75" fill="#efd7a8" />
       <rect
-        x={x + w * 0.5}
-        y={top + 8}
-        width="11"
-        height="3"
-        rx="1"
+        x={dx - 1.8}
+        y={y - 1.2}
+        width="12.6"
+        height="1.8"
+        rx=".6"
+        fill={SHADE}
+        opacity=".2"
+      />
+      {/* ventana: postigos, dintel, vidrio en cuatro hojas y alféizar */}
+      <rect x={wx - 3.6} y={wy} width="3" height="11" rx=".6" fill={door} />
+      <rect x={wx + 13} y={wy} width="3" height="11" rx=".6" fill={door} />
+      <rect
+        x={wx - 0.8}
+        y={wy - 1.6}
+        width="14"
+        height="1.6"
+        rx=".5"
+        fill={SHADE}
+        opacity=".16"
+      />
+      <rect x={wx} y={wy} width="12.4" height="11" rx=".8" fill="#a9c6d2" />
+      <rect
+        x={wx}
+        y={wy}
+        width="12.4"
+        height="3.4"
+        rx=".8"
         fill="#fff"
         opacity=".3"
+      />
+      <rect x={wx + 5.7} y={wy} width="1" height="11" fill={wall} />
+      <rect x={wx} y={wy + 5} width="12.4" height="1" fill={wall} />
+      <rect
+        x={wx - 1.2}
+        y={wy + 11}
+        width="14.8"
+        height="1.8"
+        rx=".6"
+        fill={SHADE}
+        opacity=".2"
       />
     </g>
   );
 }
 
-// Edificio del barrio: bloque con sombra lateral y ventanas sin marco.
+// Edificio del barrio. Cada uno combina cuerpo, cornisa saliente y un remate
+// distinto (retranqueo con caseta, tanque sobre patas, coronación escalonada
+// con antena o techo de mansarda), ventanas con alféizar y planta baja con
+// puerta en arco y vitrina.
 function Block({
   x,
   base,
@@ -305,45 +373,378 @@ function Block({
   seed?: number;
 }) {
   const top = base - h;
+  const kind = seed % 4;
+  // Retranqueo: el último tramo es más angosto que el cuerpo.
+  const step = kind === 0 && h > 60 ? Math.round(h * 0.26) : 0;
+  const inset = step ? Math.max(3, w * 0.16) : 0;
+  const bodyTop = top + step;
+  const ledge = (lx: number, ly: number, lw: number) =>
+    `M${lx - 1.4} ${ly + 0.4} V${ly - 1.4} Q${lx - 1.4} ${ly - 2.4} ${lx - 0.4} ${ly - 2.4} H${lx + lw + 0.4} Q${lx + lw + 1.4} ${ly - 2.4} ${lx + lw + 1.4} ${ly - 1.4} V${ly + 0.4}Z`;
+  const cx = x + inset;
+  const cw = w - inset * 2;
+  let crown = ledge(cx, top, cw);
+  if (step) crown += " " + ledge(x, bodyTop, w);
+  if (kind === 0) {
+    // caseta de escalera en la azotea
+    const hw = Math.min(9, cw * 0.4);
+    crown += ` M${cx + 2.4} ${top - 2} V${top - 7.4} Q${cx + 2.4} ${top - 8.4} ${cx + 3.4} ${top - 8.4} H${cx + 1.4 + hw} Q${cx + 2.4 + hw} ${top - 8.4} ${cx + 2.4 + hw} ${top - 7.4} V${top - 2}Z`;
+  } else if (kind === 1) {
+    // tanque de agua sobre patas
+    crown += ` M${x + w - 10} ${top - 2} V${top - 4.6} H${x + w - 9} V${top - 2}Z M${x + w - 5} ${top - 2} V${top - 4.6} H${x + w - 4} V${top - 2}Z M${x + w - 11} ${top - 4.2} V${top - 8.6} Q${x + w - 11} ${top - 9.8} ${x + w - 9.8} ${top - 9.8} H${x + w - 4.2} Q${x + w - 3} ${top - 9.8} ${x + w - 3} ${top - 8.6} V${top - 4.2}Z`;
+  } else if (kind === 2) {
+    // coronación escalonada con antena
+    const a = w * 0.62;
+    const b = w * 0.3;
+    crown += ` M${x + (w - a) / 2} ${top - 2} V${top - 5.6} H${x + (w + a) / 2} V${top - 2}Z M${x + (w - b) / 2} ${top - 5} V${top - 9} H${x + (w + b) / 2} V${top - 5}Z M${x + w / 2 - 0.5} ${top - 8.6} V${top - 17} H${x + w / 2 + 0.5} V${top - 8.6}Z`;
+  } else {
+    // techo inclinado de mansarda
+    crown += ` M${x + 0.4} ${top - 2} L${x + 4} ${top - 7.2} H${x + w - 4} L${x + w - 0.4} ${top - 2}Z`;
+  }
+  const ground = 11;
   const cols = Math.max(1, Math.floor((w - 6) / 7));
-  const rows = Math.max(1, Math.floor((h - 8) / 10));
+  const pad = (w - (cols - 1) * 7 - 3.4) / 2;
+  const rows = Math.max(0, Math.floor((h - step - ground - 6) / 10));
   const cells: [number, number][] = [];
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) cells.push([r, c]);
-  // Remate de la azotea: pretil de puntas redondeadas y, según el edificio,
-  // caseta de escalera o tanque de agua, para variar la silueta del barrio.
-  const parapet = `M${x - 1} ${top} V${top - 1.6} Q${x - 1} ${top - 2.4} ${x - 0.2} ${top - 2.4} H${x + w + 0.2} Q${x + w + 1} ${top - 2.4} ${x + w + 1} ${top - 1.6} V${top}Z`;
-  const hut = w * 0.34;
-  const feature =
-    seed % 3 === 0
-      ? ` M${x + 3} ${top - 2} V${top - 7.4} Q${x + 3} ${top - 8.4} ${x + 4} ${top - 8.4} H${x + 3 + hut} Q${x + 4 + hut} ${top - 8.4} ${x + 4 + hut} ${top - 7.4} V${top - 2}Z`
-      : seed % 3 === 1
-        ? ` M${x + w - 10} ${top - 2} V${top - 4.6} H${x + w - 9} V${top - 2}Z M${x + w - 5} ${top - 2} V${top - 4.6} H${x + w - 4} V${top - 2}Z M${x + w - 11} ${top - 4.2} V${top - 8.6} Q${x + w - 11} ${top - 9.8} ${x + w - 9.8} ${top - 9.8} H${x + w - 4.2} Q${x + w - 3} ${top - 9.8} ${x + w - 3} ${top - 8.6} V${top - 4.2}Z`
-        : "";
+  const upCols = step ? Math.max(1, Math.floor((cw - 6) / 7)) : 0;
+  const upPad = step ? (cw - (upCols - 1) * 7 - 3.4) / 2 : 0;
+  const upRows = step ? Math.max(1, Math.floor((step - 6) / 10)) : 0;
+  const shadeW = Math.max(4, w * 0.22);
+  const upShade = Math.max(3, cw * 0.22);
+  const doorX = x + pad;
   return (
     <g>
-      <path d={parapet + feature} fill={fill} />
-      <rect x={x} y={top} width={w} height={h} fill={fill} />
+      <path d={crown} fill={fill} />
+      {step > 0 && <rect x={cx} y={top} width={cw} height={step} fill={fill} />}
+      <rect x={x} y={bodyTop} width={w} height={h - step} fill={fill} />
       <rect
-        x={x + w - Math.max(4, w * 0.22)}
-        y={top}
-        width={Math.max(4, w * 0.22)}
-        height={h}
+        x={x + w - shadeW}
+        y={bodyTop}
+        width={shadeW}
+        height={h - step}
         fill={SHADE}
         opacity=".12"
       />
-      <path d={parapet + feature} fill={SHADE} opacity=".14" />
-      {cells.map(([r, c]) => (
+      {step > 0 && (
         <rect
-          key={r + "-" + c}
-          x={x + 4 + c * 7}
-          y={top + 6 + r * 10}
-          width="3.4"
-          height="4.6"
-          fill={win}
-          opacity={(r * 3 + c * 5 + seed) % 5 === 0 ? 0.95 : 0.55}
+          x={cx + cw - upShade}
+          y={top}
+          width={upShade}
+          height={step}
+          fill={SHADE}
+          opacity=".12"
         />
-      ))}
+      )}
+      <path d={crown} fill={SHADE} opacity=".14" />
+      {/* sombra bajo el voladizo de la cornisa */}
+      <rect
+        x={x}
+        y={bodyTop + 0.4}
+        width={w}
+        height="1.4"
+        fill={SHADE}
+        opacity=".1"
+      />
+      {cells.map(([r, c]) => {
+        const wx = x + pad + c * 7;
+        const wy = bodyTop + 6 + r * 10;
+        return (
+          <g key={r + "-" + c}>
+            <rect
+              x={wx}
+              y={wy}
+              width="3.4"
+              height="5"
+              rx=".4"
+              fill={win}
+              opacity={(r * 3 + c * 5 + seed) % 5 === 0 ? 0.95 : 0.6}
+            />
+            <rect
+              x={wx - 0.5}
+              y={wy + 5}
+              width="4.4"
+              height=".9"
+              fill={SHADE}
+              opacity=".16"
+            />
+          </g>
+        );
+      })}
+      {Array.from({ length: upRows * upCols }, (_, n) => {
+        const r = Math.floor(n / upCols);
+        const c = n % upCols;
+        return (
+          <rect
+            key={"u" + n}
+            x={cx + upPad + c * 7}
+            y={top + 5 + r * 10}
+            width="3.4"
+            height="5"
+            rx=".4"
+            fill={win}
+            opacity={(r + c + seed) % 3 === 0 ? 0.95 : 0.6}
+          />
+        );
+      })}
+      {/* planta baja: imposta, puerta en arco y vitrina */}
+      <rect
+        x={x}
+        y={base - ground - 1.4}
+        width={w}
+        height="1.4"
+        fill={SHADE}
+        opacity=".14"
+      />
+      <path
+        d={`M${doorX} ${base} V${base - 6} Q${doorX} ${base - 8.6} ${doorX + 2.6} ${base - 8.6} Q${doorX + 5.2} ${base - 8.6} ${doorX + 5.2} ${base - 6} V${base}Z`}
+        fill={SHADE}
+        opacity=".3"
+      />
+      {w > 22 && (
+        <rect
+          x={doorX + 8}
+          y={base - 8}
+          width={Math.min(14, w - pad * 2 - 9)}
+          height="5"
+          rx=".6"
+          fill={win}
+          opacity=".75"
+        />
+      )}
+    </g>
+  );
+}
+
+// Llama de incendio: tres lenguas curvas en capas (rojo, naranja, ámbar) con
+// un núcleo claro. Cada capa se mece con un desfase propio. (x, y) es la base.
+function Flame({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path
+        className="flame-sway"
+        d="M-12 0 C-16.4 -7 -14.6 -14.6 -10.4 -20.6 C-9.6 -15.6 -7.6 -12.6 -5.2 -11.4 C-6.4 -19.6 -3.2 -26.8 1.2 -32.6 C2.6 -26.4 5.6 -22 5.4 -16.2 C6.8 -18.4 9.2 -20.6 11.4 -23.6 C14.6 -16.4 15.4 -7.8 12 0 Q0 3 -12 0Z"
+        fill="#c9503a"
+      />
+      <path
+        className="flame-sway f2"
+        d="M-9.2 0 C-12.4 -5.2 -10.8 -10.4 -7.4 -14.6 C-6.6 -10.6 -5.2 -8.6 -3.4 -7.8 C-4 -14 -1.8 -19.4 1.2 -24.4 C2.6 -19.4 4.6 -15.4 4.2 -11 C5.6 -12.8 7.2 -14.4 8.4 -16.4 C10.6 -11 11.4 -5.2 9.2 0 Q0 2.4 -9.2 0Z"
+        fill="#e2703f"
+      />
+      <path
+        className="flame-sway f3"
+        d="M-5.8 0 C-8 -4 -5.6 -9.2 -2.4 -12.4 C-1.8 -9.6 -.8 -8.4 .4 -8 C.2 -11.4 1.4 -14.6 3 -16.8 C5.4 -11.6 7.4 -5.4 5.8 0 Q0 1.8 -5.8 0Z"
+        fill="#f5b452"
+      />
+      <path
+        className="flame-sway f4"
+        d="M-2.8 0 C-3.9 -3 -1.8 -6 .8 -9 C2.8 -6.2 4 -3 2.9 0 Q0 1 -2.8 0Z"
+        fill="#fbe3a6"
+      />
+    </g>
+  );
+}
+
+// Rueda con neumático, aro claro y buje.
+function Wheel({ cx, r = 3.2 }: { cx: number; r?: number }) {
+  return (
+    <g>
+      <circle cx={cx} cy="0" r={r} fill="#3a3532" />
+      <circle cx={cx} cy="0" r={r * 0.5} fill="#c7ced3" />
+      <circle cx={cx} cy="0" r={r * 0.18} fill="#3a3532" />
+    </g>
+  );
+}
+
+// Camión: furgón de carga con borde superior, chasis, cabina con capó corto,
+// parabrisas inclinado, faro, parachoques y guardabarros sobre las ruedas.
+// (x, y) es el centro del eje; mira a la derecha.
+function Truck({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cy="4" rx="21" ry="2" fill={SHADE} opacity=".14" />
+      {/* chasis */}
+      <rect x="-19" y="-3.6" width="38" height="3" rx="1" fill="#5b524c" />
+      {/* furgón */}
+      <path
+        d="M-19.6 -3 V-14.6 Q-19.6 -16 -18.2 -16 H4.6 Q6 -16 6 -14.6 V-3Z"
+        fill="#d9a960"
+      />
+      <path
+        d="M-19.6 -13.4 V-14.6 Q-19.6 -16 -18.2 -16 H4.6 Q6 -16 6 -14.6 V-13.4Z"
+        fill="#fff"
+        opacity=".22"
+      />
+      <path d="M-.4 -16 H6 V-3 H-.4Z" fill={SHADE} opacity=".1" />
+      <rect
+        x="-19.6"
+        y="-5"
+        width="25.6"
+        height="1.4"
+        fill={SHADE}
+        opacity=".12"
+      />
+      {/* tubo de escape */}
+      <rect x="6.6" y="-17.4" width="1.2" height="6" rx=".5" fill="#7d8b96" />
+      {/* cabina con capó y parabrisas inclinado */}
+      <path
+        d="M7 -2 V-12.6 Q7 -14 8.4 -14 H12.6 Q13.6 -14 14.1 -13.1 L16.6 -8.2 H19.4 Q21 -8.2 21 -6.6 V-2Z"
+        fill="#c7613d"
+      />
+      <path
+        d="M9.4 -12.4 H12.3 Q12.8 -12.4 13.1 -11.8 L15.1 -8.2 H9.4Z"
+        fill="#cfe0ea"
+      />
+      <path
+        d="M9.4 -12.4 H12.3 Q12.8 -12.4 13.1 -11.8 L13.8 -10.6 H9.4Z"
+        fill="#fff"
+        opacity=".35"
+      />
+      <rect
+        x="9.6"
+        y="-6.6"
+        width="2.2"
+        height=".8"
+        rx=".4"
+        fill={SHADE}
+        opacity=".25"
+      />
+      <path
+        d="M16.6 -8.2 H19.4 Q21 -8.2 21 -6.6 V-2 H16.6Z"
+        fill={SHADE}
+        opacity=".1"
+      />
+      <rect x="20" y="-7" width="1.4" height="1.8" rx=".5" fill="#f5b452" />
+      <rect x="18.4" y="-3.2" width="3.6" height="1.8" rx=".7" fill="#7d8b96" />
+      {/* guardabarros */}
+      <path d="M-15.6 -1.6 A4.4 4.4 0 0 1 -6.4 -1.6Z" fill="#5b524c" />
+      <path d="M8.4 -1.6 A4.4 4.4 0 0 1 17.6 -1.6Z" fill="#8f4630" />
+      <Wheel cx={-11} />
+      <Wheel cx={13} />
+    </g>
+  );
+}
+
+// Bus: carrocería con frente redondeado, techo con borde, ventanas con
+// parantes, parabrisas, puerta delantera, franja, faro y ruedas con aro.
+function Bus({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cy="4.6" rx="23" ry="2" fill={SHADE} opacity=".14" />
+      <path
+        d="M-12 -14 V-15 Q-12 -15.8 -11.2 -15.8 H4.2 Q5 -15.8 5 -15 V-14Z"
+        fill="#36618a"
+      />
+      <path
+        d="M-20 1 V-11.4 Q-20 -14 -17.4 -14 H14.6 Q18.6 -14 19.6 -10.4 L21 -4.4 Q21.4 -2.6 21.4 -1 V1Z"
+        fill="#3f6f96"
+      />
+      {/* franja de la carrocería */}
+      <path d="M-20 -4.4 H21 Q21.2 -3.6 21.3 -2.8 H-20Z" fill="#efe2c6" />
+      {/* ventanas laterales con parantes */}
+      <path
+        d="M-17.6 -6.6 V-10.2 Q-17.6 -11.2 -16.6 -11.2 H8.4 V-6.6Z"
+        fill="#cfe0ea"
+      />
+      <path
+        d="M-11.2 -11.2 H-10 V-6.6 H-11.2Z M-3.6 -11.2 H-2.4 V-6.6 H-3.6Z M3.6 -11.2 H4.8 V-6.6 H3.6Z"
+        fill="#3f6f96"
+      />
+      <path d="M-17.6 -11.2 H8.4 V-10 H-17.6Z" fill="#fff" opacity=".3" />
+      {/* puerta delantera de dos hojas */}
+      <path d="M10 .2 V-11.2 H14.6 V.2Z" fill="#a9c6d2" />
+      <path d="M12.1 -11.2 H12.5 V.2 H12.1Z" fill="#3f6f96" />
+      {/* parabrisas inclinado */}
+      <path
+        d="M16 -11.2 H16.6 Q17.8 -11.2 18.2 -10 L19.6 -5 H16Z"
+        fill="#cfe0ea"
+      />
+      <path
+        d="M8 1 V-14 H14.6 Q18.6 -14 19.6 -10.4 L21 -4.4 Q21.4 -2.6 21.4 -1 V1Z"
+        fill={SHADE}
+        opacity=".12"
+      />
+      <rect x="20.2" y="-2.4" width="1.6" height="1.6" rx=".6" fill="#f5b452" />
+      <rect
+        x="-20.6"
+        y="-2.2"
+        width="1.4"
+        height="1.6"
+        rx=".5"
+        fill="#c9503a"
+      />
+      <rect
+        x="-20.6"
+        y="-.4"
+        width="42.4"
+        height="1.6"
+        rx=".7"
+        fill="#36618a"
+      />
+      {/* pasos de rueda */}
+      <path d="M-15.4 1 A4.4 4.4 0 0 1 -6.6 1Z" fill="#2f5475" />
+      <path d="M6.6 1 A4.4 4.4 0 0 1 15.4 1Z" fill="#2f5475" />
+      <g transform="translate(0 1)">
+        <Wheel cx={-11} />
+        <Wheel cx={11} />
+      </g>
+    </g>
+  );
+}
+
+// Auto sedán: capó, cabina con parabrisas y luneta inclinados, dos ventanas,
+// maletera, faro, luz trasera y ruedas con aro. Mira a la derecha.
+function Car({
+  x,
+  y,
+  color,
+  flip = false,
+}: {
+  x: number;
+  y: number;
+  color: string;
+  flip?: boolean;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`}>
+      <ellipse cy="3.4" rx="13" ry="1.6" fill={SHADE} opacity=".14" />
+      <path
+        d="M-12 -.6 V-4.4 Q-12 -6.2 -10.2 -6.4 L-6.8 -6.8 L-3.8 -10.4 Q-3.1 -11.2 -2 -11.2 H3.8 Q4.9 -11.2 5.6 -10.3 L8.4 -6.8 L11 -6.4 Q12.6 -6.1 12.6 -4.4 V-.6Z"
+        fill={color}
+      />
+      <path
+        d="M-2.8 -9.8 Q-2.4 -10.2 -1.8 -10.2 H.2 V-6.8 H-5.6Z"
+        fill="#cfe0ea"
+      />
+      <path
+        d="M1.4 -10.2 H3.6 Q4.3 -10.2 4.7 -9.7 L7 -6.8 H1.4Z"
+        fill="#cfe0ea"
+      />
+      <path d="M-12 -3.4 H12.6 V-2.6 H-12Z" fill={SHADE} opacity=".14" />
+      <rect
+        x=".4"
+        y="-5.6"
+        width="1.8"
+        height=".7"
+        rx=".35"
+        fill={SHADE}
+        opacity=".25"
+      />
+      <rect x="11.4" y="-5.6" width="1.4" height="1.4" rx=".5" fill="#f5b452" />
+      <rect
+        x="-12.4"
+        y="-5.6"
+        width="1.2"
+        height="1.4"
+        rx=".4"
+        fill="#c9503a"
+      />
+      <path d="M-11.4 -.6 A3.6 3.6 0 0 1 -4.2 -.6Z" fill={SHADE} opacity=".3" />
+      <path d="M4.4 -.6 A3.6 3.6 0 0 1 11.6 -.6Z" fill={SHADE} opacity=".3" />
+      <g transform="translate(0 -.4)">
+        <Wheel cx={-7.8} r={2.7} />
+        <Wheel cx={8} r={2.7} />
+      </g>
     </g>
   );
 }
@@ -441,6 +842,74 @@ const front = [
 // Altura del suelo de la ladera en x (sube hacia la derecha).
 const slope = (x: number) => 352 - (x - 370) * 0.42;
 
+// Altura de una curva cuadrática (p0, control, p1) en x, por bisección.
+const quadY = (
+  x: number,
+  [x0, y0]: readonly [number, number],
+  [cx, cy]: readonly [number, number],
+  [x1, y1]: readonly [number, number],
+) => {
+  let lo = 0;
+  let hi = 1;
+  for (let n = 0; n < 24; n++) {
+    const t = (lo + hi) / 2;
+    const xt = (1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1;
+    if (xt < x) lo = t;
+    else hi = t;
+  }
+  const t = (lo + hi) / 2;
+  return (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1;
+};
+// Línea de suelo visible detrás del barrio: la más alta entre la colina media
+// y la ladera de la ciudad.
+const groundY = (x: number) => {
+  const mid =
+    x <= 360
+      ? quadY(x, [0, 340], [170, 314], [360, 346])
+      : quadY(x, [360, 346], [550, 378], [640, 330]);
+  const hill = x < 330 ? 999 : quadY(x, [330, 372], [470, 286], [640, 214]);
+  return Math.min(mid, hill);
+};
+const r1 = (n: number) => Math.round(n * 10) / 10;
+// Siluetas lejanas de la ciudad: crecen de izquierda a derecha, de modo que
+// el barrio se disuelve en la ladera en lugar de cortarse. Una sola forma por
+// fila, con azoteas, antenas y escalones variados.
+function skyline(x0: number, x1: number, seed: number, lo: number, hi: number) {
+  let d = "";
+  let x = x0;
+  for (let i = 0; x < x1; i++) {
+    const w = 8 + ((i * 7 + seed) % 5) * 1.7;
+    const k = Math.min(1, Math.max(0, (x - x0) / 120));
+    const ease = k * k * (3 - 2 * k);
+    const v = ((i * 13 + seed * 5) % 7) / 6;
+    const g = groundY(x + w / 2);
+    const top = r1(g - (2 + ease * (lo + v * (hi - lo))));
+    const a = r1(x);
+    const b = r1(x + w);
+    d += `M${a} ${r1(g + 10)}V${top}H${b}V${r1(g + 10)}Z`;
+    if (ease > 0.3) {
+      const m = x + w / 2;
+      if (i % 4 === 1)
+        d += `M${r1(m - 0.4)} ${top}V${r1(top - 6)}H${r1(m + 0.4)}V${top}Z`;
+      else if (i % 4 === 3)
+        d += `M${r1(x + 2)} ${top}V${r1(top - 3)}H${r1(x + w - 2)}V${top}Z`;
+      else if (i % 4 === 2)
+        d += `M${a} ${top}L${r1(m)} ${r1(top - w * 0.4)}L${b} ${top}Z`;
+    }
+    x += w + (i % 3 === 0 ? 1.6 : 0.4);
+  }
+  return d;
+}
+const farCity = skyline(292, 640, 1, 22, 58);
+const nearCity = skyline(318, 640, 3, 12, 34);
+// Casitas al pie del barrio, en tonos apagados, que hacen de transición.
+const footHouses = [
+  [326, 9, 4.6],
+  [337, 11, 6],
+  [349.5, 10, 5.4],
+  [361, 12, 6.6],
+] as const;
+
 export function ExposomeScene({ id, active, label }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const cam = useRef<number[]>([0, 70, 640, 520]);
@@ -536,7 +1005,38 @@ export function ExposomeScene({ id, active, label }: Props) {
 
       {/* Condiciones sociales: barrio denso en la ladera */}
       <g className="dim dim2">
+        {/* ciudad lejana, aclarada hacia el color del aire */}
+        <path d={farCity} fill="#cdd4d6" />
+        <path d={nearCity} fill="#bcc7ce" />
         <path d="M330 372 Q470 286 640 214 V430 H330Z" fill="#b9c9a2" />
+        {footHouses.map(([x, w, h]) => {
+          const g = r1(groundY(x + w / 2) + 2);
+          return (
+            <g key={"h" + x}>
+              <rect x={x} y={g - h} width={w} height={h + 6} fill="#e6d4b8" />
+              <rect
+                x={x + w * 0.66}
+                y={g - h}
+                width={w * 0.34}
+                height={h + 6}
+                fill={SHADE}
+                opacity=".08"
+              />
+              <path
+                d={`M${x - 1.6} ${g - h + 0.6} L${x + w / 2} ${r1(g - h - w * 0.42)} L${x + w + 1.6} ${g - h + 0.6}Z`}
+                fill="#c99a7c"
+              />
+              <rect
+                x={x + w * 0.22}
+                y={g - h * 0.62}
+                width="2"
+                height={h * 0.62}
+                fill={SHADE}
+                opacity=".22"
+              />
+            </g>
+          );
+        })}
         {back.map(([x, w, h, fill], i) => (
           <Block
             key={"b" + x}
@@ -562,8 +1062,9 @@ export function ExposomeScene({ id, active, label }: Props) {
           />
         ))}
         {/* antena en la cima */}
-        <rect x="618" y="128" width="3" height="40" fill="#7d8b96" />
-        <circle cx="619.5" cy="126" r="3" fill="#d9573f" />
+        <rect x="626" y="114" width="2.4" height="36" fill="#7d8b96" />
+        <rect x="622.6" y="124" width="9.2" height="1.4" fill="#7d8b96" />
+        <circle cx="627.2" cy="112.4" r="2.6" fill="#d9573f" />
         <Person x={624} y={281} s={0.8} kind="woman" shirt="#c56a54" />
         <Person x={552} y={302} s={0.75} shirt="#4f7f9a" flip />
       </g>
@@ -583,19 +1084,16 @@ export function ExposomeScene({ id, active, label }: Props) {
           fill="#f0a060"
           opacity=".45"
         />
+        {/* troncos y matorral que arden */}
         <path
-          className="flame"
-          d="M270 320 Q272 304 280 298 Q279 309 286 312 Q290 302 296 298 Q298 312 294 320Z"
-          fill="#e2703f"
+          d="M264 321.6 Q263 319.4 265.4 319 L281 316.8 Q283 316.6 283 318.4 Q283 320 281.2 320.2 L266 322.4 Q264.6 322.6 264 321.6Z M300 321.6 Q301 319.4 298.6 319 L283 316.8 Q281 316.6 281 318.4 Q281 320 282.8 320.2 L298 322.4 Q299.4 322.6 300 321.6Z"
+          fill="#5d4034"
         />
-        <path
-          className="flame"
-          style={{ animationDelay: "-.6s" }}
-          d="M278 320 Q281 310 286 306 Q287 314 291 320Z"
-          fill="#f5b452"
-        />
-        <Smoke x={286} y={290} r={7} tone="#7f7771" />
-        <Smoke x={276} y={280} r={6} tone="#8f8781" />
+        <Flame x={268} y={320.4} s={0.5} />
+        <Flame x={297} y={320.6} s={0.62} />
+        <Flame x={282} y={320} s={0.9} />
+        <Smoke x={286} y={282} r={7} tone="#7f7771" />
+        <Smoke x={274} y={274} r={6} tone="#8f8781" />
 
         {/* fábrica de ladrillo con techo de dientes de sierra */}
         <rect x="56" y="296" width="104" height="40" fill="#b5694c" />
@@ -634,7 +1132,11 @@ export function ExposomeScene({ id, active, label }: Props) {
           fill="#8f4f3a"
         />
         <path d="M114.2 263 H122.8 L122.9 267 H114.1Z" fill="#efdcbc" />
-        <path d="M118.8 257 H122.6 L124.2 296 H118.8Z" fill="#000" opacity=".14" />
+        <path
+          d="M118.8 257 H122.6 L124.2 296 H118.8Z"
+          fill="#000"
+          opacity=".14"
+        />
         <Smoke x={84} y={236} r={7} />
         <Smoke x={119} y={248} r={6} />
         {/* tanques */}
@@ -652,61 +1154,29 @@ export function ExposomeScene({ id, active, label }: Props) {
           fill="#d4dade"
         />
 
-        {/* carretera como banda plana con marcas centrales */}
+        {/* carretera como banda plana con marcas centrales; sube angostándose
+            hacia la ladera y se pierde detrás de un bosquecillo */}
         <path
-          d="M0 398 C100 372 210 410 312 384 L318 398 C210 426 100 390 0 414Z"
+          d="M0 398 C100 372 210 410 312 384 C334 378 352 368 368 361.4 L373.4 364.4 C356 373.4 338 388 318 398 C210 426 100 390 0 414Z"
           fill="#6f6a65"
         />
         <path
-          d="M0 406 C100 381 210 418 314 391"
+          d="M0 406 C100 381 210 418 314 391 C336 383 354 371 370 363"
           stroke="#efe2c6"
           strokeWidth="1.4"
           strokeDasharray="7 7"
           fill="none"
         />
-        {/* camión */}
-        <g transform="translate(42 393)">
-          <ellipse cy="5" rx="20" ry="2" fill="#000" opacity=".14" />
-          <path
-            d="M-18 0 V-11.4 Q-18 -13 -16.4 -13 H4.4 Q6 -13 6 -11.4 V0Z"
-            fill="#d9a960"
-          />
-          <path
-            d="M-18 -9 V-11.4 Q-18 -13 -16.4 -13 H4.4 Q6 -13 6 -11.4 V-9Z"
-            fill="#fff"
-            opacity=".18"
-          />
-          <path
-            d="M6.6 0 V-8.6 Q6.6 -10.2 8.2 -10.2 H13 Q14.4 -10.2 15.1 -9 L17.7 -4.6 Q18.4 -3.5 18.4 -2.2 V0Z"
-            fill="#c7613d"
-          />
-          <path
-            d="M11 -8.6 H13.1 Q13.8 -8.6 14.2 -7.9 L15.8 -5 H11Z"
-            fill="#cfe0ea"
-          />
-          <circle cx="-11" cy="1" r="3" fill="#3a3532" />
-          <circle cx="12" cy="1" r="3" fill="#3a3532" />
-        </g>
-        {/* bus */}
-        <g transform="translate(196 400)">
-          <ellipse cy="5" rx="22" ry="2" fill="#000" opacity=".14" />
-          <path
-            d="M-20 1 V-11.4 Q-20 -14 -17.4 -14 H14.6 Q18.6 -14 19.6 -10.4 L21 -4.4 Q21.4 -2.6 21.4 -1 V1Z"
-            fill="#3f6f96"
-          />
-          <path
-            d="M-17 -6 V-10 Q-17 -11 -16 -11 H15.6 Q17.2 -11 17.6 -9.4 L18.4 -6Z"
-            fill="#cfe0ea"
-          />
-          <path d="M-6 -11 H-4.8 V-6 H-6Z M5 -11 H6.2 V-6 H5Z" fill="#3f6f96" />
-          <path
-            d="M8 1 V-14 H14.6 Q18.6 -14 19.6 -10.4 L21 -4.4 Q21.4 -2.6 21.4 -1 V1Z"
-            fill="#000"
-            opacity=".12"
-          />
-          <circle cx="-11" cy="1" r="3" fill="#3a3532" />
-          <circle cx="11" cy="1" r="3" fill="#3a3532" />
-        </g>
+        <path
+          d="M356 369 Q355 363.6 360.4 363 Q362 358.4 367.4 359.4 Q371 355.6 376 358.6 Q381.6 358.4 382 363.4 Q385.6 365.6 383 369Z"
+          fill="#7f9c6c"
+        />
+        <Tree x={366} y={368} s={0.42} tone="#6f9462" />
+        <Tree x={378} y={367} s={0.34} />
+        {/* camión, auto y bus */}
+        <Truck x={42} y={394} />
+        <Car x={118} y={403} color="#5f8f7a" flip />
+        <Bus x={196} y={400} />
         {/* postes y cables */}
         {[24, 150, 290].map((x) => (
           <g key={x}>
@@ -758,11 +1228,9 @@ export function ExposomeScene({ id, active, label }: Props) {
           <ellipse cy="1" rx="12" ry="2" fill="#000" opacity=".14" />
           <circle cx="-6" cy="-2" r="3" fill="#8b8580" />
           <circle cx="6" cy="-2" r="3" fill="#7b7570" />
-          <path
-            className="flame"
-            d="M-4 -2 Q-2 -10 1 -12 Q1 -6 4 -2Z"
-            fill="#e7853f"
-          />
+          {/* lenguas del fogón que asoman a los lados de la olla */}
+          <Flame x={-6.4} y={-1.4} s={0.36} />
+          <Flame x={6.6} y={-1.4} s={0.42} />
           <path
             d="M-7 -9.4 H7 Q7.6 -9.4 7.6 -8.8 V-8.4 H8.6 Q9.4 -8.4 9.4 -7.6 Q9.4 -6.8 8.6 -6.8 H7.4 Q7 -2 3.6 -2 H-3.6 Q-7 -2 -7.4 -6.8 H-8.6 Q-9.4 -6.8 -9.4 -7.6 Q-9.4 -8.4 -8.6 -8.4 H-7.6 V-8.8 Q-7.6 -9.4 -7 -9.4Z"
             fill="#3e3632"
