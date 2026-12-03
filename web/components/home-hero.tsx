@@ -94,8 +94,9 @@ export function HomeHero() {
           </h1>
           <p className="lead">
             Se estima la incidencia anual de tuberculosis por país a partir de
-            diez indicadores del <Term id="exposoma">exposoma</Term>, se compara
-            entre países y se prueba un escenario.
+            21 indicadores del <Term id="exposoma">exposoma</Term> y del
+            contexto sanitario, se compara entre países y se prueba un
+            escenario.
           </p>
           <div className="actions">
             <Link className="button primary big" href="/explorador">

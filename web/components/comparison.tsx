@@ -1,9 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { metricsQuery, modelLabels, modelType, type Metrics } from "@/lib/api";
+import {
+  metricsQueryFor,
+  modelLabels,
+  modelType,
+  robustnessQueryFor,
+  type Metrics,
+} from "@/lib/api";
+import { modelSets, useModelSet } from "@/lib/model-set";
+import { ModelSetPicker } from "./model-set-picker";
 import { bars, grouped } from "@/lib/charts";
 import { number } from "@/lib/scenario";
 import { Chart } from "./chart";
@@ -86,8 +94,54 @@ function protocolRows(metrics: Metrics, protocol: Protocol) {
     .sort((a, b) => b["R²"] - a["R²"]);
 }
 
+// Los dos modelos servidos lado a lado (ensamble), para elegir con datos.
+function ModelSetSummary() {
+  const metrics = useQueries({
+    queries: modelSets.map((item) => metricsQueryFor(item.id)),
+  });
+  const robust = useQueries({
+    queries: modelSets.map((item) => robustnessQueryFor(item.id)),
+  });
+  if (metrics.some((item) => !item.data)) return null;
+  const pick = (index: number) => {
+    const data = metrics[index]!.data!;
+    const ens = data.modelos.ensamble;
+    const rep = robust[index]?.data?.modelos.ensamble;
+    return {
+      "R², partición aleatoria": ens?.prueba.r2,
+      "R², países no vistos": ens?.por_pais.prueba.r2,
+      "R² log, países no vistos": ens?.por_pais.prueba.r2_log,
+      "R², por país repetida (25 pliegues)": rep?.r2.media,
+      "R², prueba temporal 2016–2019": ens?.temporal.r2,
+      "Cobertura del intervalo del 80 %": data.intervalo?.cobertura_por_pais,
+    } as Record<string, number | null | undefined>;
+  };
+  const [a, b] = [pick(0), pick(1)];
+  const rows = Object.keys(a).map((name) => ({
+    Métrica: name,
+    [modelSets[0]!.label]: a[name],
+    [modelSets[1]!.label]: b[name],
+  }));
+  return (
+    <section className="panel-section">
+      <h2>Los dos modelos servidos</h2>
+      <p className="muted">
+        Ensamble de cada modelo. El completo estima con más precisión; el del
+        exposoma es el que responde a la pregunta del trabajo (cuánto explica el
+        entorno) y es el que se usa por defecto. La cobertura del intervalo
+        debería acercarse al 80 %.
+      </p>
+      <DataTable
+        columns={["Métrica", modelSets[0]!.label, modelSets[1]!.label]}
+        rows={rows}
+      />
+    </section>
+  );
+}
+
 export function Comparison() {
-  const metrics = useQuery(metricsQuery);
+  const { modelSet } = useModelSet();
+  const metrics = useQuery(metricsQueryFor(modelSet));
   const [tab, setTab] = useQueryState(
     "pestana",
     parseAsStringLiteral(tabIds).withDefault("general"),
@@ -155,6 +209,8 @@ export function Comparison() {
   const opt = data.optimizacion;
   return (
     <>
+      <ModelSetPicker />
+      <ModelSetSummary />
       <p className="muted">
         {number(data.n_registros, 0)} registros país-año de{" "}
         {number(data.n_paises, 0)} países.{" "}
@@ -424,7 +480,7 @@ function Diagnostics({
       <section>
         <h3>¿Cuánto aporta el exposoma frente a no usarlo?</h3>
         <Note>
-          Las líneas base predicen sin mirar los diez indicadores: la{" "}
+          Las líneas base predicen sin mirar los 21 indicadores: la{" "}
           <strong>mediana global</strong> responde siempre lo mismo y la{" "}
           <strong>mediana por grupo de ingreso</strong> solo conoce si el país
           es de ingreso bajo, medio o alto. Un modelo útil debe superarlas con

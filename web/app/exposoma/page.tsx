@@ -10,8 +10,8 @@ export default function Page() {
         <h1>El entorno que nos acompaña</h1>
         <p>
           El exposoma reúne las exposiciones y condiciones que vivimos a lo
-          largo de la vida. ExpoTB las aproxima con diez indicadores agrupados
-          en cuatro dimensiones. Elige una para ver qué mide, cuánto pesa en el
+          largo de la vida. ExpoTB las aproxima con 16 indicadores agrupados en
+          cuatro dimensiones. Elige una para ver qué mide, cuánto pesa en el
           modelo y cómo se ve en la realidad.
         </p>
       </header>
@@ -24,7 +24,8 @@ export default function Page() {
       <Guide title="Glosario">
         <p>
           <strong>Exposoma.</strong> Conjunto de exposiciones a lo largo de la
-          vida. Aquí se aproxima con diez indicadores.
+          vida. Aquí se aproxima con 16 indicadores; el modelo suma cinco de
+          contexto sanitario.
         </p>
         <p>
           <strong>Incidencia.</strong> Casos nuevos estimados durante un año por

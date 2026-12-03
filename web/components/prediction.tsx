@@ -9,9 +9,10 @@ import {
   api,
   datasetQuery,
   modelLabels,
-  modelsQuery,
+  modelsQueryFor,
   modelType,
 } from "@/lib/api";
+import { useModelSet } from "@/lib/model-set";
 import { bars } from "@/lib/charts";
 import { countries, years } from "@/lib/history";
 import { useSharedCountry } from "@/lib/shared-country";
@@ -19,6 +20,7 @@ import { useMedia } from "@/lib/use-media";
 import {
   decodeValues,
   dimensions,
+  exposomeDimensions,
   featureKeys,
   features,
   number,
@@ -36,6 +38,7 @@ import { MaterialIcon } from "./material-icon";
 import { DataTable } from "./data-table";
 import { Range, Select } from "./ui/controls";
 import { Term } from "./term";
+import { ModelSetPicker } from "./model-set-picker";
 
 const columns = ["Modelo", "Tipo", "Incidencia estimada"];
 const colors: Record<string, string> = {
@@ -93,7 +96,12 @@ function useDebounced(values: Values) {
 export function Prediction() {
   const [{ pais, anio, escenario }, setUrl] = useQueryStates(queryParsers);
   const dataset = useQuery(datasetQuery);
-  const models = useQuery(modelsQuery);
+  const { modelSet } = useModelSet();
+  const models = useQuery(modelsQueryFor(modelSet));
+  // Con el modelo del exposoma no se muestran los controles de contexto
+  // sanitario: ese modelo no los usa.
+  const shownDimensions =
+    modelSet === "completo" ? dimensions : exposomeDimensions;
   const { country, year, values, reference, update } = useScenario();
   const [shared, setShared] = useState("");
   const registry = useMemo(() => countries(dataset.data ?? []), [dataset.data]);
@@ -151,13 +159,13 @@ export function Prediction() {
     (key) => stable[key] === activeValues[key],
   );
   const prediction = useQuery({
-    queryKey: ["predict", stable],
-    queryFn: () => api.predict(stable),
+    queryKey: ["predict", modelSet, stable],
+    queryFn: () => api.predict(stable, modelSet),
     enabled: !waiting,
   });
   const interval = useQuery({
-    queryKey: ["interval", stable],
-    queryFn: () => api.interval(stable),
+    queryKey: ["interval", modelSet, stable],
+    queryFn: () => api.interval(stable, modelSet),
     enabled: !waiting,
   });
   const iv = interval.data;
@@ -285,6 +293,8 @@ export function Prediction() {
   }
   return (
     <>
+      {/* Al cambiar de modelo se descarta la referencia: venía del otro. */}
+      <ModelSetPicker onChange={() => update({ reference: undefined })} />
       <section className="panel preload-panel">
         <h2>Precargar un país</h2>
         <div className="preload-fields">
@@ -361,7 +371,7 @@ export function Prediction() {
               })}
             </div>
           </div>
-          {dimensions.map(({ name, keys, color }) => (
+          {shownDimensions.map(({ name, keys, color }) => (
             <DimensionControls
               key={name}
               name={name}
@@ -551,12 +561,14 @@ export function Prediction() {
           />
           <DataTable
             columns={["Indicador", "Referencia", "Escenario actual", "Cambio"]}
-            rows={featureKeys.map((key) => ({
-              Indicador: features[key].label,
-              Referencia: comparison.values[key],
-              "Escenario actual": activeValues[key],
-              Cambio: activeValues[key] - comparison.values[key],
-            }))}
+            rows={shownDimensions
+              .flatMap(({ keys }) => keys)
+              .map((key) => ({
+                Indicador: features[key].label,
+                Referencia: comparison.values[key],
+                "Escenario actual": activeValues[key],
+                Cambio: activeValues[key] - comparison.values[key],
+              }))}
           />
           <p className="note">
             El cambio en la estimación es una asociación aprendida de los datos,

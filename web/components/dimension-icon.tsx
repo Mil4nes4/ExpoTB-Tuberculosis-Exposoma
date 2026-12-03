@@ -1,15 +1,18 @@
-// Íconos originales de las cuatro dimensiones del exposoma.
+// Íconos originales de las cuatro dimensiones del exposoma y del contexto
+// sanitario (grupo del modelo que no es exposoma).
 export const dimensionTone: Record<string, string> = {
   Externa: "#4f5d6b",
   Hogar: "#a04a14",
   Social: "#85600f",
   Biológica: "#2f6a45",
+  "Contexto sanitario": "#5a4a86",
 };
 export const dimensionTint: Record<string, string> = {
   Externa: "#e9edf1",
   Hogar: "#f8e6d6",
   Social: "#f7ecd0",
   Biológica: "#e1eee5",
+  "Contexto sanitario": "#ece8f4",
 };
 
 export function DimensionIcon({
@@ -68,6 +71,14 @@ export function DimensionIcon({
         />
         <path d="M9 12.6v.01M12.4 10.4v.01M14.6 13.2v.01" />
         <path d="M18.5 5.5l1.2-1.2M5.5 18.5l-1.2 1.2" />
+      </svg>
+    );
+  if (name === "Contexto sanitario")
+    return (
+      <svg {...common}>
+        <path d="M5 8.5V5h14v3.5" />
+        <rect x="3.5" y="8.5" width="17" height="11.5" rx="1.5" />
+        <path d="M12 11.5v5M9.5 14h5" />
       </svg>
     );
   return (

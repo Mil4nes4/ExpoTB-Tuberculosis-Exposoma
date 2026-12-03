@@ -10,6 +10,7 @@ import {
   useQueryStates,
 } from "nuqs";
 import { api, datasetQuery } from "@/lib/api";
+import { useModelSet } from "@/lib/model-set";
 import { countries, years } from "@/lib/history";
 import { useSharedCountry } from "@/lib/shared-country";
 import { bars } from "@/lib/charts";
@@ -33,6 +34,7 @@ import { ShapLegend } from "./viz";
 import { Interactions } from "./robustness";
 import { Select, TabGroup } from "./ui/controls";
 import { MaterialIcon } from "./material-icon";
+import { ModelSetPicker } from "./model-set-picker";
 
 const tabs = {
   global: "Importancia global",
@@ -81,45 +83,67 @@ export function Explain() {
     dataset.data?.find((row) => row.iso3 === country)?.country ?? country;
   const label = name && year ? `${name} (${year})` : "escenario personalizado";
   return (
-    <TabGroup
-      tabs={tabs}
-      value={pestana}
-      change={(value) => {
-        const next = tabIds.find((key) => key === value);
-        if (next) void setUrl({ pestana: next });
-      }}
-    >
-      {pestana === "global" ? (
-        <Global />
-      ) : pestana === "pais" ? (
-        <CountryView
-          pais={pais}
-          anio={anio}
-          select={(next) => void setUrl(next)}
-        />
-      ) : values ? (
-        <Local values={values} label={label} />
-      ) : (
-        <EmptyState title="Aún no hay un escenario para explicar">
-          Primero define un escenario en la página{" "}
-          <Link href="/prediccion">Predicción y escenarios</Link>, o mira la
-          explicación de un país real en la pestaña{" "}
-          <button
-            type="button"
-            className="link-button"
-            onClick={() => void setUrl({ pestana: "pais" })}
-          >
-            Un país
-          </button>
-          .
-        </EmptyState>
-      )}
-    </TabGroup>
+    <>
+      <ModelSetPicker />
+      <TabGroup
+        tabs={tabs}
+        value={pestana}
+        change={(value) => {
+          const next = tabIds.find((key) => key === value);
+          if (next) void setUrl({ pestana: next });
+        }}
+      >
+        {pestana === "global" ? (
+          <Global />
+        ) : pestana === "pais" ? (
+          <CountryView
+            pais={pais}
+            anio={anio}
+            select={(next) => void setUrl(next)}
+          />
+        ) : values ? (
+          <Local values={values} label={label} />
+        ) : (
+          <EmptyState title="Aún no hay un escenario para explicar">
+            Primero define un escenario en la página{" "}
+            <Link href="/prediccion">Predicción y escenarios</Link>, o mira la
+            explicación de un país real en la pestaña{" "}
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => void setUrl({ pestana: "pais" })}
+            >
+              Un país
+            </button>
+            .
+          </EmptyState>
+        )}
+      </TabGroup>
+    </>
+  );
+}
+
+// Aviso que acompaña al modelo completo: su quinta dimensión no es exposoma.
+function ContextNote() {
+  const { modelSet } = useModelSet();
+  if (modelSet !== "completo") return null;
+  return (
+    <Note warn>
+      <strong>Modelo completo.</strong> «Contexto sanitario» (mortalidad
+      infantil, esperanza de vida, médicos, gasto de bolsillo y éxito del
+      tratamiento) no es una dimensión del exposoma: son resultados de salud y
+      del sistema sanitario, en parte afectados por la propia tuberculosis y el
+      VIH. Su peso no indica que el entorno importe menos.
+    </Note>
   );
 }
 
 function Global() {
-  const query = useQuery({ queryKey: ["shap", "global"], queryFn: api.global });
+  const { modelSet } = useModelSet();
+  const query = useQuery({
+    queryKey: ["shap", "global", modelSet],
+    queryFn: () => api.global(modelSet),
+  });
   if (!query.data)
     return (
       <LoadState
@@ -164,12 +188,14 @@ function Global() {
             exposoma.
           </p>
           <ul className="dim-legend">
-            {dimensions.map(({ name }) => (
-              <li key={name} style={{ color: dimensionTone[name] }}>
-                <DimensionBadge name={name} size={15} />
-                {name}
-              </li>
-            ))}
+            {dimensions
+              .filter(({ name }) => name in query.data.dimensions)
+              .map(({ name }) => (
+                <li key={name} style={{ color: dimensionTone[name] }}>
+                  <DimensionBadge name={name} size={15} />
+                  {name}
+                </li>
+              ))}
           </ul>
         </div>
       </div>
@@ -205,6 +231,7 @@ function Global() {
           />
         </section>
       </div>
+      <ContextNote />
       <Interactions />
       <Note warn>
         <strong>Asociación, no causalidad.</strong> El desarrollo económico, el
@@ -237,17 +264,18 @@ function Local({
   label: string;
   real?: number | null;
 }) {
+  const { modelSet } = useModelSet();
   const shap = useQuery({
-    queryKey: ["shap", values],
-    queryFn: () => api.explain(values),
+    queryKey: ["shap", modelSet, values],
+    queryFn: () => api.explain(values, modelSet),
   });
   const prediction = useQuery({
-    queryKey: ["predict", values],
-    queryFn: () => api.predict(values),
+    queryKey: ["predict", modelSet, values],
+    queryFn: () => api.predict(values, modelSet),
   });
   const range = useQuery({
-    queryKey: ["interval", values],
-    queryFn: () => api.interval(values),
+    queryKey: ["interval", modelSet, values],
+    queryFn: () => api.interval(values, modelSet),
   });
   if (!shap.data)
     return (
@@ -311,6 +339,7 @@ function Local({
           </>
         )}
       </Note>
+      <ContextNote />
       {iv && (
         <p className="muted">
           Estimación del ensamble para este escenario: {number(iv.ensamble)}{" "}
@@ -454,14 +483,15 @@ function CountryView({
     [first],
   );
   const compare = !!firstValues && !!row && first?.year !== row.year;
+  const { modelSet } = useModelSet();
   const before = useQuery({
-    queryKey: ["shap", firstValues],
-    queryFn: () => api.explain(firstValues!),
+    queryKey: ["shap", modelSet, firstValues],
+    queryFn: () => api.explain(firstValues!, modelSet),
     enabled: compare,
   });
   const now = useQuery({
-    queryKey: ["shap", values],
-    queryFn: () => api.explain(values!),
+    queryKey: ["shap", modelSet, values],
+    queryFn: () => api.explain(values!, modelSet),
     enabled: !!values,
   });
   if (!dataset.data)
@@ -475,12 +505,14 @@ function CountryView({
     );
   const changes =
     compare && before.data && now.data
-      ? dimensions.map(({ name, color }) => ({
-          name,
-          color,
-          from: before.data.dimensions[name] ?? 0,
-          to: now.data.dimensions[name] ?? 0,
-        }))
+      ? dimensions
+          .filter(({ name }) => name in now.data.dimensions)
+          .map(({ name, color }) => ({
+            name,
+            color,
+            from: before.data.dimensions[name] ?? 0,
+            to: now.data.dimensions[name] ?? 0,
+          }))
       : [];
   const span = Math.max(
     0.05,

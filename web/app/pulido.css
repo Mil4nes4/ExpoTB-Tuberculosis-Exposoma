@@ -1020,3 +1020,26 @@
   border-bottom-color: transparent;
   border-top-color: #2b2520;
 }
+
+/* ---------- Selector de modelo (exposoma o completo) ---------- */
+.model-set {
+  margin: 0 0 1.1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--expo-radius);
+  background: var(--surface, #fff);
+}
+.model-set legend {
+  padding: 0 0.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.model-set .segments button {
+  font-size: 0.9rem;
+}
+.model-set-detail {
+  margin: 0.5rem 0 0;
+  max-width: 70ch;
+  font-size: 0.86rem;
+  color: var(--muted, #555);
+}

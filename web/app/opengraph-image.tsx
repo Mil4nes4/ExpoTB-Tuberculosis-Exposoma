@@ -104,8 +104,8 @@ export default async function Image() {
             color: "#5f564c",
           }}
         >
-          Incidencia estimada en 192 países a partir de diez indicadores del
-          exposoma.
+          Incidencia estimada en 192 países a partir de 21 indicadores del
+          exposoma y del contexto sanitario.
         </div>
       </div>
       <div

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { components, paths } from "./api.generated";
 
 import { spanishNames } from "./country-names";
+import { DEFAULT_MODEL_SET, type ModelSet } from "./model-set";
 export type Indicators = components["schemas"]["Indicators"];
 export const apiUrl =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -26,6 +27,17 @@ export const datasetSchema = z.array(
     sanitation: num.nullable().optional(),
     health_exp: num.nullable().optional(),
     bcg: num.nullable().optional(),
+    pop_density: num.nullable().optional(),
+    water: num.nullable().optional(),
+    unemployment: num.nullable().optional(),
+    pop_65: num.nullable().optional(),
+    smoking: num.nullable().optional(),
+    diabetes: num.nullable().optional(),
+    u5_mortality: num.nullable().optional(),
+    life_exp: num.nullable().optional(),
+    physicians: num.nullable().optional(),
+    oop_exp: num.nullable().optional(),
+    tb_success: num.nullable().optional(),
   }),
 );
 export type DatasetRow = z.infer<typeof datasetSchema>[number];
@@ -202,28 +214,58 @@ export function expoClient(baseUrl = apiUrl) {
           modelos_cargados: z.array(z.string()),
         }),
       ),
-    models: async () =>
+    models: async (conjunto: ModelSet = DEFAULT_MODEL_SET) =>
       validated(
-        await client.GET("/models"),
+        await client.GET("/models", { params: { query: { conjunto } } }),
         z.array(
           z.object({ id: z.string(), nombre: z.string(), tipo: z.string() }),
         ),
       ),
-    metrics: async () => validated(await client.GET("/metrics"), metricsSchema),
+    metrics: async (conjunto: ModelSet = DEFAULT_MODEL_SET) =>
+      validated(
+        await client.GET("/metrics", { params: { query: { conjunto } } }),
+        metricsSchema,
+      ),
     dataset: async () => validated(await client.GET("/dataset"), datasetSchema),
-    predict: async (body: Indicators) =>
-      validated(await client.POST("/predict", { body }), numeric),
-    interval: async (body: Indicators) => {
-      const result = await client.POST("/predict/intervalo", { body });
+    predict: async (body: Indicators, conjunto: ModelSet = DEFAULT_MODEL_SET) =>
+      validated(
+        await client.POST("/predict", {
+          body,
+          params: { query: { conjunto } },
+        }),
+        numeric,
+      ),
+    interval: async (
+      body: Indicators,
+      conjunto: ModelSet = DEFAULT_MODEL_SET,
+    ) => {
+      const result = await client.POST("/predict/intervalo", {
+        body,
+        params: { query: { conjunto } },
+      });
       return result.response.status === 404
         ? null
         : validated(result, interval);
     },
-    explain: async (body: Indicators) =>
-      validated(await client.POST("/explain", { body }), local),
-    global: async () => validated(await client.GET("/explain/global"), shap),
-    robustness: async () => {
-      const result = await client.GET("/robustez");
+    explain: async (body: Indicators, conjunto: ModelSet = DEFAULT_MODEL_SET) =>
+      validated(
+        await client.POST("/explain", {
+          body,
+          params: { query: { conjunto } },
+        }),
+        local,
+      ),
+    global: async (conjunto: ModelSet = DEFAULT_MODEL_SET) =>
+      validated(
+        await client.GET("/explain/global", {
+          params: { query: { conjunto } },
+        }),
+        shap,
+      ),
+    robustness: async (conjunto: ModelSet = DEFAULT_MODEL_SET) => {
+      const result = await client.GET("/robustez", {
+        params: { query: { conjunto } },
+      });
       return result.response.status === 404
         ? null
         : validated(result, robustnessSchema);
@@ -231,7 +273,12 @@ export function expoClient(baseUrl = apiUrl) {
   };
 }
 export const api = expoClient();
-export const metricsQuery = { queryKey: ["metrics"], queryFn: api.metrics };
+// Consultas por conjunto de modelos; las versiones sin sufijo usan el modelo por defecto.
+export const metricsQueryFor = (conjunto: ModelSet) => ({
+  queryKey: ["metrics", conjunto],
+  queryFn: () => api.metrics(conjunto),
+});
+export const metricsQuery = metricsQueryFor(DEFAULT_MODEL_SET);
 export const datasetQuery = {
   queryKey: ["dataset"],
   // La API entrega los nombres de país en inglés; la interfaz los muestra en español.
@@ -244,11 +291,14 @@ export const datasetQuery = {
   },
   staleTime: 300_000,
 };
-export const robustnessQuery = {
-  queryKey: ["robustness"],
+export const robustnessQueryFor = (conjunto: ModelSet) => ({
+  queryKey: ["robustness", conjunto],
   // Los nombres de país llegan en inglés; se muestran en español.
   queryFn: async () => {
-    const [data, names] = await Promise.all([api.robustness(), spanishNames()]);
+    const [data, names] = await Promise.all([
+      api.robustness(conjunto),
+      spanishNames(),
+    ]);
     if (!data) return null;
     return {
       ...data,
@@ -262,8 +312,13 @@ export const robustnessQuery = {
     };
   },
   staleTime: Infinity,
-};
-export const modelsQuery = { queryKey: ["models"], queryFn: api.models };
+});
+export const robustnessQuery = robustnessQueryFor(DEFAULT_MODEL_SET);
+export const modelsQueryFor = (conjunto: ModelSet) => ({
+  queryKey: ["models", conjunto],
+  queryFn: () => api.models(conjunto),
+});
+export const modelsQuery = modelsQueryFor(DEFAULT_MODEL_SET);
 export const modelLabels: Record<string, string> = {
   ridge: "Ridge",
   arbol_decision: "Árbol de Decisión",

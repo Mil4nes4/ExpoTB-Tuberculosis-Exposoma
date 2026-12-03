@@ -44,9 +44,9 @@ export function AboutStrip() {
         <h2>Qué es</h2>
         <p>
           Una herramienta que estima la incidencia anual de tuberculosis de un
-          país (casos nuevos por 100 000 habitantes) a partir de diez
-          indicadores del entorno: aire, hogar, condiciones sociales y salud de
-          la población.
+          país (casos nuevos por 100 000 habitantes) a partir de 21 indicadores:
+          16 del entorno (aire, hogar, condiciones sociales y salud de la
+          población) y cinco del sistema sanitario.
         </p>
       </div>
       <div style={{ "--c": "#2f5f8f" } as CSSProperties}>
@@ -689,7 +689,7 @@ export function ImageBand() {
         <span className="eyebrow">Cada lugar, un entorno distinto</span>
         <p>
           Detrás de cada punto del mapa hay una ciudad, una cocina y un cielo
-          concretos. ExpoTB los resume en diez indicadores.
+          concretos. ExpoTB los resume en 16 indicadores del exposoma.
         </p>
       </div>
       <p className="band-credit">

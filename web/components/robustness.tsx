@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { modelLabels, robustnessQuery, type Robustness } from "@/lib/api";
+import { modelLabels, robustnessQueryFor, type Robustness } from "@/lib/api";
+import { useModelSet } from "@/lib/model-set";
 import { bars } from "@/lib/charts";
 import { number, percentage } from "@/lib/scenario";
 import { Chart } from "./chart";
@@ -27,6 +28,17 @@ const shortNames: Record<string, string> = {
   sanitation: "Saneamiento",
   health_exp: "Gasto en salud",
   bcg: "BCG",
+  pop_density: "Densidad",
+  water: "Agua potable",
+  unemployment: "Desempleo",
+  pop_65: "Mayores de 65",
+  smoking: "Tabaco",
+  diabetes: "Diabetes",
+  u5_mortality: "Mortalidad infantil",
+  life_exp: "Esperanza de vida",
+  physicians: "Médicos",
+  oop_exp: "Gasto de bolsillo",
+  tb_success: "Éxito del tratamiento",
 };
 const featureName = (key: string) => shortNames[key] ?? key;
 const pm = (value: { media: number; de: number } | undefined, digits = 3) =>
@@ -35,7 +47,8 @@ const pm = (value: { media: number; de: number } | undefined, digits = 3) =>
     : "—";
 
 function useRobustness() {
-  return useQuery(robustnessQuery);
+  const { modelSet } = useModelSet();
+  return useQuery(robustnessQueryFor(modelSet));
 }
 
 /* ---------- Pestaña «Por país»: validación repetida y elección del ensamble ---------- */
@@ -166,9 +179,9 @@ export function BiasOrigin() {
         {number(-bias.sesgo_medio_alto, 0)} casos. Ese error se concentra en
         pocos países: los {top.length} del gráfico explican el{" "}
         {percentage(shown)} del total. Tienen mucha más tuberculosis de la que
-        anticipan sus diez indicadores, por factores que el modelo no mide
-        (transmisión acumulada, historia de la epidemia, detección y sistema de
-        salud).
+        anticipan sus 21 indicadores, por factores que el modelo no mide
+        (transmisión acumulada, historia de la epidemia y calidad de la
+        detección).
       </p>
       <div className="wide-plot">
         <Chart

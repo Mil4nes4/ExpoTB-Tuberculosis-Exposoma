@@ -1,27 +1,46 @@
 import { z } from "zod";
 import { create } from "zustand";
 
+// Las cuatro primeras son las dimensiones del exposoma (la portada y /exposoma
+// recorren solo esas). «Contexto sanitario» va al final: el modelo la usa, pero
+// agrupa resultados de salud y del sistema sanitario, no exposoma.
 export const dimensions = [
-  { name: "Externa", color: "#7A8A99", keys: ["pm25"], description: "PM2.5" },
+  {
+    name: "Externa",
+    color: "#7A8A99",
+    keys: ["pm25", "pop_density"],
+    description: "PM2.5 y densidad de población",
+  },
   {
     name: "Hogar",
     color: "#D9732F",
-    keys: ["clean_fuel", "sanitation"],
-    description: "Combustibles limpios para cocinar y saneamiento básico",
+    keys: ["clean_fuel", "sanitation", "water"],
+    description:
+      "Combustibles limpios para cocinar, saneamiento básico y agua potable",
   },
   {
     name: "Social",
     color: "#D9A441",
-    keys: ["urban_pop", "gdp_pc", "health_exp"],
-    description: "Población urbana, PIB per cápita y gasto en salud",
+    keys: ["urban_pop", "gdp_pc", "health_exp", "unemployment", "pop_65"],
+    description:
+      "Población urbana, PIB per cápita, gasto en salud, desempleo y población mayor",
   },
   {
     name: "Biológica",
     color: "#4F8A63",
-    keys: ["hiv", "undernourishment", "alcohol", "bcg"],
-    description: "VIH, desnutrición, consumo de alcohol y cobertura de BCG",
+    keys: ["hiv", "undernourishment", "alcohol", "bcg", "smoking", "diabetes"],
+    description:
+      "VIH, desnutrición, alcohol, cobertura de BCG, tabaco y diabetes",
+  },
+  {
+    name: "Contexto sanitario",
+    color: "#7B6AA6",
+    keys: ["u5_mortality", "life_exp", "physicians", "oop_exp", "tb_success"],
+    description:
+      "Mortalidad infantil, esperanza de vida, médicos, gasto de bolsillo y éxito del tratamiento de TB (no es exposoma)",
   },
 ] as const;
+export const exposomeDimensions = dimensions.slice(0, 4);
 export const features = {
   pm25: { label: "PM2.5 (µg/m³)", min: 0, max: 120, initial: 25 },
   clean_fuel: {
@@ -63,21 +82,69 @@ export const features = {
     initial: 5.5,
   },
   bcg: { label: "Cobertura de BCG (%)", min: 0, max: 100, initial: 95 },
+  pop_density: {
+    label: "Densidad de población (hab./km²)",
+    min: 0,
+    max: 2000,
+    initial: 75,
+  },
+  water: { label: "Agua potable básica (%)", min: 0, max: 100, initial: 93 },
+  unemployment: { label: "Desempleo (%)", min: 0, max: 40, initial: 6.5 },
+  pop_65: {
+    label: "Población de 65 años o más (%)",
+    min: 0,
+    max: 40,
+    initial: 6,
+  },
+  smoking: { label: "Consumo de tabaco (%)", min: 0, max: 70, initial: 25 },
+  diabetes: {
+    label: "Prevalencia de diabetes (%)",
+    min: 0,
+    max: 30,
+    initial: 7.5,
+  },
+  u5_mortality: {
+    label: "Mortalidad de menores de 5 años (por 1000)",
+    min: 0,
+    max: 300,
+    initial: 25,
+  },
+  life_exp: {
+    label: "Esperanza de vida (años)",
+    min: 40,
+    max: 90,
+    initial: 72,
+  },
+  physicians: {
+    label: "Médicos por 1000 habitantes",
+    min: 0,
+    max: 10,
+    initial: 1.9,
+  },
+  oop_exp: {
+    label: "Gasto de bolsillo (% del gasto en salud)",
+    min: 0,
+    max: 90,
+    initial: 33,
+  },
+  tb_success: {
+    label: "Éxito del tratamiento de TB (%)",
+    min: 0,
+    max: 100,
+    initial: 82,
+  },
 } as const;
 export type Feature = keyof typeof features;
 export const featureKeys = Object.keys(features) as Feature[];
-export const valuesSchema = z.object({
-  pm25: z.number().min(0).max(120),
-  clean_fuel: z.number().min(0).max(100),
-  urban_pop: z.number().min(0).max(100),
-  gdp_pc: z.number().min(100).max(120000),
-  hiv: z.number().min(0).max(30),
-  undernourishment: z.number().min(0).max(70),
-  alcohol: z.number().min(0).max(20),
-  sanitation: z.number().min(0).max(100),
-  health_exp: z.number().min(0).max(25),
-  bcg: z.number().min(0).max(100),
-});
+// Misma validación para los 21 indicadores, derivada de sus rangos.
+export const valuesSchema = z.object(
+  Object.fromEntries(
+    featureKeys.map((key) => [
+      key,
+      z.number().min(features[key].min).max(features[key].max),
+    ]),
+  ) as Record<Feature, z.ZodNumber>,
+);
 export type Values = z.infer<typeof valuesSchema>;
 type Reference = {
   values: Values;

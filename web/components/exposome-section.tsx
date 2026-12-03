@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { dimensions, features, type Feature } from "@/lib/scenario";
+import { exposomeDimensions, features, type Feature } from "@/lib/scenario";
 import { photos, type PhotoKey } from "@/lib/photos";
 import { photoLoader } from "@/lib/image-loader";
 import { ExposomeScene } from "./exposome-scene";
@@ -84,8 +84,9 @@ export function ExposomeSection({ pinned = false }: { pinned?: boolean }) {
   const sticky = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const global = useQuery({
-    queryKey: ["shap", "global"],
-    queryFn: api.global,
+    // La portada habla del exposoma: siempre usa ese modelo.
+    queryKey: ["shap", "global", "exposoma"],
+    queryFn: () => api.global("exposoma"),
   });
 
   const range = useCallback(
@@ -162,7 +163,7 @@ export function ExposomeSection({ pinned = false }: { pinned?: boolean }) {
   };
 
   const current = meta[active] ?? meta[0]!;
-  const keys = (dimensions[active]?.keys ?? []) as readonly Feature[];
+  const keys = (exposomeDimensions[active]?.keys ?? []) as readonly Feature[];
   const importance = global.data?.features;
   const total = importance
     ? Object.values(importance).reduce((sum, value) => sum + Math.abs(value), 0)

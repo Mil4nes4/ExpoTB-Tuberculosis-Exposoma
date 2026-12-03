@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/conjuntos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Conjuntos
+         * @description Conjuntos de modelos disponibles, con sus indicadores y dimensiones.
+         */
+        get: operations["conjuntos_conjuntos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/models": {
         parameters: {
             query?: never;
@@ -83,7 +103,7 @@ export interface paths {
         put?: never;
         /**
          * Predict
-         * @description Incidencia estimada (casos por 100 000 hab.) por cada modelo.
+         * @description Incidencia estimada (casos por 100 000 hab.) por cada modelo del conjunto.
          */
         post: operations["predict_predict_post"];
         delete?: never;
@@ -126,7 +146,7 @@ export interface paths {
         put?: never;
         /**
          * Explain
-         * @description Contribución SHAP de cada indicador y de cada dimensión del exposoma.
+         * @description Contribución SHAP de cada indicador y de cada dimensión del conjunto.
          */
         post: operations["explain_explain_post"];
         delete?: never;
@@ -184,10 +204,11 @@ export interface components {
         };
         /**
          * Indicators
-         * @description Diez indicadores del exposoma de un país (seis base y cuatro adicionales).
+         * @description Veintiún indicadores de un país: seis base, cuatro adicionales y once del conjunto completo
+         *     (seis del exposoma y cinco de contexto sanitario).
          *
-         *     Un valor nulo se imputa con la mediana del grupo de ingreso (o la global). Los cuatro adicionales son
-         *     opcionales para mantener la compatibilidad con clientes que envían solo los seis base.
+         *     Un valor nulo se imputa con la mediana del grupo de ingreso (o la global). Todos salvo los seis base
+         *     son opcionales para mantener la compatibilidad con clientes anteriores.
          */
         Indicators: {
             /**
@@ -251,6 +272,72 @@ export interface components {
              */
             bcg?: number | null;
             /**
+             * Pop Density
+             * @description Densidad de población (hab./km²)
+             * @example 75
+             */
+            pop_density?: number | null;
+            /**
+             * Water
+             * @description Acceso a agua potable básica (%)
+             * @example 93
+             */
+            water?: number | null;
+            /**
+             * Unemployment
+             * @description Desempleo (% de la fuerza laboral)
+             * @example 6.5
+             */
+            unemployment?: number | null;
+            /**
+             * Pop 65
+             * @description Población de 65 años o más (%)
+             * @example 6
+             */
+            pop_65?: number | null;
+            /**
+             * Smoking
+             * @description Prevalencia de consumo de tabaco (% de adultos)
+             * @example 25
+             */
+            smoking?: number | null;
+            /**
+             * Diabetes
+             * @description Prevalencia de diabetes (% de 20 a 79 años)
+             * @example 7.5
+             */
+            diabetes?: number | null;
+            /**
+             * U5 Mortality
+             * @description Mortalidad de menores de 5 años (por 1000 nacidos vivos)
+             * @example 25
+             */
+            u5_mortality?: number | null;
+            /**
+             * Life Exp
+             * @description Esperanza de vida al nacer (años)
+             * @example 72
+             */
+            life_exp?: number | null;
+            /**
+             * Physicians
+             * @description Médicos por 1000 habitantes
+             * @example 1.9
+             */
+            physicians?: number | null;
+            /**
+             * Oop Exp
+             * @description Gasto de bolsillo (% del gasto corriente en salud)
+             * @example 33
+             */
+            oop_exp?: number | null;
+            /**
+             * Tb Success
+             * @description Éxito del tratamiento de TB (% de casos nuevos)
+             * @example 82
+             */
+            tb_success?: number | null;
+            /**
              * Income
              * @description Grupo de ingreso del Banco Mundial (opcional). Se usa para imputar indicadores faltantes; si no se indica, se imputa con la mediana global.
              * @example UMC
@@ -299,7 +386,7 @@ export interface operations {
             };
         };
     };
-    models_models_get: {
+    conjuntos_conjuntos_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -319,9 +406,12 @@ export interface operations {
             };
         };
     };
-    metrics_metrics_get: {
+    models_models_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Modelo a usar: «exposoma» (16 indicadores, por defecto) o «completo» (21: exposoma más contexto sanitario). */
+                conjunto?: "exposoma" | "completo";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -335,6 +425,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    metrics_metrics_get: {
+        parameters: {
+            query?: {
+                /** @description Modelo a usar: «exposoma» (16 indicadores, por defecto) o «completo» (21: exposoma más contexto sanitario). */
+                conjunto?: "exposoma" | "completo";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -361,7 +492,10 @@ export interface operations {
     };
     predict_predict_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Modelo a usar: «exposoma» (16 indicadores, por defecto) o «completo» (21: exposoma más contexto sanitario). */
+                conjunto?: "exposoma" | "completo";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -394,7 +528,10 @@ export interface operations {
     };
     predict_interval_predict_intervalo_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Modelo a usar: «exposoma» (16 indicadores, por defecto) o «completo» (21: exposoma más contexto sanitario). */
+                conjunto?: "exposoma" | "completo";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -427,7 +564,10 @@ export interface operations {
     };
     explain_explain_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Modelo a usar: «exposoma» (16 indicadores, por defecto) o «completo» (21: exposoma más contexto sanitario). */
+                conjunto?: "exposoma" | "completo";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -460,7 +600,10 @@ export interface operations {
     };
     explain_global_explain_global_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Modelo a usar: «exposoma» (16 indicadores, por defecto) o «completo» (21: exposoma más contexto sanitario). */
+                conjunto?: "exposoma" | "completo";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -476,11 +619,23 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     robustness_robustez_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Modelo a usar: «exposoma» (16 indicadores, por defecto) o «completo» (21: exposoma más contexto sanitario). */
+                conjunto?: "exposoma" | "completo";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -494,6 +649,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -40,7 +40,7 @@ export function Home() {
         <h2>Todo lo que nos rodea también cuenta</h2>
         <p className="section-lead">
           Es el conjunto de exposiciones que acumulamos a lo largo de la vida.
-          ExpoTB mira cuatro dimensiones con diez indicadores. Baja para
+          ExpoTB mira cuatro dimensiones con 16 indicadores. Baja para
           recorrerlas o elige una.
         </p>
         <ExposomeSection pinned />
@@ -115,7 +115,8 @@ export function Home() {
         </ol>
         <p>
           <strong>Exposoma.</strong> Conjunto de exposiciones a lo largo de la
-          vida. Aquí se aproxima con diez indicadores.
+          vida. Aquí se aproxima con 16 indicadores; el modelo suma cinco de
+          contexto sanitario.
         </p>
         <p>
           <strong>Incidencia.</strong> Casos nuevos estimados durante un año por

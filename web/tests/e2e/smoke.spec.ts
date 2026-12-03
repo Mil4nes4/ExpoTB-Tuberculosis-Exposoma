@@ -146,6 +146,50 @@ test("las metas rápidas cambian el escenario y fijan una referencia", async ({
   ).toBeVisible({ timeout: 30_000 });
 });
 
+test("el selector de modelo cambia la estimación y se recuerda entre páginas", async ({
+  page,
+}) => {
+  await page.goto("/prediccion?pais=PER&anio=2019");
+  const picker = page.getByRole("group", { name: "Modelo" });
+  const exposoma = picker.getByRole("button", { name: /^Exposoma/ });
+  const completo = picker.getByRole("button", { name: /^Completo/ });
+  await expect(exposoma).toHaveAttribute("aria-pressed", "true");
+  // Grupo de deslizadores de la dimensión (en móvil su título va en un botón).
+  const sanitario = page.locator("fieldset.scenario-dimension", {
+    hasText: "Contexto sanitario",
+  });
+  await expect(sanitario).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Estimación por modelo" }),
+  ).toBeVisible({ timeout: 30_000 });
+  const before = await page
+    .getByRole("heading", { name: "Incidencia estimada" })
+    .locator("..")
+    .innerText();
+  await completo.click();
+  await expect(completo).toHaveAttribute("aria-pressed", "true");
+  await expect(sanitario).toHaveCount(1);
+  await expect
+    .poll(
+      async () =>
+        page
+          .getByRole("heading", { name: "Incidencia estimada" })
+          .locator("..")
+          .innerText(),
+      { timeout: 30_000 },
+    )
+    .not.toBe(before);
+  await page.goto("/comparacion");
+  await expect(
+    page
+      .getByRole("group", { name: "Modelo" })
+      .getByRole("button", { name: /^Completo/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("heading", { name: "Los dos modelos servidos" }),
+  ).toBeVisible({ timeout: 30_000 });
+});
+
 test("los términos técnicos muestran su definición", async ({ page }) => {
   await page.goto("/explicabilidad");
   await page.getByRole("button", { name: "SHAP" }).first().focus();

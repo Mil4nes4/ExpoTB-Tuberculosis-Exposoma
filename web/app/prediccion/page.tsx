@@ -13,7 +13,11 @@ export default function Page() {
       />
       <Guide>
         <ol>
-          <li>Precargar un país y un año o ajustar los diez indicadores.</li>
+          <li>
+            Elegir el modelo: el del exposoma (16 indicadores, por defecto) o el
+            completo (21, con contexto sanitario).
+          </li>
+          <li>Precargar un país y un año o ajustar los indicadores.</li>
           <li>
             Fijar una referencia antes de cambiar los valores para comparar
             escenarios.

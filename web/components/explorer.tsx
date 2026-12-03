@@ -56,6 +56,17 @@ const datasetColumns = [
   "undernourishment",
   "urban_pop",
   "bcg",
+  "pop_density",
+  "water",
+  "unemployment",
+  "pop_65",
+  "smoking",
+  "diabetes",
+  "u5_mortality",
+  "life_exp",
+  "physicians",
+  "oop_exp",
+  "tb_success",
   "income",
 ];
 const incomeLabels = {
@@ -93,6 +104,17 @@ const units = {
   sanitation: "%",
   health_exp: "% del PIB",
   bcg: "%",
+  pop_density: "hab./km²",
+  water: "%",
+  unemployment: "% de la fuerza laboral",
+  pop_65: "%",
+  smoking: "% de adultos",
+  diabetes: "% de 20 a 79 años",
+  u5_mortality: "por 1000 nacidos vivos",
+  life_exp: "años",
+  physicians: "por 1000 hab.",
+  oop_exp: "% del gasto en salud",
+  tb_success: "% de casos nuevos",
 };
 const variableHelp = {
   incidence:
@@ -114,6 +136,24 @@ const variableHelp = {
   health_exp:
     "Gasto corriente en salud como porcentaje del producto interno bruto.",
   bcg: "Porcentaje de niños de un año vacunados con BCG, la vacuna contra la tuberculosis.",
+  pop_density: "Habitantes por kilómetro cuadrado de superficie terrestre.",
+  water: "Porcentaje de habitantes con acceso al menos a agua potable básica.",
+  unemployment:
+    "Porcentaje de la fuerza laboral sin empleo (estimación de la OIT).",
+  pop_65: "Porcentaje de habitantes de 65 años o más.",
+  smoking:
+    "Porcentaje de adultos que consume tabaco. Se mide cada varios años; se usa el último valor conocido.",
+  diabetes:
+    "Porcentaje de personas de 20 a 79 años con diabetes. Se mide cada varios años; se usa el último valor conocido.",
+  u5_mortality:
+    "Muertes de menores de 5 años por cada 1000 nacidos vivos. Contexto sanitario, no exposoma.",
+  life_exp:
+    "Años que viviría un recién nacido con la mortalidad actual. Contexto sanitario, no exposoma.",
+  physicians: "Médicos por cada 1000 habitantes. Contexto sanitario.",
+  oop_exp:
+    "Parte del gasto en salud que pagan directamente los hogares. Contexto sanitario.",
+  tb_success:
+    "Porcentaje de casos nuevos de TB tratados con éxito. Contexto sanitario, no exposoma.",
 };
 const centers: Record<string, [number, number, number]> = {
   América: [-91, 7, 1.85],
