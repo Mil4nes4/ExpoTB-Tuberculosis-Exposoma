@@ -1,37 +1,8 @@
-import { Suspense } from "react";
-import { Heading, Guide, Status } from "@/components/common";
-import { Prediction } from "@/components/prediction";
+import type { Metadata } from "next";
+import { Prediccion } from "@/components/paginas/prediccion";
 
-export const metadata = { title: "Predicción y escenarios" };
+export const metadata: Metadata = { title: "Predicción", description: "Ajusta los indicadores de un país y observa cómo cambia la incidencia estimada por la API." };
+
 export default function Page() {
-  return (
-    <>
-      <Heading
-        title="Predicción y escenarios"
-        description="Ajusta los indicadores del exposoma y observa la incidencia estimada por cada modelo."
-        next={["/comparacion", "Comparar"]}
-      />
-      <Guide>
-        <ol>
-          <li>
-            Elegir el modelo: el del exposoma (16 indicadores, por defecto) o el
-            completo (21, con contexto sanitario).
-          </li>
-          <li>Precargar un país y un año o ajustar los indicadores.</li>
-          <li>
-            Fijar una referencia antes de cambiar los valores para comparar
-            escenarios.
-          </li>
-          <li>Consultar la estimación por modelo y descargar la tabla.</li>
-        </ol>
-        <p>
-          <strong>Ensamble.</strong> Modelo que combina las predicciones de
-          varios modelos.
-        </p>
-      </Guide>
-      <Suspense fallback={<Status pending />}>
-        <Prediction />
-      </Suspense>
-    </>
-  );
+  return <Prediccion />;
 }

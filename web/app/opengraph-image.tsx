@@ -1,127 +1,39 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-// Imagen de vista previa al compartir el enlace (WhatsApp, redes, correo).
-// Se genera al compilar con la foto de la portada.
-export const alt =
-  "ExpoTB: aire, hogar y ciudad, el entorno detrás de la tuberculosis";
+// Imagen de vista previa al compartir el enlace (se genera al compilar).
+export const alt = "ExpoTB: el entorno detrás de la tuberculosis";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default async function Image() {
-  const photo = await readFile(join(process.cwd(), "public/img/portada.jpg"));
-  const src = `data:image/jpeg;base64,${photo.toString("base64")}`;
+export default function Image() {
+  // puntos que sugieren los pulmones de la portada
+  const puntos: { x: number; y: number; c: string }[] = [];
+  let s = 7;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 520; i++) {
+    const lado = i % 2 ? 1 : -1, a = r() * Math.PI * 2, rr = Math.sqrt(r());
+    puntos.push({ x: 930 + lado * 95 + Math.cos(a) * 80 * rr, y: 330 + Math.sin(a) * 170 * rr, c: r() < 0.08 ? "#e08a4a" : "#b4bbc0" });
+  }
   return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        position: "relative",
-        background: "#fbf3e6",
-      }}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt=""
-        width={560}
-        height={630}
-        style={{
-          position: "absolute",
-          right: 0,
-          top: 0,
-          width: 560,
-          height: 630,
-          objectFit: "cover",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 640,
-          width: 140,
-          height: 630,
-          display: "flex",
-          backgroundImage:
-            "linear-gradient(90deg, rgba(251,243,230,1), rgba(251,243,230,0))",
-        }}
-      />
-      <div
-        style={{
-          position: "relative",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          padding: "0 56px 0 72px",
-          width: 680,
-          height: "100%",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 16,
-            fontSize: 34,
-            fontWeight: 700,
-            color: "#2b2520",
-          }}
-        >
-          <svg width="48" height="48" viewBox="0 0 64 64">
-            <g fill="none" stroke="#d9732f" strokeWidth="3.6">
-              <circle cx="32" cy="32" r="21" />
-              <ellipse cx="32" cy="32" rx="9.5" ry="21" />
-              <path d="M11 32h42M32 11v42" />
-            </g>
-          </svg>
-          ExpoTB
+    <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#0b0d0f", color: "#eae6dd" }}>
+      {puntos.map((p, i) => (
+        <div key={i} style={{ position: "absolute", left: p.x, top: p.y, width: 3, height: 3, background: p.c, opacity: 0.8 }} />
+      ))}
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 72px", width: 720 }}>
+        <div style={{ display: "flex", fontSize: 26, letterSpacing: 8, fontWeight: 500 }}>EXPO<span style={{ color: "#e08a4a" }}>TB</span></div>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 30, fontSize: 64, lineHeight: 1.05, fontWeight: 300, letterSpacing: -1.5 }}>
+          <span>Cada respiración</span>
+          <span>guarda un país</span>
         </div>
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            marginTop: 30,
-            fontSize: 60,
-            lineHeight: 1.05,
-            fontWeight: 700,
-            color: "#2b2520",
-            letterSpacing: -1.5,
-          }}
-        >
-          <span>Aire, hogar y ciudad:</span>
-          <span style={{ color: "#d9732f" }}>el entorno detrás</span>
-          <span>de la tuberculosis.</span>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            marginTop: 30,
-            fontSize: 27,
-            lineHeight: 1.35,
-            color: "#5f564c",
-          }}
-        >
-          Incidencia estimada en 192 países a partir de 21 indicadores del
-          exposoma y del contexto sanitario.
+        <div style={{ display: "flex", marginTop: 30, fontSize: 26, lineHeight: 1.4, color: "#a9b0b4" }}>
+          Incidencia de tuberculosis estimada a partir de 16 indicadores del exposoma, 2000–2019.
         </div>
       </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 10,
-          display: "flex",
-        }}
-      >
-        <div style={{ flex: 1, background: "#7a8a99" }} />
-        <div style={{ flex: 1, background: "#d9732f" }} />
-        <div style={{ flex: 1, background: "#d9a441" }} />
-        <div style={{ flex: 1, background: "#4f8a63" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 8, display: "flex" }}>
+        <div style={{ flex: 1, background: "#97a8b8" }} />
+        <div style={{ flex: 1, background: "#e0823f" }} />
+        <div style={{ flex: 1, background: "#e2b24f" }} />
+        <div style={{ flex: 1, background: "#6fb185" }} />
       </div>
     </div>,
     size,

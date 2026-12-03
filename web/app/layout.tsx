@@ -1,54 +1,31 @@
-import type { Metadata } from "next";
-import localFont from "next/font/local";
-import { Shell } from "@/components/shell";
-import "./globals.css";
-import "./tema.css";
-import "./ilustraciones.css";
-import "./pulido.css";
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, Manrope } from "next/font/google";
+import { Cabecera } from "@/components/cabecera";
+import { Lienzo } from "@/components/motor/lienzo";
+import "./estilo.css";
 
-const body = localFont({
-  src: [
-    { path: "./fonts/atkinson-400.woff2", weight: "400" },
-    { path: "./fonts/atkinson-700.woff2", weight: "700" },
-  ],
-  variable: "--font-atkinson",
-  display: "swap",
-  fallback: ["Arial"],
-});
-const title = localFont({
-  src: "./fonts/newsreader.woff2",
-  weight: "200 800",
-  variable: "--font-newsreader",
-  display: "swap",
-  fallback: ["Georgia"],
-});
+const sans = Manrope({ subsets: ["latin"], weight: ["200", "300", "400", "500", "600"], variable: "--font-manrope", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex", display: "swap" });
 
 const description =
   "Aprendizaje automático para estimar la incidencia de tuberculosis a partir del exposoma: aire, hogar, condiciones sociales y salud.";
 export const metadata: Metadata = {
-  // URL pública para que la imagen de vista previa tenga dirección absoluta.
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ??
-      "https://expo-tb-tuberculosis-exposoma.vercel.app",
-  ),
-  title: { default: "ExpoTB", template: "%s | ExpoTB" },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://expo-tb-tuberculosis-exposoma.vercel.app"),
+  title: { default: "ExpoTB · Tuberculosis y exposoma", template: "%s · ExpoTB" },
   description,
-  openGraph: {
-    type: "website",
-    locale: "es_PE",
-    siteName: "ExpoTB",
-    title: "ExpoTB: el entorno detrás de la tuberculosis",
-    description,
-  },
+  openGraph: { type: "website", locale: "es_PE", siteName: "ExpoTB", title: "ExpoTB: el entorno detrás de la tuberculosis", description },
   twitter: { card: "summary_large_image" },
 };
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export const viewport: Viewport = { themeColor: "#0b0d0f", colorScheme: "dark" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={body.variable + " " + title.variable}>
+    <html lang="es" className={`${sans.variable} ${mono.variable}`}>
       <body>
-        <Shell>{children}</Shell>
+        <Lienzo />
+        <Cabecera />
+        <main id="contenido">{children}</main>
+        <div className="pie">Datos 2000–2019 · OMS y Banco Mundial · no es una herramienta clínica</div>
       </body>
     </html>
   );
