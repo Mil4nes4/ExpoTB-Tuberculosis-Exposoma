@@ -1,31 +1,8 @@
-import { Suspense } from "react";
-import { Guide, Heading, Status } from "@/components/common";
-import { Explorer } from "@/components/explorer";
+import type { Metadata } from "next";
+import { Explorador } from "@/components/paginas/explorador";
 
-export const metadata = { title: "Explorador del exposoma" };
+export const metadata: Metadata = { title: "Explorador", description: "Globo, mapa, series, ranking y fichas de 2000 a 2019 para cada país." };
+
 export default function Page() {
-  return (
-    <>
-      <Heading
-        title="Explorador del exposoma"
-        description="Mapa mundial, ranking y evolución de cada indicador por país."
-        next={["/prediccion", "Estimar"]}
-      />
-      <Guide>
-        <ol>
-          <li>Elegir una dimensión y una variable.</li>
-          <li>
-            Ajustar el año o la zona y seleccionar un país para abrir su ficha.
-          </li>
-          <li>
-            Usar Evolución para comparar series o Datos para descargar el
-            conjunto completo.
-          </li>
-        </ol>
-      </Guide>
-      <Suspense fallback={<Status pending />}>
-        <Explorer />
-      </Suspense>
-    </>
-  );
+  return <Explorador />;
 }
