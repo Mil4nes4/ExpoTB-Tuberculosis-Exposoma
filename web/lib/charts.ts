@@ -93,10 +93,11 @@ export function bars(
     markers?.range?.[1] ?? 0,
   );
   const step = niceStep(maximum / 5);
-  // Ancho de las etiquetas según el nombre más largo (máx. 192 px).
+  // Ancho de las etiquetas según el nombre más largo (máx. 264 px), para que
+  // los nombres largos quepan en una sola línea y no se encimen.
   const labelWidth = Math.min(
-    192,
-    8 + 7 * Math.max(0, ...rows.map((row) => row.name.length)),
+    264,
+    8 + 6.6 * Math.max(0, ...rows.map((row) => row.name.length)),
   );
   return {
     grid: {
@@ -143,6 +144,9 @@ export function bars(
         width: labelWidth,
         overflow: "break",
         lineHeight: 14,
+        // Todas las categorías llevan nombre: sin esto ECharts omite
+        // etiquetas alternas cuando hay muchas barras.
+        interval: 0,
       },
     },
     series,

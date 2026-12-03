@@ -238,41 +238,44 @@ export function Dumbbell({
 export function ShapLegend({ local = false }: { local?: boolean }) {
   return (
     <figure className="shap-legend">
-      <svg viewBox="40 0 400 104" role="img" aria-label={
-        local
-          ? "Esquema: las barras hacia la izquierda reducen la estimación y las barras hacia la derecha la aumentan. Cuanto más larga, mayor el efecto."
-          : "Esquema: cuanto más larga la barra, más influye el indicador en las estimaciones, sin indicar si sube o baja la incidencia."
-      }>
-        <line x1="240" y1="8" x2="240" y2="70" className="sl-zero" />
+      <svg
+        viewBox={local ? "100 0 300 104" : "80 0 320 96"}
+        role="img"
+        aria-label={
+          local
+            ? "Esquema: las barras hacia la izquierda reducen la estimación y las barras hacia la derecha la aumentan. Cuanto más larga, mayor el efecto."
+            : "Esquema: cuanto más larga la barra, más influye el indicador en las estimaciones, sin indicar si sube o baja la incidencia."
+        }
+      >
         {local ? (
           <>
-            <rect x="140" y="14" width="100" height="14" rx="3" className="sl-neg" />
-            <rect x="240" y="34" width="150" height="14" rx="3" className="sl-pos" />
-            <rect x="200" y="54" width="40" height="14" rx="3" className="sl-neg" />
-            <text x="234" y="88" textAnchor="end" className="sl-text">
+            <text x="240" y="11" textAnchor="middle" className="sl-zero-text">
+              sin efecto
+            </text>
+            <line x1="240" y1="17" x2="240" y2="80" className="sl-zero" />
+            <rect x="140" y="22" width="100" height="14" rx="3" className="sl-neg" />
+            <rect x="240" y="42" width="150" height="14" rx="3" className="sl-pos" />
+            <rect x="200" y="62" width="40" height="14" rx="3" className="sl-neg" />
+            <text x="232" y="98" textAnchor="end" className="sl-text">
               Reduce la estimación
             </text>
-            <text x="246" y="88" className="sl-text">
+            <text x="248" y="98" className="sl-text">
               Aumenta la estimación
             </text>
           </>
         ) : (
           <>
+            <line x1="90" y1="8" x2="90" y2="72" className="sl-zero" />
             <rect x="90" y="14" width="300" height="14" rx="3" className="sl-pos" />
             <rect x="90" y="34" width="190" height="14" rx="3" className="sl-pos" />
             <rect x="90" y="54" width="70" height="14" rx="3" className="sl-pos" />
-            <text x="90" y="88" className="sl-text">
+            <text x="90" y="90" className="sl-text">
               Pesa menos
             </text>
-            <text x="390" y="88" textAnchor="end" className="sl-text">
+            <text x="390" y="90" textAnchor="end" className="sl-text">
               Pesa más
             </text>
           </>
-        )}
-        {local && (
-          <text x="240" y="102" textAnchor="middle" className="sl-zero-text">
-            sin efecto
-          </text>
         )}
       </svg>
     </figure>

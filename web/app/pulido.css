@@ -1043,3 +1043,75 @@
   font-size: 0.86rem;
   color: var(--muted, #555);
 }
+
+/* ---------- Explicabilidad: pulido de paneles ---------- */
+main#contenido h2.shap-title {
+  margin: 1.4rem 0 0.5rem;
+}
+main#contenido .plot-card h2.shap-title,
+.plot-card h2.shap-title {
+  margin-top: 0;
+  padding-top: 0;
+  font-size: 1.15rem;
+}
+.shap-split {
+  align-items: stretch;
+  gap: var(--expo-gap, 1rem);
+}
+.plot-card {
+  min-width: 0;
+  margin: 0.4rem 0 1rem;
+  padding: 0.9rem 1rem 0.6rem;
+  background: var(--expo-panel);
+  border: 1px solid var(--expo-line);
+  border-radius: var(--expo-radius);
+}
+.shap-split .plot-card {
+  margin: 0;
+}
+main#contenido .plot-card .chart-heading {
+  margin: 0 0 0.4rem;
+}
+.shap-split + * {
+  margin-top: 1rem;
+}
+.shap-intro .shap-legend {
+  width: min(22rem, 40%);
+}
+.shap-intro > div {
+  min-width: 0;
+}
+.shap-flow p {
+  align-self: flex-end;
+  padding-bottom: 0.2rem;
+}
+.dim-card dt {
+  min-height: 1.75rem;
+}
+.dim-card .xsub {
+  line-height: 1.35;
+}
+.shift-list li {
+  grid-template-columns: 12rem 1fr 8.5rem;
+}
+.shift-name {
+  white-space: nowrap;
+}
+.shift-values {
+  text-align: right;
+}
+.panel-section + .page-link,
+.panel-section ~ .page-link {
+  width: fit-content;
+  margin-top: 0.9rem;
+  font-weight: 600;
+  color: var(--expo-accent);
+}
+@media (max-width: 640px) {
+  .shift-list li {
+    grid-template-columns: 1fr auto;
+  }
+  .shap-intro .shap-legend {
+    width: 100%;
+  }
+}

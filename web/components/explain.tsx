@@ -163,6 +163,9 @@ function Global() {
     }))
     .sort((a, b) => b.value - a.value);
   const [first, second] = rows;
+  // Alto suficiente para que cada indicador lleve su nombre; los dos gráficos
+  // comparten altura para que queden alineados lado a lado.
+  const plotHeight = Math.max(355, 96 + rows.length * 24);
   return (
     <>
       {first && (
@@ -199,11 +202,12 @@ function Global() {
           </ul>
         </div>
       </div>
-      <div className="split">
-        <section>
-          <h2 className="chart-heading">Por indicador</h2>
+      <h2 className="shap-title">Influencia media en las estimaciones</h2>
+      <div className="split shap-split">
+        <section className="plot-card">
+          <h3 className="chart-heading">Por indicador</h3>
           <Chart
-            height={355}
+            height={plotHeight}
             label="Influencia media por indicador en escala logarítmica"
             option={bars(
               [...rows].reverse().map((row) => ({
@@ -220,10 +224,10 @@ function Global() {
             )}
           />
         </section>
-        <section>
-          <h2 className="chart-heading">Por dimensión del exposoma</h2>
+        <section className="plot-card">
+          <h3 className="chart-heading">Por dimensión del exposoma</h3>
           <Chart
-            height={355}
+            height={plotHeight}
             label="Influencia media por dimensión en escala logarítmica"
             option={bars([...factors].reverse(), {
               unit: "Influencia media (|SHAP|, escala log)",
@@ -383,8 +387,10 @@ function Local({
           <p>casos por 100 000 hab.</p>
         </div>
       )}
-      <div className="wide-plot">
+      <section className="plot-card">
+        <h2 className="shap-title">Contribución de cada indicador</h2>
         <Chart
+          height={84 + rows.length * 24}
           label="Contribución SHAP. A la izquierda reduce la estimación, a la derecha la aumenta."
           option={bars(
             [...rows].reverse().map((row) => ({
@@ -392,9 +398,10 @@ function Local({
               value: row.SHAP,
               color: row.SHAP > 0 ? "#b24a2a" : "#2f5f8f",
             })),
+            { unit: "Contribución SHAP (escala log)" },
           )}
         />
-      </div>
+      </section>
       <DataTable
         downloadOnly
         columns={["Factor", "Dimensión", "SHAP", "Cambio aproximado", "Efecto"]}
