@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Guide, Heading, Status } from "@/components/common";
+import { LaminaPie } from "@/components/lamina";
 import { Comparison } from "@/components/comparison";
 import { DataLimits } from "@/components/robustness";
 
@@ -33,6 +34,7 @@ export default function Page() {
       <Suspense fallback={<Status pending />}>
         <Comparison />
       </Suspense>
+      <LaminaPie title="Comparación de modelos" />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Guide, Heading, Status } from "@/components/common";
+import { LaminaPie } from "@/components/lamina";
 import { Explain } from "@/components/explain";
 import { Term } from "@/components/term";
 
@@ -38,6 +39,7 @@ export default function Page() {
       <Suspense fallback={<Status pending />}>
         <Explain />
       </Suspense>
+      <LaminaPie title="Explicabilidad (SHAP)" />
     </>
   );
 }

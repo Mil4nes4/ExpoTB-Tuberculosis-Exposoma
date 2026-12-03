@@ -15,6 +15,7 @@ import type { EChartsOption } from "echarts";
 import { datasetQuery, type DatasetRow } from "@/lib/api";
 import { features, dimensions, number, type Feature } from "@/lib/scenario";
 import { countries, years } from "@/lib/history";
+import { Odometro } from "./lamina";
 import { bars } from "@/lib/charts";
 import { Chart } from "./chart";
 import { Guide, Kpis } from "./common";
@@ -550,7 +551,10 @@ export function Explorer() {
                 change={(value) => setChange(value === "cambio")}
               />
               <label className="field">
-                Año<output className="map-year">{year}</output>
+                Año
+                <output className="map-year">
+                  <Odometro value={year} />
+                </output>
                 <input
                   className="map-year-slider"
                   aria-label="Año"

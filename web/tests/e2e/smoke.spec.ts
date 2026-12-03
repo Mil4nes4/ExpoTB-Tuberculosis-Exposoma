@@ -71,7 +71,10 @@ test("precarga, modifica, compara, descarga y explica un escenario", async ({
   page,
 }) => {
   await page.goto("/prediccion?pais=PER&anio=2019");
-  await expect(page.getByText(/Rango plausible \(80\s?%\)/)).toBeVisible({
+  // El texto aparece en el medidor y en la lente de personas: basta el primero.
+  await expect(
+    page.getByText(/Rango plausible \(80\s?%\)/).first(),
+  ).toBeVisible({
     timeout: 30_000,
   });
   await page.getByRole("button", { name: "Fijar como referencia" }).click();

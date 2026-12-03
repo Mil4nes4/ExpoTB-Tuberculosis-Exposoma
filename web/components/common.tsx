@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { photos, type PhotoKey } from "@/lib/photos";
 import { routes } from "@/lib/visual";
 import { HeadingPhoto } from "./heading-photo";
+import { FichaTecnica } from "./lamina";
 import { MaterialIcon } from "./material-icon";
 import { PhotoCredit } from "./photo-credit";
 import { Term } from "./term";
@@ -61,6 +62,7 @@ export function Heading({
           </Link>
         )}
       </nav>
+      <FichaTecnica index={index} />
     </>
   );
 }

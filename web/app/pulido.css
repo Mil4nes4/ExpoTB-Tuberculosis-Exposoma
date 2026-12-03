@@ -1592,3 +1592,214 @@ main#contenido .plot-card .chart-heading {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Ronda 3 · detalles de ficha científica (referencia: prototipos R3 y R2)
+   ========================================================================== */
+
+/* Ficha técnica del módulo: rótulos en versalitas monoespaciadas */
+.ficha-tecnica {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin: -0.35rem 0 1rem;
+  padding: 0.55rem 0.5rem;
+  border-top: 1px solid var(--expo-line);
+  border-bottom: 1px solid var(--expo-line);
+  font:
+    0.72rem/1.3 ui-monospace,
+    "Cascadia Code",
+    Consolas,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ficha-tecnica > div {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+.ficha-tecnica dt {
+  color: var(--expo-muted);
+}
+.ficha-tecnica dd {
+  margin: 0;
+  color: var(--expo-text);
+  font-weight: 700;
+}
+.ficha-tecnica > div:first-child dd {
+  color: var(--expo-accent);
+}
+
+/* Pestañas numeradas como subláminas (01, 02, 03) */
+.tabs {
+  counter-reset: sublamina;
+}
+.tabs button {
+  counter-increment: sublamina;
+}
+.tabs button::before {
+  content: counter(sublamina, decimal-leading-zero) / "";
+  font:
+    700 0.66rem/1 ui-monospace,
+    "Cascadia Code",
+    Consolas,
+    monospace;
+  letter-spacing: 0.04em;
+  color: var(--expo-muted);
+  padding: 0.18rem 0.3rem;
+  border: 1px solid var(--expo-line);
+  border-radius: 0.2rem;
+  margin-right: 0.15rem;
+}
+.tabs button[data-state="active"]::before {
+  color: #fffdf8;
+  background: var(--expo-accent);
+  border-color: var(--expo-accent);
+}
+
+/* Escuadras de registro en las esquinas de las figuras */
+.plot-card,
+.wide-plot,
+.map-frame {
+  position: relative;
+}
+.plot-card::after,
+.wide-plot::after,
+.map-frame::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  --m: #a8412a8c;
+  --l: 11px;
+  background:
+    linear-gradient(var(--m), var(--m)) left top / var(--l) 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) left top / 1px var(--l) no-repeat,
+    linear-gradient(var(--m), var(--m)) right top / var(--l) 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) right top / 1px var(--l) no-repeat,
+    linear-gradient(var(--m), var(--m)) left bottom / var(--l) 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) left bottom / 1px var(--l) no-repeat,
+    linear-gradient(var(--m), var(--m)) right bottom / var(--l) 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) right bottom / 1px var(--l) no-repeat;
+}
+
+/* Pie de lámina: anterior y siguiente */
+.lamina-pie {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--expo-line);
+}
+.lamina-pie a {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--expo-line);
+  border-radius: var(--expo-radius);
+  background: var(--expo-panel);
+  color: var(--expo-text);
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.lamina-pie a[data-side="next"] {
+  grid-column: 2;
+  text-align: right;
+}
+.lamina-pie a:hover,
+.lamina-pie a:focus-visible {
+  border-color: var(--expo-accent);
+  transform: translateY(-1px);
+}
+.lamina-pie small {
+  font:
+    0.7rem/1.2 ui-monospace,
+    "Cascadia Code",
+    Consolas,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--expo-accent);
+}
+.lamina-pie strong {
+  font-family: var(--expo-serif);
+  font-size: 1.08rem;
+  font-weight: 560;
+}
+
+/* Odómetro del año en el mapa */
+.map-year {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.odo-digits {
+  display: inline-flex;
+}
+.odo-col {
+  display: inline-block;
+  height: 1.15em;
+  line-height: 1.15;
+  overflow: hidden;
+}
+.odo-col > span {
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.odo-col i {
+  display: block;
+  height: 1.15em;
+  font-style: normal;
+}
+
+/* Asistente: cada mensaje lleva su rótulo de solicitud o informe */
+.chat-ticket {
+  display: block;
+  margin-bottom: 0.3rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px dashed #2b252040;
+  font:
+    0.66rem/1.2 ui-monospace,
+    "Cascadia Code",
+    Consolas,
+    monospace;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--expo-muted);
+}
+
+/* Hilo de lectura (R2): avanza bajo el encabezado con el scroll y recorre
+   los colores de las cuatro dimensiones */
+@supports (animation-timeline: scroll()) {
+  .site-head::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: linear-gradient(90deg, #7a8a99, #d9732f, #d9a441, #4f8a63);
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: hilo-lectura linear both;
+    animation-timeline: scroll(root block);
+    pointer-events: none;
+  }
+}
+@keyframes hilo-lectura {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odo-col > span,
+  .lamina-pie a {
+    transition: none;
+  }
+}

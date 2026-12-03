@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Heading, Guide, Status } from "@/components/common";
+import { LaminaPie } from "@/components/lamina";
 import { Prediction } from "@/components/prediction";
 
 export const metadata = { title: "Predicción y escenarios" };
@@ -32,6 +33,7 @@ export default function Page() {
       <Suspense fallback={<Status pending />}>
         <Prediction />
       </Suspense>
+      <LaminaPie title="Predicción y escenarios" />
     </>
   );
 }

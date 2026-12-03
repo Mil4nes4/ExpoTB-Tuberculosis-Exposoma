@@ -136,7 +136,16 @@ export function Chat() {
                   </div>
                 </div>
               )}
-              {messages.map((message) => {
+              {messages.map((message, position) => {
+                // Número de solicitud: cuenta las preguntas hasta este mensaje.
+                const ticket = String(
+                  Math.max(
+                    1,
+                    messages
+                      .slice(0, position + 1)
+                      .filter((item) => item.role === "user").length,
+                  ),
+                ).padStart(3, "0");
                 const answer = message.parts
                   .flatMap((part) => (part.type === "text" ? [part.text] : []))
                   .join("\n");
@@ -146,6 +155,10 @@ export function Chat() {
                       className={`chat-message ${message.role === "user" ? "from-user" : "from-bot"}`}
                       key={message.id}
                     >
+                      <small className="chat-ticket">
+                        {message.role === "user" ? "Solicitud" : "Informe"} n.º{" "}
+                        {ticket}
+                      </small>
                       <strong>
                         {message.role === "user" ? "Tú" : "ExpoTB"}
                       </strong>

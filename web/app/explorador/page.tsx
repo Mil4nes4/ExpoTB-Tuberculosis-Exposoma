@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Guide, Heading, Status } from "@/components/common";
+import { LaminaPie } from "@/components/lamina";
 import { Explorer } from "@/components/explorer";
 
 export const metadata = { title: "Explorador del exposoma" };
@@ -26,6 +27,7 @@ export default function Page() {
       <Suspense fallback={<Status pending />}>
         <Explorer />
       </Suspense>
+      <LaminaPie title="Explorador del exposoma" />
     </>
   );
 }
