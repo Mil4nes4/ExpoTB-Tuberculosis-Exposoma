@@ -1,0 +1,399 @@
+{
+  "protocolo": {
+    "semillas": 5,
+    "pliegues": 5,
+    "agrupado_por": "iso3",
+    "n_registros": 3815,
+    "n_paises": 192,
+    "hiperparametros": "protocolo por país de metrics.json, sin reajustar",
+    "advertencia": "Los hiperparámetros se eligieron con el 80 % de los países, que se solapan con los pliegues de prueba: las cifras absolutas pueden ser algo optimistas."
+  },
+  "modelos": {
+    "random_forest": {
+      "r2": {
+        "media": 0.5769196592195829,
+        "de": 0.007672972303399014
+      },
+      "r2_log": {
+        "media": 0.7096526969819845,
+        "de": 0.009534791007728818
+      },
+      "mae": {
+        "media": 64.73108096603532,
+        "de": 0.8401990800198026
+      },
+      "rmsle": {
+        "media": 0.8132688238372202,
+        "de": 0.013346695222459813
+      },
+      "sesgo_alto": {
+        "media": -158.06377853603567,
+        "de": 4.556463343146519
+      },
+      "sesgo_bajo": {
+        "media": 9.6408481350619,
+        "de": 0.55889658800741
+      }
+    },
+    "xgboost": {
+      "r2": {
+        "media": 0.5676284288092406,
+        "de": 0.02499918378539816
+      },
+      "r2_log": {
+        "media": 0.7180385137259879,
+        "de": 0.010164414188356034
+      },
+      "mae": {
+        "media": 64.82409668187842,
+        "de": 1.0822994750269694
+      },
+      "rmsle": {
+        "media": 0.8014179175243783,
+        "de": 0.014343774927631019
+      },
+      "sesgo_alto": {
+        "media": -156.55811874788517,
+        "de": 4.09572712367009
+      },
+      "sesgo_bajo": {
+        "media": 9.456829159479932,
+        "de": 0.8066142428534492
+      }
+    },
+    "svr": {
+      "r2": {
+        "media": 0.5493331711732923,
+        "de": 0.022607222041388556
+      },
+      "r2_log": {
+        "media": 0.7283974392875208,
+        "de": 0.018414725826509524
+      },
+      "mae": {
+        "media": 67.97159722960701,
+        "de": 1.4325675493950005
+      },
+      "rmsle": {
+        "media": 0.7862351420702124,
+        "de": 0.02658784457427321
+      },
+      "sesgo_alto": {
+        "media": -133.9039978281473,
+        "de": 7.005694942693898
+      },
+      "sesgo_bajo": {
+        "media": 9.325925457977606,
+        "de": 0.9925718317127191
+      }
+    },
+    "ensamble": {
+      "r2": {
+        "media": 0.5849859155546371,
+        "de": 0.013772657305929317
+      },
+      "r2_log": {
+        "media": 0.7420422979088289,
+        "de": 0.011533274087508445
+      },
+      "mae": {
+        "media": 63.167509805354754,
+        "de": 0.349465695496361
+      },
+      "rmsle": {
+        "media": 0.7664803251854619,
+        "de": 0.017011693780202508
+      },
+      "sesgo_alto": {
+        "media": -155.06428602181595,
+        "de": 2.1130407599020873
+      },
+      "sesgo_bajo": {
+        "media": 8.742366868646817,
+        "de": 0.3184415916793039
+      }
+    }
+  },
+  "pliegues_ensamble": {
+    "n": 25,
+    "r2_min": 0.3924609299823699,
+    "r2_mediana": 0.5590677779047659,
+    "r2_max": 0.759929864420399
+  },
+  "ponderacion": {
+    "pesos": {
+      "< 50": 1,
+      "50 a < 200": 2,
+      ">= 200": 3
+    },
+    "modelos": {
+      "svr": {
+        "r2": {
+          "media": 0.5252022118917048,
+          "de": 0.02220996815410243
+        },
+        "r2_log": {
+          "media": 0.7174430484404576,
+          "de": 0.018576255484109825
+        },
+        "mae": {
+          "media": 69.44993877307861,
+          "de": 1.585808148119362
+        },
+        "rmsle": {
+          "media": 0.8019600077381404,
+          "de": 0.02633236491424309
+        },
+        "sesgo_alto": {
+          "media": -131.4433094593068,
+          "de": 9.988368754037529
+        },
+        "sesgo_bajo": {
+          "media": 12.581615680884783,
+          "de": 1.0028102573663875
+        }
+      },
+      "ensamble": {
+        "r2": {
+          "media": 0.5807991693199177,
+          "de": 0.016810793849942118
+        },
+        "r2_log": {
+          "media": 0.74392206508113,
+          "de": 0.012629801559470908
+        },
+        "mae": {
+          "media": 63.38003961766151,
+          "de": 0.6392330418826808
+        },
+        "rmsle": {
+          "media": 0.7636430843917486,
+          "de": 0.01864123400041973
+        },
+        "sesgo_alto": {
+          "media": -153.97159903935125,
+          "de": 4.220608023730475
+        },
+        "sesgo_bajo": {
+          "media": 10.137893880770529,
+          "de": 0.34880838300400696
+        }
+      }
+    }
+  },
+  "intervalo": {
+    "nivel": 0.8,
+    "global": 0.7911402359108781,
+    "por_ingreso": {
+      "LIC": 0.8726899383983573,
+      "LMC": 0.870806100217865,
+      "UMC": 0.7050434782608697,
+      "HIC": 0.7801587301587302
+    },
+    "por_incidencia": {
+      "< 50": 0.7656954370533261,
+      "50 a < 200": 0.8151291512915129,
+      ">= 200": 0.8133771929824561
+    }
+  },
+  "sesgo_carga_alta": {
+    "r2_particion": 0.3512109994392627,
+    "n_registros_alto": 266,
+    "sesgo_medio_alto": -200.4881109772492,
+    "paises": [
+      {
+        "iso3": "PHL",
+        "pais": "Philippines",
+        "n": 20,
+        "observada_media": 547.35,
+        "estimada_media": 99.60084778571685,
+        "parte_del_sesgo": 0.16791693844812497
+      },
+      {
+        "iso3": "GAB",
+        "pais": "Gabon",
+        "n": 20,
+        "observada_media": 554.4,
+        "estimada_media": 208.39552085985605,
+        "parte_del_sesgo": 0.12976018500364614
+      },
+      {
+        "iso3": "KHM",
+        "pais": "Cambodia",
+        "n": 20,
+        "observada_media": 443.0,
+        "estimada_media": 129.7831701508631,
+        "parte_del_sesgo": 0.11746401054830763
+      },
+      {
+        "iso3": "MMR",
+        "pais": "Myanmar",
+        "n": 20,
+        "observada_media": 474.45,
+        "estimada_media": 202.25687062022507,
+        "parte_del_sesgo": 0.10207911444618961
+      },
+      {
+        "iso3": "IDN",
+        "pais": "Indonesia",
+        "n": 20,
+        "observada_media": 343.45,
+        "estimada_media": 112.98933125906788,
+        "parte_del_sesgo": 0.08642841585809341
+      },
+      {
+        "iso3": "TLS",
+        "pais": "East Timor",
+        "n": 18,
+        "observada_media": 498.0,
+        "estimada_media": 244.5305328557171,
+        "parte_del_sesgo": 0.08555155276613181
+      },
+      {
+        "iso3": "DJI",
+        "pais": "Djibouti",
+        "n": 20,
+        "observada_media": 439.7,
+        "estimada_media": 230.51589266384659,
+        "parte_del_sesgo": 0.07844918232046257
+      },
+      {
+        "iso3": "MHL",
+        "pais": "Marshall Islands",
+        "n": 16,
+        "observada_media": 374.625,
+        "estimada_media": 132.89296663728987,
+        "parte_del_sesgo": 0.0725243637270904
+      },
+      {
+        "iso3": "PAK",
+        "pais": "Pakistan",
+        "n": 20,
+        "observada_media": 273.15,
+        "estimada_media": 102.92617597251788,
+        "parte_del_sesgo": 0.06383811837559382
+      },
+      {
+        "iso3": "GNB",
+        "pais": "Guinea-Bissau",
+        "n": 20,
+        "observada_media": 353.1,
+        "estimada_media": 185.67224380751037,
+        "parte_del_sesgo": 0.06278952420579285
+      },
+      {
+        "iso3": "TZA",
+        "pais": "Tanzania",
+        "n": 20,
+        "observada_media": 409.5,
+        "estimada_media": 283.80382773248346,
+        "parte_del_sesgo": 0.04713915440694879
+      },
+      {
+        "iso3": "GNQ",
+        "pais": "Equatorial Guinea",
+        "n": 12,
+        "observada_media": 249.25,
+        "estimada_media": 154.2060089296757,
+        "parte_del_sesgo": 0.02138629978794276
+      },
+      {
+        "iso3": "BGD",
+        "pais": "Bangladesh",
+        "n": 20,
+        "observada_media": 221.0,
+        "estimada_media": 168.29160488357945,
+        "parte_del_sesgo": 0.019766943822660143
+      },
+      {
+        "iso3": "MOZ",
+        "pais": "Mozambique",
+        "n": 20,
+        "observada_media": 351.85,
+        "estimada_media": 498.75718002913675,
+        "parte_del_sesgo": -0.05509380371698505
+      }
+    ]
+  },
+  "interacciones": {
+    "modelo": "xgboost",
+    "n_muestra": 1200,
+    "parte_interacciones": 0.5242340217543214,
+    "efectos_principales": {
+      "pm25": 0.09363705664873123,
+      "clean_fuel": 0.28843164443969727,
+      "urban_pop": 0.023615524172782898,
+      "gdp_pc": 0.20875653624534607,
+      "hiv": 0.10321258753538132,
+      "undernourishment": 0.036048926413059235,
+      "alcohol": 0.04392267391085625,
+      "sanitation": 0.3133733570575714,
+      "health_exp": 0.05326762795448303,
+      "bcg": 0.02518458478152752,
+      "pop_density": 0.0568634495139122,
+      "water": 0.07531334459781647,
+      "unemployment": 0.06474284082651138,
+      "pop_65": 0.02534751035273075,
+      "smoking": 0.05093119665980339,
+      "diabetes": 0.04612700268626213,
+      "u5_mortality": 0.2415345013141632,
+      "life_exp": 0.48555776476860046,
+      "physicians": 0.0365452840924263,
+      "oop_exp": 0.022744379937648773,
+      "tb_success": 0.032693155109882355
+    },
+    "pares": [
+      {
+        "a": "gdp_pc",
+        "b": "life_exp",
+        "valor": 0.07328874617815018
+      },
+      {
+        "a": "clean_fuel",
+        "b": "u5_mortality",
+        "valor": 0.051127128303050995
+      },
+      {
+        "a": "sanitation",
+        "b": "life_exp",
+        "valor": 0.046920664608478546
+      },
+      {
+        "a": "gdp_pc",
+        "b": "sanitation",
+        "valor": 0.038136065006256104
+      },
+      {
+        "a": "hiv",
+        "b": "life_exp",
+        "valor": 0.036987077444791794
+      },
+      {
+        "a": "gdp_pc",
+        "b": "alcohol",
+        "valor": 0.035626377910375595
+      },
+      {
+        "a": "clean_fuel",
+        "b": "sanitation",
+        "valor": 0.03377393260598183
+      },
+      {
+        "a": "hiv",
+        "b": "pop_density",
+        "valor": 0.03155212849378586
+      },
+      {
+        "a": "clean_fuel",
+        "b": "life_exp",
+        "valor": 0.030939362943172455
+      },
+      {
+        "a": "sanitation",
+        "b": "physicians",
+        "valor": 0.03053390234708786
+      }
+    ]
+  },
+  "duracion_s": 200.1
+}

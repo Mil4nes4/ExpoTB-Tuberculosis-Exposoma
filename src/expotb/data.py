@@ -24,7 +24,7 @@ def load_tb_incidence(path: str | None = None) -> pd.DataFrame:
 
 
 def load_world_bank() -> pd.DataFrame:
-    """Descarga los 6 indicadores con wbgapi (solo países, sin agregados)."""
+    """Descarga los indicadores base y adicionales con wbgapi (solo países, sin agregados)."""
     import wbgapi as wb
 
     indicators = {**config.WB_INDICATORS, **config.WB_INDICATORS_EXTRA}
@@ -34,6 +34,33 @@ def load_world_bank() -> pd.DataFrame:
     df = df.rename(columns={"economy": "iso3", "time": "year"})
     df["year"] = df["year"].astype(str).str.replace("YR", "").astype(int)
     return df.rename(columns={v: k for k, v in indicators.items()})
+
+
+def load_world_bank_new() -> pd.DataFrame:
+    """Indicadores del conjunto completo, completados hacia adelante dentro de cada país.
+
+    Se descargan desde FFILL_FROM_YEAR para que el primer año del estudio tenga el último valor conocido.
+    Solo se usa información de años anteriores (nunca posteriores), así que no hay fuga temporal.
+    """
+    import wbgapi as wb
+
+    indicators = config.WB_INDICATORS_NEW
+    df = wb.data.DataFrame(list(indicators.values()), economy="all",
+                           time=range(config.FFILL_FROM_YEAR, config.YEAR_END + 1),
+                           skipAggs=True, columns="series").reset_index()
+    df = df.rename(columns={"economy": "iso3", "time": "year"})
+    df["year"] = df["year"].astype(str).str.replace("YR", "").astype(int)
+    df = df.rename(columns={v: k for k, v in indicators.items()}).sort_values(["iso3", "year"])
+    cols = list(indicators)
+    df[cols] = df.groupby("iso3")[cols].ffill()
+    return df[["iso3", "year"] + cols]
+
+
+def add_new_indicators(df: pd.DataFrame) -> pd.DataFrame:
+    """Agrega (o reemplaza) las columnas del conjunto completo en un dataset ya construido."""
+    df = df.drop(columns=[c for c in config.NEW_FEATURES if c in df.columns])
+    out = df.merge(load_world_bank_new(), on=["iso3", "year"], how="left")
+    return out.sort_values(["iso3", "year"]).reset_index(drop=True)
 
 
 def load_owid_extra() -> pd.DataFrame:
@@ -62,13 +89,21 @@ def build_dataset(tb_path: str | None = None) -> pd.DataFrame:
     df = df.merge(load_owid_extra(), on=["iso3", "year"], how="left")
     df = df.merge(load_income(), on="iso3", how="left")
     df = df[df["year"].between(config.YEAR_START, config.YEAR_END)]
-    return df.sort_values(["iso3", "year"]).reset_index(drop=True)
+    return add_new_indicators(df)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Construye data/processed/expotb.csv")
     parser.add_argument("--tb", help="CSV local con la incidencia de TB (formato OWID)")
+    parser.add_argument("--solo-nuevos", action="store_true",
+                        help="agrega los indicadores del conjunto completo al dataset existente sin "
+                             "volver a descargar las demás columnas")
     args = parser.parse_args()
+    if args.solo_nuevos:
+        df = add_new_indicators(pd.read_csv(config.DATASET_PATH))
+        df.to_csv(config.DATASET_PATH, index=False)
+        print(f"Indicadores nuevos agregados a {config.DATASET_PATH}: {len(df)} registros")
+        return
     df = build_dataset(args.tb)
     config.DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
     df.to_csv(config.DATASET_PATH, index=False)

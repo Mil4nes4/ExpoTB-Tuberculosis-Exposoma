@@ -7,6 +7,8 @@ Variantes:
   base          6 indicadores, imputación por grupo de ingreso (configuración del informe)
   base_mediana  6 indicadores, imputación con la mediana global
   ampliado      base + alcohol, saneamiento, gasto en salud y BCG, imputación por grupo de ingreso
+  exposoma      ampliado + 6 indicadores del exposoma (modelo servido por defecto), imputación por grupo de ingreso
+  completo      exposoma + 5 de contexto sanitario (segundo modelo servido), imputación por grupo de ingreso
 
 Protocolos de evaluación: aleatorio, por país y temporal (ver expotb.train).
 
@@ -29,12 +31,14 @@ VARIANTS = {
     "base": (config.FEATURE_SETS["base"], "ingreso"),
     "base_mediana": (config.FEATURE_SETS["base"], "mediana"),
     "ampliado": (config.FEATURE_SETS["ampliado"], "ingreso"),
+    "exposoma": (config.FEATURE_SETS["exposoma"], "ingreso"),
+    "completo": (config.FEATURE_SETS["completo"], "ingreso"),
 }
 
 
 def main():
     df = clean(pd.read_csv(config.DATASET_PATH))
-    needed = config.FEATURE_SETS["ampliado"] + [config.INCOME_COL]
+    needed = config.FEATURE_SETS["completo"] + [config.INCOME_COL]
     missing = [c for c in needed if c not in df.columns]
     if missing:
         sys.exit(f"Faltan columnas {missing}. Reconstruye el dataset: python -m expotb.data --tb data/raw/tuberculosis.csv")

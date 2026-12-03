@@ -17,6 +17,10 @@ models/*
 !models/*.joblib
 !models/*.json
 !models/LEEME.md
+!models/completo/
+models/completo/*
+!models/completo/*.joblib
+!models/completo/*.json
 
 # Notebooks y editores
 .ipynb_checkpoints/

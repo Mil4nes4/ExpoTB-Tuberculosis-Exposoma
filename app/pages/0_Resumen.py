@@ -19,7 +19,7 @@ if m:
     kpi_row([
         ("Registros país-año", f"{m['n_registros']:,}".replace(",", " "), "2000–2019"),
         ("Países", f"{m['n_paises']}", "con datos completos suficientes"),
-        ("Indicadores", f"{len(config.FEATURES)}", "en cuatro dimensiones"),
+        ("Indicadores", f"{len(config.FEATURES)}", "exposoma y contexto sanitario"),
         ("Modelos", f"{len(m['modelos'])}", "caja blanca, negra y ensamble"),
     ])
 else:
