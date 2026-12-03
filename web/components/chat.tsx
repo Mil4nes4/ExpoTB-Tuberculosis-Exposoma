@@ -4,7 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { MessageCircle, RotateCcw, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 
 const suggestions = [
@@ -63,8 +63,14 @@ export function Chat() {
               en 2019».
             </Dialog.Description>
             <button
-              className="button"
+              className="button chat-reset"
               type="button"
+              disabled={messages.length === 0 && !busy && !error}
+              title={
+                messages.length === 0
+                  ? "Disponible cuando haya mensajes en la conversación"
+                  : undefined
+              }
               onClick={() => {
                 void stop();
                 setMessages([]);
@@ -72,6 +78,7 @@ export function Chat() {
                 setInput("");
               }}
             >
+              <RotateCcw size={16} aria-hidden />
               Nueva conversación
             </button>
             <div
@@ -91,19 +98,15 @@ export function Chat() {
                     <circle cx="206" cy="22" r="9" fill="#fdd283" />
                     <path d="M0 98 C50 80 100 92 150 100 C190 106 220 92 240 94 V130 H0Z" fill="#6aa07b" />
                     <path d="M0 114 C60 104 130 112 240 108 V130 H0Z" fill="#45805a" />
-                    <g stroke="#4a2f22" strokeWidth="1" strokeLinejoin="round">
-                      <rect x="24" y="86" width="26" height="16" fill="#e8cfa5" />
-                      <path d="M20 87 L37 74 L54 87z" fill="#b9532b" />
-                      <rect x="34" y="92" width="7" height="10" fill="#8b5a43" />
-                    </g>
+                    <path d="M25 87 H49 V102 H25Z" fill="#e8cfa5" />
+                    <path d="M20 88.5 Q20 87 21.4 86 L35.2 75.3 Q37 74 38.8 75.3 L52.6 86 Q54 87 54 88.5 Z" fill="#b9532b" />
+                    <path d="M34 102 V95 Q34 92 37.5 92 Q41 92 41 95 V102Z" fill="#8b5a43" />
                     <path d="M44 72 c-3 -6 5 -9 2 -15" stroke="#8a8580" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".5" />
-                    <g stroke="#a8412a" strokeWidth="2" strokeLinejoin="round">
-                      <path d="M74 14 h110 a10 10 0 0 1 10 10 v40 a10 10 0 0 1 -10 10 h-70 l-18 16 v-16 h-22 a10 10 0 0 1 -10 -10 v-40 a10 10 0 0 1 10 -10z" fill="#fffaf0" />
-                    </g>
+                    <path d="M74 14 h110 a10 10 0 0 1 10 10 v40 a10 10 0 0 1 -10 10 h-70 q-2 0 -3.5 1.3 l-12.5 11.2 q-2 1.6 -2 -1 v-11.5 h-22 a10 10 0 0 1 -10 -10 v-40 a10 10 0 0 1 10 -10z" fill="#fffaf0" />
                     <g transform="translate(94 22)">
-                      <path d="M10 0 v16 M10 16 c-4 4 -7 5 -10 6 M10 16 c4 4 7 5 10 6" stroke="#a8412a" strokeWidth="2" strokeLinecap="round" fill="none" />
-                      <path d="M7 4 c-7 1 -11 9 -12 17 c-1 5 2 6 7 5 c3 -1 5 -4 5 -7z" fill="#ec9f84" stroke="#a8412a" strokeWidth="1.4" strokeLinejoin="round" />
-                      <path d="M13 4 c7 1 11 9 12 17 c1 5 -2 6 -7 5 c-3 -1 -5 -4 -5 -7z" fill="#ec9f84" stroke="#a8412a" strokeWidth="1.4" strokeLinejoin="round" />
+                      <path d="M8.9 0 h2.2 v15.2 q0 1.4 1.2 2.2 l7.4 4.3 -1 1.8 -8.7 -4.6 -8.7 4.6 -1 -1.8 7.4 -4.3 q1.2 -.8 1.2 -2.2z" fill="#a8412a" />
+                      <path d="M7 4 c-7 1 -11 9 -12 17 c-1 5 2 6 7 5 c3 -1 5 -4 5 -7z" fill="#e07f62" />
+                      <path d="M13 4 c7 1 11 9 12 17 c1 5 -2 6 -7 5 c-3 -1 -5 -4 -5 -7z" fill="#e07f62" />
                     </g>
                     <g fill="#d9bfa0">
                       <rect x="134" y="28" width="46" height="5" rx="2.5" />

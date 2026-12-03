@@ -22,6 +22,7 @@ export function DataTable({
   label = "Descargar tabla (CSV)",
   compact = false,
   downloadOnly = false,
+  headers,
 }: {
   rows: Row[];
   columns: string[];
@@ -29,6 +30,8 @@ export function DataTable({
   label?: string;
   compact?: boolean;
   downloadOnly?: boolean;
+  /** Nombres legibles de las columnas en pantalla; el CSV conserva las claves. */
+  headers?: Record<string, string>;
 }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [filter, setFilter] = useState("");
@@ -36,7 +39,7 @@ export function DataTable({
     () =>
       columns.map((key) => ({
         id: key,
-        header: key,
+        header: headers?.[key] ?? key,
         accessorFn: (row) => row[key],
         cell: ({ getValue }) => {
           const value = getValue();
@@ -47,7 +50,7 @@ export function DataTable({
             : String(value ?? "—");
         },
       })),
-    [columns],
+    [columns, headers],
   );
   const table = useReactTable({
     data: rows,
@@ -81,6 +84,7 @@ export function DataTable({
           <details className="table-filter">
             <summary aria-label="Filtrar tabla">
               <MaterialIcon name="search" size={16} />
+              Filtrar
             </summary>
             <label className="field">
               Filtrar tabla
@@ -134,6 +138,11 @@ export function DataTable({
                         >
                           <button
                             type="button"
+                            title={
+                              headers?.[header.id]
+                                ? `Columna «${header.id}» en el CSV`
+                                : undefined
+                            }
                             onClick={header.column.getToggleSortingHandler()}
                           >
                             {flexRender(

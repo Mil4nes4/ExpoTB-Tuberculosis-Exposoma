@@ -1108,6 +1108,66 @@ main#contenido .plot-card .chart-heading {
   }
 }
 
+/* ---------- Estados: el esqueleto de tarjetas apila sus piezas ---------- */
+.skeleton.sk-cards {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.skeleton.sk-cards > .sk-cards {
+  width: min(40rem, 100%);
+}
+
+/* ---------- Tablas ---------- */
+/* El botón de filtro compacto va en su propia fila: ya no tapa la última
+   columna visible cuando la tabla se desplaza en horizontal. */
+.table-filter:not([open]) {
+  position: static;
+  margin: 0 0 0.3rem auto;
+}
+.table-filter summary {
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--expo-muted);
+  cursor: pointer;
+}
+.table-scroll th:last-child {
+  padding-right: 0.75rem;
+}
+.table-panel > .field {
+  max-width: 22rem;
+}
+.table-panel + .table-panel {
+  margin-top: 1rem;
+}
+.table-panel + h3,
+.table-panel + section,
+.table-panel + .panel-section {
+  margin-top: 1.6rem;
+}
+
+/* ---------- Explorador ---------- */
+@media (min-width: 701px) {
+  .explorer-dimension {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+.trend-panel .chart {
+  margin-top: 0.4rem;
+}
+
+/* ---------- Asistente ---------- */
+.chat-dialog .chat-reset {
+  justify-self: end;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+.chat-dialog .chat-reset:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* ---------- Exposoma: la escena acompaña la lectura en escritorio ---------- */
 @media (min-width: 900px) {
   .expo-scroll:not([data-pinned="true"]) .expo-stage {

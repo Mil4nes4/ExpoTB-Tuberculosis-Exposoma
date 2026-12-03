@@ -179,6 +179,24 @@ function variableLabel(key: Variable) {
     : features[key].label;
 }
 
+// Encabezados legibles de la tabla de datos (el CSV mantiene las claves).
+const datasetHeaders: Record<string, string> = Object.fromEntries(
+  datasetColumns.map((key) => [
+    key,
+    key === "iso3"
+      ? "ISO3"
+      : key === "country"
+        ? "País"
+        : key === "year"
+          ? "Año"
+          : key === "income"
+            ? "Grupo de ingreso"
+            : key === "incidence" || key in features
+              ? variableLabel(key as Variable)
+              : key,
+  ]),
+);
+
 export function Explorer() {
   const dataset = useQuery(datasetQuery);
   const [{ pais, anio, pestana }, setUrl] = useQueryStates(parsers);
@@ -247,7 +265,7 @@ export function Explorer() {
       a.row.country.localeCompare(b.row.country),
   );
   const top = ordered.filter(
-    (item, index) => index < 10 || item.row.iso3 === pais,
+    (item, index) => index < 15 || item.row.iso3 === pais,
   );
   const profile = ranked.find((item) => item.row.iso3 === pais);
   const profilePrevious = dataset.data?.find(
@@ -594,7 +612,7 @@ export function Explorer() {
               </h3>
               <p className="muted">
                 {region} · {change ? "Cambio desde el primer año" : "Valor"} ·{" "}
-                {unit}. {variableHelp[variable]}
+                {unit.replace(/\.$/, "")}. {variableHelp[variable]}
               </p>
               <div className="map-frame">
                 <Chart
@@ -939,13 +957,21 @@ export function Explorer() {
               />
               Mostrar la mediana mundial
             </label>
-            <div className="wide-plot">
+            <section className="panel panel-section map-panel trend-panel">
+              <h3>
+                {variable === "incidence" ? "Incidencia de TB" : label} ·{" "}
+                {allYears[0]}–{allYears.at(-1)}
+              </h3>
+              <p className="muted">
+                Evolución anual en {units[variable].replace(/\.$/, "")}.{" "}
+                {variableHelp[variable]}
+              </p>
               <Chart
                 option={trend}
                 label={`Evolución de ${label}`}
                 height={430}
               />
-            </div>
+            </section>
           </section>
         )}
         {pestana === "datos" && (
@@ -968,6 +994,7 @@ export function Explorer() {
             <DataTable
               compact
               columns={datasetColumns}
+              headers={datasetHeaders}
               rows={dataset.data.map((row) =>
                 Object.fromEntries(
                   datasetColumns.map((key) => {

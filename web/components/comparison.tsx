@@ -311,9 +311,7 @@ export function Comparison() {
         {tab !== "general" && tab !== "errores" && (
           <>
             <section>
-              <p>
-                <strong>{details[tab][0]}</strong>
-              </p>
+              <h2>{details[tab][0]}</h2>
               <Note>{details[tab][1]}</Note>
               <p className="best-banner">
                 <MaterialIcon name="emoji_events" size={18} />
@@ -390,6 +388,7 @@ function Diagnostics({
   tables: Record<Protocol, ReturnType<typeof protocolRows>>;
 }) {
   const ids = Object.keys(metrics.modelos);
+  const { modelSet } = useModelSet();
   const [model, setModel] = useState(
     ids.includes("ensamble") ? "ensamble" : (ids[0] ?? ""),
   );
@@ -480,7 +479,8 @@ function Diagnostics({
       <section>
         <h3>¿Cuánto aporta el exposoma frente a no usarlo?</h3>
         <Note>
-          Las líneas base predicen sin mirar los 21 indicadores: la{" "}
+          Las líneas base predicen sin mirar los{" "}
+          {modelSet === "completo" ? 21 : 16} indicadores del modelo: la{" "}
           <strong>mediana global</strong> responde siempre lo mismo y la{" "}
           <strong>mediana por grupo de ingreso</strong> solo conoce si el país
           es de ingreso bajo, medio o alto. Un modelo útil debe superarlas con

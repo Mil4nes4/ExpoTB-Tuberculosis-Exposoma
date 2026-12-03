@@ -164,6 +164,7 @@ export function RepeatedValidation({ single }: { single?: number }) {
 /* ---------- Pestaña «Líneas base y errores»: de dónde viene el sesgo ---------- */
 export function BiasOrigin() {
   const { data } = useRobustness();
+  const { modelSet } = useModelSet();
   if (!data) return null;
   const bias = data.sesgo_carga_alta;
   const top = bias.paises.filter((row) => row.parte_del_sesgo > 0).slice(0, 8);
@@ -179,7 +180,8 @@ export function BiasOrigin() {
         {number(-bias.sesgo_medio_alto, 0)} casos. Ese error se concentra en
         pocos países: los {top.length} del gráfico explican el{" "}
         {percentage(shown)} del total. Tienen mucha más tuberculosis de la que
-        anticipan sus 21 indicadores, por factores que el modelo no mide
+        anticipan sus {modelSet === "completo" ? 21 : 16} indicadores, por
+        factores que el modelo no mide
         (transmisión acumulada, historia de la epidemia y calidad de la
         detección).
       </p>
